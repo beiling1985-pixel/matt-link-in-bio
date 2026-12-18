@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Payment Planner for Homeowners | Beiling Agency</title>
+<meta name="description" content="Multiply a monthly house payment by 1 to 36 months. Compare household budgets privately, with a printable example and no sign-up.">
+<link rel="canonical" href="https://beiling1985-pixel.github.io/matt-link-in-bio/home-payment-planner.html">
+<link rel="icon" href="agency.svg">
+<link rel="stylesheet" href="beiling.css">
+<link rel="stylesheet" href="home-payment-planner.css">
+<script defer src="home-payment-planner.js"></script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beiling Agency">
+<meta property="og:title" content="Home Payment Planner for Homeowners | Beiling Agency">
+<meta property="og:description" content="Multiply a monthly house payment by 1 to 36 months. Compare household budgets privately, with a printable example and no sign-up.">
+<meta property="og:url" content="https://beiling1985-pixel.github.io/matt-link-in-bio/home-payment-planner.html">
+<meta name="theme-color" content="#faf8f1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beiling1985-pixel.github.io/matt-link-in-bio/#agency","name":"Beiling Agency","url":"https://beiling1985-pixel.github.io/matt-link-in-bio/","telephone":"+14704703871","logo":"https://beiling1985-pixel.github.io/matt-link-in-bio/agency.svg","description":"Matt Beiling helps households explore life insurance for mortgage protection, family needs and existing policy reviews.","employee":{"@type":"Person","name":"Matt Beiling"}},{"@type":"WebPage","url":"https://beiling1985-pixel.github.io/matt-link-in-bio/home-payment-planner.html","name":"Home Payment Planner for Homeowners | Beiling Agency","description":"Multiply a monthly house payment by 1 to 36 months. Compare household budgets privately, with a printable example and no sign-up.","inLanguage":"en-US","publisher":{"@id":"https://beiling1985-pixel.github.io/matt-link-in-bio/#agency"},"@id":"https://beiling1985-pixel.github.io/matt-link-in-bio/home-payment-planner.html#page","relatedLink":"https://beiling1985-pixel.github.io/matt-link-in-bio/mortgage-protection.html","mainEntity":{"@type":"WebApplication","@id":"https://beiling1985-pixel.github.io/matt-link-in-bio/home-payment-planner.html#tool","name":"Home payment planner","url":"https://beiling1985-pixel.github.io/matt-link-in-bio/home-payment-planner.html","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"JavaScript for live calculations","inLanguage":"en-US","featureList":["Compare house payments over 1 to 36 months","See the total update for each month","Print a household budget worksheet"],"publisher":{"@id":"https://beiling1985-pixel.github.io/matt-link-in-bio/#agency"}}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="wrap">
+<a class="logo" href="./">
+<img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
+<nav aria-label="Primary">
+<a href="mortgage-protection.html">Mortgage</a>
+<a href="family-life-insurance.html">Family</a>
+<a href="policy-review.html">Policy review</a>
+<a href="careers.html">Careers</a>
+</nav>
+<a class="outline" href="tel:+14704703871">Call Matt <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M3 12h17m-7-7 7 7-7 7"/>
+</svg>
+</a>
+</div>
+</header>
+<main id="main">
+<section class="wrap worksheet" aria-label="Home payment planner">
+<div class="controls">
+<p class="eyebrow">Home payment planner</p>
+<h1>What do your payments <em>add up to?</em></h1>
+<p class="dek">Compare a few months at home with a year or more. Start with the example or enter your own payment.</p>
+<div id="inputs" hidden>
+<label class="field" for="payment">Monthly house payment</label>
+<div class="amount">
+  <span aria-hidden="true">$</span>
+  <input id="payment" type="text" inputmode="decimal" value="1,600" spellcheck="false" autocomplete="off" aria-describedby="hint error">
+  <span id="hint">USD</span>
+</div>
+<p id="error" role="alert"></p>
+<div class="duration">
+<label class="field" for="months">How long?</label>
+<span id="period">12 months</span>
+</div>
+<input id="months" type="range" min="1" max="36" value="12" step="1" aria-valuetext="12 months">
+<div class="limits" aria-hidden="true"><span>1 month</span><span>36 months</span></div>
+<div class="compare" role="group" aria-label="Compare payment totals and choose a time span">
+<button type="button" data-months="6" aria-pressed="false">6 months<strong>$9,600</strong></button>
+<button type="button" data-months="12" aria-pressed="true">1 year<strong>$19,200</strong></button>
+<button type="button" data-months="24" aria-pressed="false">2 years<strong>$38,400</strong></button>
+</div>
+<div class="tools">
+<button type="button" id="reset">Reset example</button>
+<button type="button" id="print">Print worksheet</button>
+</div>
+</div>
+<p class="private">The planner works in your browser. It doesn’t save or send your entries.</p>
+</div>
+<div class="window-view">
+<div class="result" role="status" aria-atomic="true">
+<h2 id="label">12 months of payments</h2>
+<strong id="total">$19,200</strong>
+<p id="equation">$1,600 × 12 months</p>
+</div>
+<svg class="street" viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+  <g id="cedar">
+    <path d="M0 2v-105" stroke="#102e2a" stroke-width="5"/>
+    <path d="M0-141l-12 40 6-2-19 38 10-4-18 36 10-4-18 31 42-11 33 7-15-29 11 3-16-32 10 4-18-39 7 4Z" fill="currentColor"/>
+    <path d="M0-135v114l-34 10 15-24 11-5-17 3 23-22-16 4 14-29-9 4Z" fill="#7ea78e" opacity=".16"/>
+  </g>
+  <g id="terrace">
+    <path d="M13 8v-29h13V8" fill="#b77051"/><path d="M10-23h19v5H10Z" fill="#edb477"/>
+    <path d="M0 34L64-10l65 44v130H0Z" fill="currentColor"/>
+    <path d="M129 34L64-10h58l28 45v129h-21Z" fill="#174537"/>
+    <path d="M-6 36L64-17h59l34 53h-24L64-9-6 43Z" fill="#a25842"/>
+    <path d="M63-17h60l34 53h-24Z" fill="#6d4337"/>
+    <path d="M-7 39L64-14l71 53" fill="none" stroke="#f8d291" stroke-width="5"/>
+    <path d="M0 38h129M0 76h129M0 113h129M0 150h129" stroke="#ffedcf" stroke-opacity=".55" stroke-width="3"/>
+    <circle cx="64" cy="17" r="10" fill="#f4cf94"/><circle cx="64" cy="17" r="6" fill="#174537"/>
+    <path d="M64 11v12m-6-6h12" stroke="#edb477" stroke-width="2"/>
+    <path d="M0 164v-9h129v9" fill="#335043"/>
+  </g>
+  <g id="pane">
+    <path d="M0 0h20v26H0Z" fill="currentColor" stroke="#eed0a2" stroke-width="1.6"/>
+    <path d="M10 0v26M0 10h20M-3 27h26" stroke="#936a47" stroke-width="1.7"/>
+    <path d="M2 2h16L2 22Z" fill="#fff9db" opacity=".14"/>
+  </g>
+</defs>
+<circle cx="531" cy="47" r="34" fill="#ffce7d"/>
+<path d="M0 90Q67 48 164 83T350 88Q453 95 519 60T640 78V260H0Z" fill="#376358"/>
+<path d="M0 120Q45 67 140 117t156 3Q396 60 479 107t161-8v161H0Z" fill="#527b65"/>
+<path d="M0 153c79-37 122 4 208-15s192-38 260-1 117-3 172-3v126H0Z" fill="#7c9a73"/>
+<path d="M47 43h12m-6-6v12m120-28h9m-4-5v10m213 2h10m-5-5v10m179 6h7m-4-4v8" stroke="#d5dfc8" stroke-width="1.6"/>
+<g fill="#f6d29c"><circle cx="122" cy="34" r="2"/><circle cx="223" cy="47" r="2"/><circle cx="338" cy="14" r="1.7"/><circle cx="600" cy="20" r="1.5"/></g>
+<use href="#cedar" transform="translate(86 190) scale(.95)" color="#174539"/>
+<use href="#cedar" transform="translate(548 194) scale(.76)" color="#194e3f"/>
+<use href="#terrace" x="92" y="78" color="#be7b54"/>
+<use href="#terrace" x="245" y="59" color="#d59662"/>
+<use href="#terrace" x="398" y="83" color="#b97453"/>
+<g id="windows"></g>
+<path d="M0 185Q97 230 211 219t218 2q101 31 211-40v79H0Z" fill="#2a5846"/>
+<path d="M225 260q-34-21 69-29t-31-13q233 4 69 20-45 4-24 22" fill="#f0c78a"/>
+<use href="#cedar" transform="translate(35 225) scale(1.18)" color="#0e362f"/>
+<use href="#cedar" transform="translate(80 234) scale(.72)" color="#124336"/>
+<use href="#cedar" transform="translate(595 241) scale(1.15)" color="#0e362f"/>
+<use href="#cedar" transform="translate(546 252) scale(.61)" color="#154536"/>
+<path d="M0 228q24-12 46 8 26-19 45-1 12-15 38-5 17-8 36 2t44 28H0ZM640 206q-27-22-52 14-26-24-55 11-21-20-41 1-38-15-69 28h217Z" fill="#0f392e"/>
+</svg>
+<p class="key" id="key" hidden>Each lit window is one monthly payment.</p>
+<noscript><p class="key">Example using a fixed monthly payment. To compare another period, multiply your payment by the number of months.</p></noscript>
+</div>
+</section>
+<section class="guides">
+<div class="wrap split section">
+<div><p class="eyebrow">Around the kitchen table</p><h2>What would that time give your family?</h2></div>
+<div class="copy">
+<p>Maybe it’s the rest of the school year. Maybe it’s a few extra months to decide whether to stay or move. Pick two dates that matter to your family and compare the payments through each one.</p>
+<h3>What’s included?</h3>
+<p>The total assumes your payment stays the same. If taxes or homeowners insurance are already in that payment, count them only once. Remember any separate expenses, like upkeep and utilities.</p>
+<h3>What if the goal is to pay off the loan?</h3>
+<p>Ask your lender for a current payoff figure. This worksheet adds up monthly payments only. It doesn’t calculate a payoff, recommend an insurance amount or provide a quote.</p>
+<a class="more" href="mortgage-protection.html">Read the mortgage protection guide <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+</div>
+</div>
+</section>
+<section id="contact" class="band">
+<div class="wrap split">
+<div>
+<p class="eyebrow">Matt Beiling &nbsp; / &nbsp; Beiling Agency</p>
+<h2>Talk through the tradeoffs.</h2>
+</div>
+<div>
+<p>We can compare keeping up with monthly payments and paying off the mortgage. Your planner entries stay on this page. The text link opens a general question for you to review.</p>
+<div class="actions">
+<a class="pill" href="sms:+14704703871?body=Hi%20Matt%2C%20could%20we%20compare%20covering%20monthly%20payments%20with%20paying%20off%20the%20mortgage%3F">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+<path d="M20 10.5c0 4.5-3 7.5-8 7.5-1.4 0-2.4-.1-3.5-.5L3 20l1.4-5.1C3.4 13.6 3 12 3 10.5 3 6 6.6 3 12 3s8 3.5 8 7.5z"/>
+<path d="M7 10.5h2m2 0h2m2 0h2"/>
+</svg> Text Matt</a>
+<a href="tel:+14704703871">470-470-3871</a>
+</div>
+<small>You choose whether to send the text. Matt or an assistant, including an AI assistant, may respond about your request. Please leave out medical, financial and policy details. Message and data rates may apply. Reply STOP to stop texts.</small>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="brandrow">
+<a class="logo" href="./">
+<img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
+<div class="resources">
+<a href="./#guides">Guides</a>
+<a href="careers.html">Careers</a>
+<a href="privacy.html">Privacy</a>
+<a href="https://content.naic.org/state-insurance-departments">Verify licensing</a>
+</div>
+</div>
+<p>Information for general education. Beiling Agency is separate from your mortgage lender. Availability depends on state licensing and the insurer’s underwriting and policy terms. Contacting us does not create coverage.</p>
+</div>
+</footer>
+</body>
+</html>
