@@ -175,3 +175,16 @@ test('agency identity, people, links and public previews stay consistent', () =>
   assert.match(read('index.html'),/google-site-verification/);
   assert.doesNotMatch(read('find.js'),/sendBeacon|XMLHttpRequest|fetch\(|localStorage|sessionStorage/);
 });
+
+test('Google text fallback stays aligned with every public canonical in the XML sitemap', () => {
+  const urls = Array.from(read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g), m=>m[1]);
+  assert.ok(urls.length>=14);
+  assert.equal(new Set(urls).size,urls.length);
+  assert.equal(read("sitemap.txt").replace(/\r\n/g,"\n"),urls.join("\n")+"\n");
+  for (const address of urls) {
+    assert.ok(address.startsWith("https://beiling1985-pixel.github.io/matt-link-in-bio/"));
+    const name = address.slice("https://beiling1985-pixel.github.io/matt-link-in-bio/".length) || "index.html";
+    assert.match(name,/^[a-z-]+\.html$/);
+    assert.ok(read(name).includes('rel="canonical" href="'+address+'"'));
+  }
+});
