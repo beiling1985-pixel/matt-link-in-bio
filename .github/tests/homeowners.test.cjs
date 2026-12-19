@@ -11,7 +11,10 @@ const number = '+14704703871';
 const files = ['index.html', 'mortgage-protection.html', 'home-payment-planner.html',
   'family-life-insurance.html', 'policy-review.html'];
 
-for (const file of [...files, 'free-resources.html']) {
+const worksheets = ['emergency-binder.html', 'mortgage-payoff.html', 'beneficiary-organizer.html', 'annual-coverage-review.html'];
+const family = ['family-protection.html', ...worksheets];
+
+for (const file of [...files, 'free-resources.html', ...family]) {
   const page = read(file);
   test(file + ' has a discoverable primary page and working links', () => {
     const url = host + (file === 'index.html' ? '' : file);
@@ -25,7 +28,7 @@ for (const file of [...files, 'free-resources.html']) {
     const image = page.match(/property="og:image" content="([^"]+)"/)[1];
     assert.ok(image.startsWith(host) && existsSync(path(image.slice(host.length))));
     const menu = page.match(/<nav\b[\s\S]+?<\/nav>/)[0];
-    assert.ok(menu.includes('free-resources.html'));
+    assert.ok(menu.includes('family-protection.html'));
     assert.ok(menu.includes('home-payment-planner.html') && !menu.includes('careers.html'));
     for (const [, link] of page.matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(?:https:|tel:|sms:)/.test(link)) continue;
@@ -48,6 +51,16 @@ for (const file of [...files, 'free-resources.html']) {
     assert.match(page, /AI assistant/);
     const numbers = [...page.matchAll(/href="(?:tel|sms):([^"?]+)/g)].map(m => m[1]);
     assert.ok(numbers.length >= 3 && numbers.every(n => n === number));
+    if (family.includes(file)) {
+      const preview = page.match(/class="preview-sms"[^>]*>([^<]+)</)[1];
+      const links = [...page.matchAll(/href="sms:[^?]+\?body=([^"]+)"/g)];
+      assert.equal(links.length, 1);
+      assert.equal(decodeURIComponent(links[0][1]), preview);
+      assert.match(preview, /schedule a life insurance review/);
+      assert.doesNotMatch(preview, /\d|\$/);
+      assert.ok(page.includes('id="request"') && page.includes('id="zone"'));
+      return;
+    }
     const questions = [...page.matchAll(/data-message="([^"]+)"/g)].map(m => m[1]);
     assert.equal(questions.length, 3);
     assert.ok(questions[1].includes('keep this on text'));
@@ -89,4 +102,53 @@ test('the planner uses only a public month preset, never a household budget in a
   assert.ok(planner.includes('id="quick-total"'));
   assert.doesNotMatch(script, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|\.href\s*=|\.hash\s*=/);
   assert.ok(read('homeowners.js').includes("'home-payment-planner.html#months-' + months"));
+});
+
+test('six resources have a route to an optional review and a printable fallback', () => {
+  const hub = read(family[0]);
+  const booklet = readFileSync(path('family-protection-kit.pdf'));
+  assert.equal(booklet.subarray(0, 5).toString(), '%PDF-');
+  for (const file of [...worksheets, 'home-payment-planner.html', 'free-resources.html']) {
+    assert.ok(hub.includes('href="' + file + '"'));
+    const page = read(file);
+    if (worksheets.includes(file)) {
+      assert.match(page, /href="#request"/);
+      assert.match(page, /href="family-protection-kit.pdf" download/);
+      assert.match(page, /class="[^"]*\bprint-sheet\b[^"]*"/);
+      assert.equal((page.match(/class="fill"/g) || []).length, 9);
+    } else {
+      assert.match(page, /href="family-protection.html#from-(planner|will)"/);
+    }
+  }
+  assert.doesNotMatch(read('family-kit.js'), /fetch\(|localStorage|sessionStorage|sendBeacon|XMLHttpRequest|window\.open/);
+});
+
+test('payoff math uses cents and clears stale or invalid results', () => {
+  const amounts = [0, 1, 2, 3].map(() => ({ value: '', setAttribute() {}, labels: [{textContent: 'Amount'}] }));
+  const fields = { 'item-20': {}, 'item-21': {} };
+  const events = {};
+  const pad = {
+    querySelectorAll() { return amounts; },
+    querySelector() { return { addEventListener() {} }; },
+    addEventListener(key, cb) { events[key] = cb; }
+  };
+  require('node:vm').runInNewContext(read('family-kit.js'), {
+    document: { querySelector: () => null, getElementById: id => id === 'worksheet' ? pad : fields[id] || { addEventListener() {} } },
+    window: { addEventListener() {} }
+  });
+  assert.equal(fields['item-21'].textContent, '—');
+  amounts[0].value = '$240,000.03';
+  amounts[1].value = '200000.01';
+  amounts[3].value = '250.02';
+  events.input();
+  assert.equal(fields['item-21'].textContent, '$39,750.00');
+  amounts[2].value = '40000';
+  events.input();
+  assert.equal(fields['item-21'].textContent, '$0.00');
+  for (const invalid of ['1,00', '-20', '123.444', '1e4', '0000000000']) {
+    amounts[2].value = invalid;
+    events.input();
+    assert.equal(fields['item-20'].textContent, '—');
+    assert.equal(fields['item-21'].textContent, '—');
+  }
 });
