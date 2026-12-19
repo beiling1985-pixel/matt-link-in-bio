@@ -3,6 +3,10 @@
   const byId = (id) => document.getElementById(id);
   const payment = byId("payment");
   const months = byId("months");
+  function applyDuration() {
+    const preset = /^#months-(6|12|24)$/.exec(window.location.hash);
+    if (preset) months.value = preset[1];
+  }
   const options = Array.from(document.querySelectorAll("[data-months]"));
   const whole = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD", maximumFractionDigits:0});
   const fraction = new Intl.NumberFormat("en-US", {style:"currency", currency:"USD"});
@@ -43,6 +47,8 @@
     byId("label").textContent = n === 1 ? "One monthly payment" : period + " of payments";
     byId("total").classList.toggle("wide", total.length > 10);
     byId("total").textContent = total;
+    const quick = byId("quick-total");
+    if (quick) quick.textContent = total;
     byId("equation").textContent = valid ? money(cents) + " × " + period : "Check the payment above.";
     byId("print").disabled = !valid;
     let long = false;
@@ -76,6 +82,11 @@
     update();
   });
   byId("print").addEventListener("click", () => window.print());
+  applyDuration();
+  window.addEventListener("hashchange", () => {
+    applyDuration();
+    update();
+  });
   window.addEventListener("pageshow", update);
   update();
   byId("inputs").hidden = false;
