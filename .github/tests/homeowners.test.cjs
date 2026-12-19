@@ -11,7 +11,7 @@ const number = '+14704703871';
 const files = ['index.html', 'mortgage-protection.html', 'home-payment-planner.html',
   'family-life-insurance.html', 'policy-review.html'];
 
-for (const file of files) {
+for (const file of [...files, 'free-resources.html']) {
   const page = read(file);
   test(file + ' has a discoverable primary page and working links', () => {
     const url = host + (file === 'index.html' ? '' : file);
@@ -25,6 +25,7 @@ for (const file of files) {
     const image = page.match(/property="og:image" content="([^"]+)"/)[1];
     assert.ok(image.startsWith(host) && existsSync(path(image.slice(host.length))));
     const menu = page.match(/<nav\b[\s\S]+?<\/nav>/)[0];
+    assert.ok(menu.includes('free-resources.html'));
     assert.ok(menu.includes('home-payment-planner.html') && !menu.includes('careers.html'));
     for (const [, link] of page.matchAll(/(?:href|src)="([^"]*)"/g)) {
       if (/^(?:https:|tel:|sms:)/.test(link)) continue;
@@ -38,6 +39,11 @@ for (const file of files) {
   test(file + ' protects private entries and sends no data from the page', () => {
     assert.ok(page.includes("connect-src 'none'") && page.includes("form-action 'none'"));
     assert.doesNotMatch(page, /<form\b|<iframe\b|(?:src|action)="(?:https?:)?\/\//i);
+    if (file === 'free-resources.html') {
+      assert.doesNotMatch(page, /sms:|<textarea|<input(?! type="checkbox")/);
+      assert.match(page, /href="tel:\+14704703871"/);
+      return;
+    }
     assert.match(page, /Reply STOP to stop texts/);
     assert.match(page, /AI assistant/);
     const numbers = [...page.matchAll(/href="(?:tel|sms):([^"?]+)/g)].map(m => m[1]);
@@ -60,3 +66,27 @@ test('the fixed illustration matches the published example', () => {
   assert.deepEqual([...html.matchAll(/data-period="(\d+)"/g)].map(m => Number(m[1])), [6, 12, 24]);
 });
 
+
+test('will paths remain available without scripts and keep document details off this site', () => {
+  const guide = read('free-resources.html');
+  for (const id of ['start', 'revise', 'other']) {
+    assert.ok(guide.includes('data-choice="' + id + '" aria-controls="' + id + '"'));
+    assert.ok(guide.includes('<article id="' + id + '">'));
+  }
+  assert.ok(guide.includes('https://www.freewill.com/products/will'));
+  assert.ok(guide.includes('https://help.freewill.com/article/76-will-trusts-faq'));
+  assert.ok(guide.includes('https://www.usa.gov/legal-aid'));
+  assert.match(guide, /doesn’t collect, prepare or edit legal documents/);
+  for (const [link] of guide.matchAll(/<a href="https:[^>]+>/g)) {
+    if (/freewill|usa\.gov|lsc\.gov/.test(link)) assert.match(link, /rel="noreferrer"/);
+  }
+});
+
+test('the planner uses only a public month preset, never a household budget in a link', () => {
+  const planner = read('home-payment-planner.html');
+  const script = read('home-payment-planner.js');
+  assert.doesNotMatch(planner.match(/class="draft"[^>]*>([^<]+)/)[1], /a year|\$|[0-9]/i);
+  assert.ok(planner.includes('id="quick-total"'));
+  assert.doesNotMatch(script, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|\.href\s*=|\.hash\s*=/);
+  assert.ok(read('homeowners.js').includes("'home-payment-planner.html#months-' + months"));
+});
