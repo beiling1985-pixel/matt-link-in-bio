@@ -1,0 +1,31 @@
+.bio-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:7%;align-items:center;padding-block:clamp(48px,6vw,92px)}
+.bio-hero h1{font-size:clamp(49px,5.35vw,82px);line-height:1.04}
+.bio-hero .dek{max-width:50ch}
+.brief{background:#123f33;color:var(--paper);padding:clamp(32px,4vw,65px);border-radius:9px 85px 9px 9px;box-shadow:inset 0 -7px #d5a464}
+.brief .eyebrow,.brief a{color:#ffd392}
+.brief h2{font-size:clamp(35px,3.55vw,55px);letter-spacing:-.035em;margin-bottom:22px}
+.brief img{background:#ffefd0;border-radius:60% 60% 5px 5px;padding:8px;margin-bottom:24px}
+.brief p:last-child{margin:0}
+.brief a:hover{color:white}
+.brief dl{margin:30px 0 20px}.brief dt{font-size:15px;border-top:1px solid #ffffff55;padding-top:15px}
+.brief dd{font:400 clamp(34px,3.2vw,48px)/1.2 var(--serif);letter-spacing:-.035em;margin:2px 0 19px;color:#ffd392}
+.example-brief p:last-child{font-size:15px;line-height:1.5}
+.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:40px}
+.answers article{border-top:1px solid #a2b6a8;padding-top:21px}
+.answers span{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.answers h3{margin:18px 0}.answers p{font-size:16px}
+.answers a{font-size:15px}
+.gap-tool{padding:26px;background:#f2eddb;margin:20px 0;border-radius:10px}
+.gap-tool label{display:block;font-size:15px;font-weight:600;margin-top:12px}
+.gap-tool input{border-radius:5px;border:1px solid #849789;width:100%;display:block;background:white;color:var(--pine);font:18px/1.4 system-ui;padding:10px 14px;margin-top:5px}
+.gap-tool output{display:block;font-size:19px;line-height:1.4;background:var(--pine);color:white;margin:18px 0 10px;padding:14px;border-radius:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.gap-tool small{font-size:14px}.gap-tool [aria-invalid=true]{outline:2px solid #b04018}
+.byline{font-size:15px;color:var(--mid);margin:17px 0 0}
+.copy-page{color:#ffda96;border:1px solid #ffda9699;background:none;border-radius:22px;padding:10px 15px;cursor:pointer;font:600 14px/1.4 system-ui}
+.copy-page:hover{color:white;border-color:white}
+.copy-state{font-size:14px;color:white}
+.resources .copy-state:empty{display:none}
+@media(max-width:900px){.bio-hero{gap:4%;grid-template-columns:1fr 1fr}.answers{gap:22px}.answers h3{font-size:26px}}
+@media(max-width:760px){.bio-hero,.answers{display:block}.brief{margin-top:35px;padding:27px 24px;border-top-right-radius:45px}.answers article{margin-top:26px}.bio-hero h1{font-size:clamp(41px,10.65vw,61px)}.bio-hero{padding-block:36px}.gap-tool{padding:17px}.bio-hero .actions{gap:15px}}
+@media(prefers-reduced-motion:no-preference){.bio-hero .brief{animation:rise .6s ease-out}}
+@media print{.bio-hero,.answers{display:block}.brief,.brief a,.brief dd,.brief .eyebrow{background:white;color:black;box-shadow:none}.brief,.bio-hero{padding:12px 0}.answers article,.gap-tool{break-inside:avoid}.gap-tool output{background:white;color:black}}

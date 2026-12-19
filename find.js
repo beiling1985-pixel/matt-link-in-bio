@@ -1,0 +1,72 @@
+(() => {
+  'use strict';
+  // A shared link can identify its distribution channel, never a visitor.
+  const labels = new Map([
+    ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'],
+    ['youtube', 'YouTube'], ['partner', 'a referral'], ['newsletter', 'a newsletter'],
+    ['chatgpt.com', 'ChatGPT'], ['bing', 'Bing'], ['google', 'Google']
+  ]);
+  const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+  if (labels.has(source)) {
+    const label = labels.get(source);
+    document.body.dataset.channel = label;
+    for (const a of document.querySelectorAll('a[href]')) {
+      const href = a.getAttribute('href');
+      if (!/^(?:[a-z-]+\.html|\.\/)(?:#.*)?$/.test(href) || /^(?:careers|privacy)\.html/.test(href)) continue;
+      const [path,hash] = href.split('#');
+      a.setAttribute('href', path + '?utm_source=' + source + (hash ? '#' + hash : ''));
+    }
+    const panel = document.querySelector('#contact');
+    if (panel) {
+      for (const option of panel.querySelectorAll('[data-message]')) {
+        option.dataset.message = option.dataset.message.replace('Hi Matt, ', 'Hi Matt, I found your site via ' + label + '. ');
+      }
+      const draft = panel.querySelector('.draft');
+      draft.textContent = panel.querySelector('[data-message][aria-pressed="true"]').dataset.message;
+      const sms = panel.querySelector('.pill');
+      sms.href = sms.href.split('?')[0] + '?body=' + encodeURIComponent(draft.textContent);
+    }
+  }
+
+  const copy = document.querySelector('.copy-page');
+  if (copy && navigator.clipboard?.writeText) {
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      const url = document.querySelector('link[rel=canonical]').href;
+      const status = document.querySelector('.copy-state');
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Page link copied. Your entries stay private.';
+      } catch {
+        status.textContent = 'Page link — ' + url;
+      }
+    });
+  }
+
+  const tool = document.querySelector('.gap-tool');
+  if (!tool) return;
+  const payment = tool.querySelector('#house-cost');
+  const available = tool.querySelector('#still-covered');
+  const dollars = new Intl.NumberFormat('en-US', {style:'currency', currency:'USD', minimumFractionDigits:0, maximumFractionDigits:2});
+  function parse(field, zeroAllowed) {
+    const parts = field.value.trim().match(/^\$?\s*(\d{1,7}|\d{1,3}(?:,\d{3})|\d,\d{3},\d{3})(?:\.(\d{1,2}))?$/);
+    const cents = parts ? Number(parts[1].replaceAll(',','')) * 100 + Number((parts[2] || '').padEnd(2,'0')) : null;
+    const ok = cents !== null && (zeroAllowed || cents > 0);
+    field.setAttribute('aria-invalid', String(!ok));
+    return ok ? cents : null;
+  }
+  function compare() {
+    const a = parse(payment, false), b = parse(available, true);
+    const output = tool.querySelector('output');
+    if (a === null || b === null) {
+      output.textContent = 'Enter a positive payment and an available amount of zero or more. Use up to seven digits and two decimals.';
+      return;
+    }
+    const gap = Math.max(0, a - b);
+    output.textContent = dollars.format(gap / 100) + ' per month · ' + dollars.format(gap * 12 / 100) + ' over 12 months';
+  }
+  tool.hidden = false;
+  tool.addEventListener('input', compare);
+  window.addEventListener('pageshow', compare);
+  compare();
+})();
