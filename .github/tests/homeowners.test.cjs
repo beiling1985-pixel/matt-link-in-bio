@@ -9,7 +9,7 @@ const read = file => readFileSync(path(file), 'utf8');
 const host = 'https://beiling1985-pixel.github.io/matt-link-in-bio/';
 const number = '+14704703871';
 const files = ['index.html', 'mortgage-protection.html', 'home-payment-planner.html',
-  'family-life-insurance.html', 'policy-review.html'];
+  'family-life-insurance.html', 'policy-review.html', 'matt-beiling.html', 'mortgage-protection-vs-pmi.html'];
 
 const worksheets = ['emergency-binder.html', 'mortgage-payoff.html', 'beneficiary-organizer.html', 'annual-coverage-review.html'];
 const family = ['family-protection.html', ...worksheets];
@@ -101,7 +101,7 @@ test('the planner uses only a public month preset, never a household budget in a
   assert.doesNotMatch(planner.match(/class="draft"[^>]*>([^<]+)/)[1], /a year|\$|[0-9]/i);
   assert.ok(planner.includes('id="quick-total"'));
   assert.doesNotMatch(script, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|\.href\s*=|\.hash\s*=/);
-  assert.ok(read('homeowners.js').includes("'home-payment-planner.html#months-' + months"));
+  assert.ok(read('homeowners.js').includes("url.hash = 'months-' + months"));
 });
 
 test('six resources have a route to an optional review and a printable fallback', () => {
@@ -151,4 +151,27 @@ test('payoff math uses cents and clears stale or invalid results', () => {
     assert.equal(fields['item-20'].textContent, '—');
     assert.equal(fields['item-21'].textContent, '—');
   }
+});
+
+test('agency identity, people, links and public previews stay consistent', () => {
+  const pages = [...files, 'free-resources.html', ...family];
+  const names = new Set();
+  for (const file of pages) {
+    const html = read(file);
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph'];
+    const web = graph.find(n => n['@type'] === 'WebPage');
+    const agency = graph.find(n => n['@type'] === 'InsuranceAgency');
+    const person = graph.find(n => n['@type'] === 'Person');
+    assert.equal(agency.employee['@id'], person['@id']);
+    assert.equal(person.url, host + 'matt-beiling.html');
+    assert.equal(web.publisher['@id'], agency['@id']);
+    assert.ok(!names.has(web.name));
+    names.add(web.name);
+    assert.match(html, /name="robots" content="index,follow,max-image-preview:large"/);
+    assert.ok(html.includes('href="matt-beiling.html"') && html.includes('href="mortgage-protection-vs-pmi.html"'));
+    assert.equal(graph.find(n => n['@type'] === 'ImageObject').url,html.match(/property="og:image" content="([^"]+)"/)[1]);
+    assert.doesNotMatch(html,/aggregateRating|priceRange|Iowa|guaranteed approval/i);
+  }
+  assert.match(read('index.html'),/google-site-verification/);
+  assert.doesNotMatch(read('find.js'),/sendBeacon|XMLHttpRequest|fetch\(|localStorage|sessionStorage/);
 });

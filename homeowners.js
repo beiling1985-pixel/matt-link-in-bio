@@ -83,7 +83,9 @@
       if (!['6', '12', '24'].includes(selected.dataset.period)) return;
       const months = Number(selected.dataset.period);
       document.querySelectorAll('a[href^="home-payment-planner.html"]').forEach(link => {
-        link.setAttribute('href', 'home-payment-planner.html#months-' + months);
+        const url = new URL(link.href);
+        url.hash = 'months-' + months;
+        link.setAttribute('href', 'home-payment-planner.html' + url.search + url.hash);
       });
       example.dataset.duration = selected.dataset.period;
       periods.forEach(button => button.setAttribute('aria-pressed', String(button === selected)));
