@@ -13,7 +13,7 @@
 .fx .field label{font-size:14px;font-weight:600}
 .fx .field output{font:400 20px/1 var(--serif);color:var(--pine);font-variant-numeric:tabular-nums}
 .fx .field input{grid-column:1/-1;width:100%;accent-color:var(--pine);height:28px;cursor:pointer}
-.fx .bars{margin:20px 0 8px;display:grid;gap:10px}
+.fx .planner .bars{margin:20px 0 8px;display:grid;gap:10px}
 .fx .bar{display:grid;grid-template-columns:110px 1fr 54px;align-items:center;gap:10px;font-size:13px;color:var(--mid)}
 .fx .track{display:block;height:12px;border-radius:99px;background:#eef1e8;overflow:hidden}
 .fx .fill{display:block;height:100%;border-radius:inherit;background:var(--pine);transform:scaleX(0);transform-origin:left center;transition:transform 190ms var(--ease-out)}
