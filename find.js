@@ -17,7 +17,7 @@
       a.setAttribute('href', path + '?utm_source=' + source + (hash ? '#' + hash : ''));
     }
     const panel = document.querySelector('#contact');
-    if (panel) {
+    if (panel && !document.body.classList.contains('fx')) {
       for (const option of panel.querySelectorAll('[data-message]')) {
         option.dataset.message = option.dataset.message.replace('Hi Matt, ', 'Hi Matt, I found your site via ' + label + '. ');
       }
