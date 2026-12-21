@@ -16,8 +16,21 @@
       const [path,hash] = href.split('#');
       a.setAttribute('href', path + '?utm_source=' + source + (hash ? '#' + hash : ''));
     }
-    const panel = document.querySelector('#contact');
-    if (panel && !document.body.classList.contains('fx')) {
+    // Only carry a known channel into the editable draft shown to the visitor.
+    // No tracking identifier, page query, cookie or new network request.
+    if (document.querySelector('a[data-cta][href^="sms:"]')) {
+      const withChannel = value => value.replace(/^Hi Matt, (?!I found )/, 'Hi Matt, I found your site via ' + label + '. ');
+      for (const option of document.querySelectorAll('#contact [data-message]')) {
+        option.dataset.message = withChannel(option.dataset.message);
+      }
+      const draft = document.querySelector('#contact .draft');
+      if (draft) draft.textContent = withChannel(draft.textContent);
+      for (const link of document.querySelectorAll('a[data-cta][href^="sms:"]')) {
+        const [line,body] = link.getAttribute('href').split('?body=');
+        if (body && line === 'sms:+14704703871') link.setAttribute('href', line + '?body=' + encodeURIComponent(withChannel(decodeURIComponent(body))));
+      }
+    } else if (document.querySelector('#contact [data-message]') && !document.body.classList.contains('fx')) {
+      const panel = document.querySelector('#contact');
       for (const option of panel.querySelectorAll('[data-message]')) {
         option.dataset.message = option.dataset.message.replace('Hi Matt, ', 'Hi Matt, I found your site via ' + label + '. ');
       }
