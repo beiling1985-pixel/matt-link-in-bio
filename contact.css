@@ -1,4 +1,9 @@
 html.ba-open { overflow:hidden; }
+.fx .price-actions .ba-direct {display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.4}
+.fx .price-actions .ba-direct a {display:inline-flex;min-height:28px;align-items:center}
+.fx .price-actions .ba-direct [data-cta=hero-call] {font-size:14px;font-weight:500;text-decoration:none}
+.fx .price-actions .ba-direct [data-cta=hero-call]:hover {text-decoration:underline}
+@media(max-width:520px){.fx .price-actions .ba-direct {margin:0 auto;align-items:center}.fx .price-actions .ba-direct a {min-height:35px}}
 dialog.ba-contact:not([open]),dialog.ba-contact [hidden] { display:none!important }
 dialog.ba-contact { position:fixed; inset:0; margin:auto; padding:clamp(20px,5vw,34px); width:min(466px,calc(100% - 24px)); max-width:none; max-height:92vh; max-height:92dvh; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; color:#113f34; background:#fffdf7; border:0; border-radius:23px; box-shadow:0 28px 90px #092d2380; font:16px/1.48 system-ui,sans-serif; text-align:left; color-scheme:light; }
 .ba-contact::backdrop {background:rgba(5,32,26,.69);backdrop-filter:blur(5px)}
@@ -19,4 +24,17 @@ dialog.ba-contact { position:fixed; inset:0; margin:auto; padding:clamp(20px,5vw
 .ba-contact .ba-copy{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;user-select:text}
 .ba-contact .ba-copy span{overflow-wrap:anywhere}
 .ba-contact .ba-note{font-size:12px;border-top:1px solid #d7e0d8;padding-top:12px;margin-top:6px;color:#48635b}
+.ba-contact .ba-example {margin:16px -4px 0}
+.ba-contact iframe {display:block;border:0;width:100%;height:295px;box-sizing:border-box}
+.ba-contact .ba-disclosure {font-size:13px;color:#405d55}
+.ba-contact a.ba-book {display:flex;align-items:center;justify-content:center;gap:10px;background:#103f32;color:white;border-radius:40px;font-weight:650;font-size:16px;line-height:1.25;min-height:52px;padding:10px;margin:18px 0 6px;text-decoration:none;text-align:center}
+.ba-contact a.ba-book:hover {background:#20604e}
+.ba-book span {color:#ffda98;font-size:22px}
+.ba-contact .ba-help {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;font-size:14px}
+.ba-contact .ba-help a {display:inline-flex;align-items:center;min-height:40px;font-weight:600}
+.ba-contact .ba-personal {border-top:1px solid #d6e2da;padding-top:22px;margin:14px 0 0;color:#123f34;font:normal 25px/1.2 Georgia,serif;letter-spacing:-.025em}
+dialog.ba-booking {width:min(1040px,calc(100% - 16px));padding:clamp(14px,3vw,26px);max-height:96dvh}
+.ba-contact .ba-times h2 {font-size:clamp(26px,4vw,34px)}
+.ba-contact .ba-calendar iframe {height:clamp(480px,calc(95dvh - 205px),760px);border-radius:12px;background:white}
+@media(max-width:500px){.ba-contact .ba-times p{font-size:14px}.ba-contact .ba-help{font-size:13px}.ba-contact .ba-intro{font-size:15px}.ba-contact .ba-book span{display:none}}
 @media(prefers-reduced-motion:no-preference){.ba-contact[open]{animation:ba-in .19s ease-out}@keyframes ba-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
