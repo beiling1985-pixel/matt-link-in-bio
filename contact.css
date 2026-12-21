@@ -1,0 +1,22 @@
+html.ba-open { overflow:hidden; }
+dialog.ba-contact:not([open]),dialog.ba-contact [hidden] { display:none!important }
+dialog.ba-contact { position:fixed; inset:0; margin:auto; padding:clamp(20px,5vw,34px); width:min(466px,calc(100% - 24px)); max-width:none; max-height:92vh; max-height:92dvh; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; color:#113f34; background:#fffdf7; border:0; border-radius:23px; box-shadow:0 28px 90px #092d2380; font:16px/1.48 system-ui,sans-serif; text-align:left; color-scheme:light; }
+.ba-contact::backdrop {background:rgba(5,32,26,.69);backdrop-filter:blur(5px)}
+.ba-contact button,.ba-contact a { font:inherit; color:#114e40; text-decoration:underline; text-underline-offset:3px; cursor:pointer }
+.ba-contact button {background:transparent; border:0; padding:0; min-height:40px; font-weight:650 }
+.ba-contact .ba-x{position:absolute;right:12px;top:11px;width:42px;height:42px;border-radius:50%;background:#edf2e9;text-decoration:none;font:25px/1 system-ui}
+.ba-contact :focus-visible{outline:3px solid #b97819;outline-offset:3px}
+.ba-contact .ba-label{font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;color:#39725a;padding-right:36px}
+.ba-contact h2 {font:500 clamp(30px,6vw,40px)/1.1 "Newsreader",Georgia,serif; color:#103c30; margin:16px 0 8px; letter-spacing:-.035em}
+.ba-contact p{margin:0;color:#35574e; font:inherit;max-width:none}
+.ba-contact .ba-message{padding:14px 16px;background:#e9f1e9; color:#123f35; border-radius:12px; margin:16px 0; user-select:text}
+.ba-contact .ba-actions {display:flex;flex-wrap:wrap;gap:9px}
+.ba-contact .ba-actions a{display:flex;justify-content:center;align-items:center;flex:1 1 145px;padding:12px 8px;min-height:48px;font-size:15px;font-weight:700;text-decoration:none;color:#103c30;background:#f6d394;border-radius:30px}
+.ba-contact .ba-actions a:first-child {background:#103f32;color:white}
+.ba-contact .ba-actions a:hover {filter:brightness(1.08)}
+.ba-contact .ba-call{text-align:center;padding:12px 0;font-size:15px;font-weight:650}
+.ba-contact .ba-hint{border-top:1px solid #d7e0d8;padding-top:12px;margin-top:6px;font-size:14px;font-weight:600}
+.ba-contact .ba-copy{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px;user-select:text}
+.ba-contact .ba-copy span{overflow-wrap:anywhere}
+.ba-contact .ba-note{font-size:12px;border-top:1px solid #d7e0d8;padding-top:12px;margin-top:6px;color:#48635b}
+@media(prefers-reduced-motion:no-preference){.ba-contact[open]{animation:ba-in .19s ease-out}@keyframes ba-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}

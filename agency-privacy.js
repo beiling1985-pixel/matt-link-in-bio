@@ -30,7 +30,7 @@
     document.addEventListener('click', e => {
       const action = e.target.closest('a[href^="sms:"],a[href^="tel:"],[data-cta]');
       if (!action || !window.clarity || !started) return;
-      const kind = action.protocol === 'sms:' ? 'text' : action.protocol === 'tel:' ? 'call' : 'cta';
+      const kind = action.closest('.ba-contact') && action.protocol === 'sms:' ? 'text' : action.closest('.ba-contact') && action.protocol === 'mailto:' ? 'email' : action.protocol === 'tel:' ? 'call' : 'cta';
       const tag = action.dataset.cta || 'other';
       if (/^[a-z][-a-z0-9]{0,48}$/.test(tag)) window.clarity('event', kind + '_' + tag);
     });
