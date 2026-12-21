@@ -204,3 +204,11 @@
  .fx .pill:is(:active,:hover),.fx .outline:is(:active,:hover),.fx .dock a:active,.fx .rows a:hover svg,.fx .more:hover svg,.fx .pill:hover svg,.fx a:hover .tip{transform:none}
 }
 @keyframes soft-entry{from{opacity:0}}
+
+/* Enabled only after a verified profile or local portrait is available. */
+.fx .rating{font-size:15px;margin:0 0 14px;font-weight:600;color:var(--pine)}
+.fx .rating a{text-decoration:none}
+.fx .rating a:hover{text-decoration:underline}
+.fx .rating span{color:var(--accent);letter-spacing:.08em}
+.fx .hero-photo{max-width:264px;margin:22px 0 0;border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
+.fx .hero-photo img{display:block;width:100%;height:auto}
