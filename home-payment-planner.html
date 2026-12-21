@@ -9,6 +9,7 @@
 <meta name="description" content="Multiply your monthly payment by the number of months you want to cover. Compare 6, 12 and 24 months or print a private worksheet. No sign-up.">
 <link rel="canonical" href="https://beilingagency.com/home-payment-planner.html">
 <link rel="icon" href="agency.svg">
+<link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="beiling.css">
 <link rel="stylesheet" href="homeowners.css">
 <link rel="stylesheet" href="horizon.css">
@@ -55,7 +56,6 @@
 <main id="main">
 <section class="wrap worksheet fx-hero" aria-label="Home payment planner">
 <div class="controls">
-<p class="eyebrow fade">Home payment planner</p>
 <h1 class="fade">What do your payments <em>add up to?</em></h1>
 <p class="dek fade d1">Compare a few months at home with a year or more. Start with the example or enter your own payment.</p>
 <div id="inputs" data-clarity-mask="true" hidden>
@@ -95,10 +95,7 @@
 <li>Separate from your lender</li>
 <li>Shops several insurers</li>
 </ul>
-<!-- TODO: add matt-hero.jpg (min 1200px tall), then remove hidden -->
-<figure class="hero-photo" hidden>
-<template><img src="matt-hero.jpg" alt="Matt Beiling, life insurance agent" width="900" height="1100" loading="eager"></template>
-</figure>
+
 </div>
 <div class="window-view card fade d3" data-clarity-mask="true">
 <div class="result" role="status" aria-atomic="true">
@@ -157,7 +154,7 @@
 </section>
 <section class="guides">
 <div class="wrap split section">
-<div><p class="eyebrow">Around the kitchen table</p><h2 class="rv">What would that time give your family?</h2></div>
+<div><h2>What would that time give your family?</h2></div>
 <div class="copy">
 <p>Maybe it’s the rest of the school year. Maybe it’s a few extra months to decide whether to stay or move. Pick two dates that matter to your family and compare the payments through each one.</p>
 <details open>
@@ -177,7 +174,6 @@
 <section id="contact" class="band" aria-labelledby="ask">
 <div class="wrap split">
 <div>
-<p class="eyebrow">Matt Beiling &nbsp; / &nbsp; Beiling Agency</p>
 <h2 id="ask">Start with a text.</h2>
 <p class="timing">Rates are set by age and health, so covering your family sooner usually costs less.</p>
 <p>Choose a starting point. You can edit the question in your messages and add your state. If you’d like a call, include a time and your time zone. We’ll confirm before booking.</p>
