@@ -123,6 +123,7 @@
  .fx .lux-hero h1 .line>span,.fx .fade,.fx .rv{opacity:1;transform:none}
 }
 @media(max-width:400px){.fx .lux-grid{grid-template-columns:minmax(0,1fr)}.fx .lux-grid>*{min-width:0}.fx .result{grid-template-columns:1fr}.fx .vs th,.fx .vs td{padding:10px 6px;overflow-wrap:anywhere}}
+.fx .rating{font-size:15px;margin:0 0 14px;font-weight:600;color:var(--pine)}.fx .rating span{color:var(--accent);letter-spacing:.08em}.fx .hero-photo{max-width:264px;margin:22px 0 0;border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}.fx .hero-photo img{display:block;width:100%;height:auto}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much life insurance does a family with a mortgage need?","acceptedAnswer":{"@type":"Answer","text":"A common starting point is the mortgage balance plus the yearly income your family relies on, multiplied by the years they would need it. Then adjust for savings and coverage through work. A licensed agent can check that figure against your budget and underwriting."}},{"@type":"Question","name":"How long should a term policy last?","acceptedAnswer":{"@type":"Answer","text":"Many families match the term to their longest need: the years left on the mortgage or the years until the youngest child is grown, whichever is longer."}},{"@type":"Question","name":"Is life insurance only for the person with the higher income?","acceptedAnswer":{"@type":"Answer","text":"No. A household can also depend on an unpaid caregiver. Consider the cost of replacing the work each adult contributes before comparing options."}},{"@type":"Question","name":"Is life insurance through work enough?","acceptedAnswer":{"@type":"Answer","text":"Group coverage is often a multiple of salary and usually ends or changes when you leave the job. Check the amount, who is covered and what it costs to continue it on your own."}},{"@type":"Question","name":"How do I compare two options?","acceptedAnswer":{"@type":"Answer","text":"Line up coverage amounts, years of coverage, premium guarantees, exclusions and renewal terms side by side. Ask which figures are guaranteed and which may change."}},{"@type":"Question","name":"Who receives the benefit?","acceptedAnswer":{"@type":"Answer","text":"The policy names one or more beneficiaries. Check the recorded designations with the insurer and ask how a contingent beneficiary would be treated."}}]}</script>
 <link rel="stylesheet" href="agency-privacy.css">
@@ -142,6 +143,8 @@
 <div class="wrap lux-grid">
 <div>
 <p class="eyebrow fade">Family life insurance · Ohio</p>
+<!-- TODO Matt: set rating + count + GBP link, then remove hidden -->
+<p class="rating" hidden><a data-cta="google-reviews"><span>★★★★★</span> 5.0 on Google · N reviews</a></p>
 <h1><span class="line"><span>If one income stopped,</span></span><span class="line"><span>would the house <em>still work?</em></span></span></h1>
 <p class="dek fade d1">Most families have never worked out their number. Find yours in 30 seconds: how much coverage and for how long. Then Matt checks your price, including no-exam options, on a free 15-minute call.</p>
 <div class="actions fade d2">
@@ -154,6 +157,10 @@
 <li>Separate from your lender</li>
 <li>Shops several insurers</li>
 </ul>
+<!-- TODO: add matt-hero.jpg (min 1200px tall), then remove hidden -->
+<figure class="hero-photo" hidden>
+<template><img src="matt-hero.jpg" alt="Matt Beiling, life insurance agent" width="900" height="1100" loading="eager"></template>
+</figure>
 </div>
 
 <div class="planner fade d4" data-clarity-mask="true" id="planner" aria-labelledby="planner-title">
@@ -338,6 +345,9 @@ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="s
   function dockState(){var h=scrollY>innerHeight*0.7,c=band.getBoundingClientRect().top<innerHeight;dock.classList.toggle('show',h&&!c)}
   addEventListener('scroll',dockState,{passive:true});dockState();
 })();
+</script>
+<script>
+document.querySelectorAll(".hero-photo:not([hidden]) template").forEach(slot => slot.replaceWith(slot.content));
 </script>
 </body>
 </html>

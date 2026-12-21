@@ -25,3 +25,8 @@
     addEventListener(event, updateDock, {passive:true});
   updateDock();
 })();
+
+// Keep the optional file inert until the site owner enables the portrait.
+document.querySelectorAll('.hero-photo:not([hidden]) template').forEach(slot => {
+  slot.replaceWith(slot.content);
+});
