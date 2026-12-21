@@ -15,9 +15,14 @@
   const contact = document.getElementById('contact');
   const small = matchMedia('(max-width: 900px)');
   function updateDock() {
+    const control = document.activeElement;
+    // A slider or checkbox can retain focus after the visitor scrolls away.
+    // Keep focused controls visible without losing the actions for the rest of the visit.
+    const editing = control.matches('input:not([type="range"]):not([type="checkbox"]), textarea, select');
+    const rect = control.matches('input[type="range"], input[type="checkbox"]') && control.getBoundingClientRect();
+    const overlaps = rect && rect.top < innerHeight && rect.bottom > innerHeight - dock.offsetHeight - 24;
     const show = small.matches && scrollY > innerHeight * .7 &&
-      contact.getBoundingClientRect().top >= innerHeight &&
-      !document.activeElement.matches('input, textarea, select');
+      contact.getBoundingClientRect().top >= innerHeight && !editing && !overlaps;
     dock.toggleAttribute('inert', !show);
     dock.classList.toggle('show', show);
   }
