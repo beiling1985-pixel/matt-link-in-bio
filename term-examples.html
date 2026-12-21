@@ -113,6 +113,7 @@ a { color:#0c5644; font-weight:650; text-underline-offset:2px }
       row.append('Age ' + n, figures);
       result.append(row);
     }
+    if (window.parent !== window) parent.postMessage({kind:"ba-example-shown"},location.origin);
   }
   age.addEventListener('input',show);
   policy.addEventListener('change',show);

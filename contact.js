@@ -150,7 +150,7 @@
   });
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
-    if (!link || event.defaultPrevented || event.metaKey ||
+    if (!link || link.classList.contains('ba-pricetop') || event.defaultPrevented || event.metaKey ||
         event.ctrlKey || event.altKey || event.shiftKey || event.button !== 0) return;
     if (link.href === calendar && link.dataset.cta !== 'booking-external') {
       event.preventDefault();

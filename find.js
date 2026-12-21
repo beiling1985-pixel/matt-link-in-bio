@@ -2,7 +2,7 @@
   'use strict';
   // A shared link can identify its distribution channel, never a visitor.
   const labels = new Map([
-    ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'],
+    ['text','a text'], ['email','an email'], ['facebook-reel','Facebook Reels'], ['instagram-reel','Instagram Reels'], ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'],
     ['youtube', 'YouTube'], ['partner', 'a referral'], ['newsletter', 'a newsletter'],
     ['chatgpt.com', 'ChatGPT'], ['bing', 'Bing'], ['google', 'Google']
   ]);

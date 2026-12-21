@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="connect-src https://*.clarity.ms; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="agency.svg">
 <link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="beiling.css">
@@ -27,9 +27,11 @@
   <script defer src="agency-privacy.js"></script>
 <link rel="stylesheet" href="contact.css">
 <script defer src="contact.js"></script>
+<script defer src="price-events.js"></script>
 </head>
 <body class="home-guide fx ohio">
 <a class="skip" href="#main">Skip to content</a>
+<a class="ba-pricetop" data-cta="price-direct" href="price/"><strong>Check life insurance prices</strong><span>See examples by age without a sign-up</span></a>
 <header><div class="wrap">
 <a class="logo" href="./"><img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
 <a class="outline" href="tel:+14704703871" data-cta="header-call" aria-label="Or call 470-470-3871"><svg class="phone" viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5v-3l-5-2-2.4 2.1a16.3 16.3 0 0 1-6.2-6.2L9.5 8 7.5 3Z"/></svg> <span>Call Matt</span><span class="header-number">Or call 470-470-3871</span></a>

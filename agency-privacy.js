@@ -13,7 +13,7 @@
     try { localStorage.setItem(key,choice); } catch { /* Session only */ }
   };
   // Never pass arbitrary query strings, link fragments or personal data through an analytics URL.
-  const allowed = ['facebook','instagram','linkedin','youtube','partner','newsletter','chatgpt.com','bing','google'];
+  const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','partner','newsletter','chatgpt.com','bing','google'];
   const safe = () => !location.hash && [...new URLSearchParams(location.search)].every(([k,v]) =>
     k === 'utm_source' && allowed.includes(v.toLowerCase()));
   let started = false;
@@ -39,7 +39,7 @@
   const section = document.createElement('section');
   section.className = 'analytics-choice';
   section.setAttribute('aria-label','Optional site analytics');
-  section.innerHTML = '<p>Help improve these guides? With your permission Microsoft Clarity uses cookies, heatmaps and session recordings to show how people use this site. Planner entries are masked. <a href="privacy.html#analytics">Privacy details</a></p>' +
+  section.innerHTML = '<p>Help improve these guides? With your permission Microsoft Clarity uses cookies, heatmaps and session recordings to show how people use this site. Price checks are counted by channel. Your age stays private. Planner entries are masked. <a href="/privacy.html#analytics">Privacy details</a></p>' +
     '<button type="button" data-pref="allow">Allow analytics</button> <button type="button" data-pref="deny">No thanks</button>';
   const change = document.createElement('button');
   change.type = 'button';
