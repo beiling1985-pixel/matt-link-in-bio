@@ -1,72 +1,106 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.clarity.ms https://*.clarity.ms; connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacy Policy | Beiling Agency</title>
-<style>
-  :root { --brand:#319b41; --text:#1e293b; --muted:#475569; --bg:#f8fafc; --card:#ffffff; --line:#e2e8f0; }
-  @media (prefers-color-scheme: dark) { :root { --text:#e2e8f0; --muted:#94a3b8; --bg:#0f172a; --card:#1e293b; --line:#334155; } }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:44rem; margin:0 auto; padding:2.5rem 1rem 4rem; overflow-wrap:anywhere; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.5rem; }
-  h1 { font-size:1.75rem; margin:0 0 .25rem; } h2 { font-size:1.1rem; margin:1.75rem 0 .5rem; }
-  p, li { color:var(--muted); } a { color:var(--brand); }
-  .meta { font-size:.9rem; color:var(--muted); margin-bottom:1.5rem; }
-</style>
+<meta name="description" content="What Beiling Agency collects, what stays on your device and how texts and calls are handled.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://beilingagency.com/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beiling Agency">
+<meta property="og:title" content="Privacy Policy | Beiling Agency">
+<meta property="og:description" content="What Beiling Agency collects, what stays on your device and how texts and calls are handled.">
+<meta property="og:url" content="https://beilingagency.com/privacy.html">
+<meta property="og:image" content="https://beilingagency.com/img/share/privacy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#13241f">
+<link rel="icon" href="agency.svg">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="contact.css">
+<link rel="stylesheet" href="agency-privacy.css">
+<link rel="stylesheet" href="site.css">
+<script defer src="find.js"></script>
 <script defer src="contact.js"></script>
+<script defer src="price/clarity-id.js"></script>
+<script defer src="agency-privacy.js"></script>
+<script defer src="site.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","image":"https://beilingagency.com/price/share.jpg","description":"Life insurance agency based in Medina, Ohio, for homeowners in Ohio, Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. Mortgage protection, final expense, term and whole life insurance, living benefits and free policy reviews.","address":{"@type":"PostalAddress","addressLocality":"Medina","addressRegion":"OH","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Ohio"},{"@type":"State","name":"Georgia"},{"@type":"State","name":"North Carolina"},{"@type":"State","name":"South Carolina"},{"@type":"State","name":"Tennessee"},{"@type":"State","name":"Kentucky"},{"@type":"State","name":"Indiana"},{"@type":"State","name":"Michigan"},{"@type":"State","name":"Wisconsin"},{"@type":"State","name":"Texas"}],"employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html"},"knowsAbout":["Mortgage protection insurance","Critical period coverage","Final expense insurance","Term life insurance","Whole life insurance","Living benefits life insurance","Life insurance policy reviews"]},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","image":"https://beilingagency.com/matt-original.jpg","jobTitle":"Licensed life insurance agent","worksFor":{"@id":"https://beilingagency.com/#agency"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"Insurance producer license","url":"https://beilingagency.com/license.html"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","value":"20440165"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://beilingagency.com/privacy.html#page","url":"https://beilingagency.com/privacy.html","name":"Privacy Policy | Beiling Agency","description":"What Beiling Agency collects, what stays on your device and how texts and calls are handled.","inLanguage":"en-US","isPartOf":{"@id":"https://beilingagency.com/#site"},"about":{"@id":"https://beilingagency.com/#agency"},"publisher":{"@id":"https://beilingagency.com/#agency"},"dateModified":"2026-12-22","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://beilingagency.com/"},{"@type":"ListItem","position":2,"name":"Privacy","item":"https://beilingagency.com/privacy.html"}]}}]}</script>
 </head>
-<body>
-<main>
-<div class="card">
-<h1>Privacy Policy</h1>
-<div class="meta">Beiling Agency · Matt Beiling · Effective October 22, 2026</div>
+<body class="fx">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site top"><a class="brand" href="./"><svg viewBox="0 0 58 58" aria-hidden="true"><path d="M3 49V28a26 26 0 0 1 52 0v21L29 58Z" fill="#fff"/><circle cx="30" cy="21" r="10" fill="#f1b04c"/><path d="M7 37L26 20l10 9 5-4 10 10v3l-10-9-5 4-10-9-19 17zM8 46l18-16 13 11-3 1-10-8-14 13zm14 3v-8h7v10z" fill="#174537"/></svg>Beiling Agency</a><nav id="menu" popover aria-label="Main"><button type="button" class="shut" popovertarget="menu" popovertargetaction="hide">Close</button><a href="mortgage-protection.html">Mortgage protection</a><a href="life-insurance.html">Other coverage</a><a href="family-protection.html">Free tools</a><a href="learn/">Answers</a><a href="matt-beiling.html">About Matt</a><a class="go press" href="price/">Check my price</a></nav><a class="tel" href="tel:+14704703871" data-cta="header-call" aria-label="Call 470-470-3871"><span class="num">470-470-3871</span><span class="call">Call</span></a><button type="button" class="burger" popovertarget="menu">Menu</button></header>
+<main id="main">
+<div class="house hero plain">
+<div class="intro"><h1>Privacy policy</h1>
+<p class="lead">What we collect, what stays on your device and how texts are handled.</p>
+</div>
+
+</div>
+<div class="board">
+<section class="sec full"><h2>The short version</h2><ul class="b-brief"><li><b>Your price answers stay on your device.</b> The price tool doesn’t save them or put them in a message.</li><li><b>We don’t sell personal information.</b> We never share or sell your mobile number to others for their marketing.</li><li><b>Analytics are off until you say yes.</b> You can say no and lose nothing.</li><li><b>Reply STOP to any text</b> and the texts stop.</li></ul>
+<nav class="b-jump" aria-label="Sections of this policy"><a href="#information-we-collect">Information we collect</a><a href="#how-we-use-it">How we use it</a><a href="#price-ranges-and-booking">Price ranges and booking</a><a href="#analytics">Optional website analytics</a><a href="#google-user-data">Google user data</a><a href="#service-providers">Service providers</a><a href="#storage-and-security">Storage and security</a><a href="#your-choices">Your choices</a><a href="#contact">Contact</a></nav></section>
+<section class="sec full b-policytext"><h2>The full policy</h2><div class="doc">
+<div class="b-pv">
+
+<div class="meta">Beiling Agency, Matt Beiling, Effective October 22, 2026</div>
 
 <p>This policy covers the Beiling Agency website and the ICL Agent Runtime, the private software Beiling Agency uses to run its own office (appointment reminders, scheduling and internal records). The ICL Agent Runtime is used only by Beiling Agency. It is not offered to the public.</p>
 
-<h2>Information we collect</h2>
+<h2 id="information-we-collect">Information we collect</h2>
 <ul>
   <li><strong>Website forms.</strong> If you request a quote or contact us, we collect what you enter (such as your name and contact details) so we can reply.</li>
   <li><strong>Google account data (agency owner only).</strong> When the agency owner connects his own Google account to the ICL Agent Runtime, it accesses:
     <ul>
       <li><strong>Google Calendar</strong>: events on calendars the owner owns, to see booked appointments, send appointment reminders and keep event titles consistent.</li>
-      <li><strong>Gmail (read-only)</strong>: the owner's inbox, to find insurance carrier contracting emails. It cannot send, delete or change email.</li>
+      <li><strong>Gmail (read-only)</strong>: the owner’s inbox, to find insurance carrier contracting emails. It cannot send, delete or change email.</li>
       <li><strong>Google Docs</strong>: documents the software uses as its working notes.</li>
     </ul>
   </li>
 </ul>
 
-<h2>How we use it</h2>
-<p>We use this information only to run Beiling Agency's own work: confirming and reminding clients about appointments they booked, tracking recruiting paperwork, and keeping internal notes. We do not sell personal information, use it for advertising, or share it with data brokers. Mobile numbers and text-message consent collected on our forms are never shared with or sold to third parties or affiliates for their marketing. If you ask for information on our site, Matt or his assistant (which may be an AI assistant) may text or call you about the coverage you asked about.</p>
+<h2 id="how-we-use-it">How we use it</h2>
+<p>We use this information only to run Beiling Agency’s own work: confirming and reminding clients about appointments they booked, tracking recruiting paperwork, and keeping internal notes. We do not sell personal information, use it for advertising, or share it with data brokers. Mobile numbers and text-message consent collected on our forms are never shared with or sold to third parties or affiliates for their marketing. If you ask for information on our site, Matt or his assistant (which may be an AI assistant) may text or call you about the coverage you asked about.</p>
 
-<h2>Price examples and booking</h2>
-<p>With optional analytics enabled, we count a session once per day when the tool shows an example. We send a random session code, the channel and any shared link reference to ICL. The session code is shortened to a one-way record for deduplication and never matched to people or calendar entries. A link reference identifies the post, Reel or message version. You can remove it from a draft or skip it when booking. If you include it, we can measure which content leads to appointments, attendance and purchases. We also measure replies following a link we sent by text. A reply alone does not prove you opened the link. The price tool uses age and coverage on your device. It does not save your age or include it in a message, a booking or analytics. The examples come from published tables and cannot establish your rate or eligibility.</p>
+<h2 id="price-ranges-and-booking">Price ranges and booking</h2>
+<p>With optional analytics enabled, we count a session once per day when someone uses the price tool. We send a random session code, the channel and any shared link reference to ICL. The session code is shortened to a one-way record for deduplication and never matched to people or calendar entries. A link reference identifies the post, Reel or message version. You can remove it from a draft or skip it when booking. If you include it, we can measure which content leads to appointments, attendance and purchases. We also measure replies following a link we sent by text. A reply alone does not prove you opened the link. The price tool uses your age, sex, mortgage, tobacco and health answers on your device. It does not save them or include them in a message, a booking or analytics. If you pick an option, we add its plain name, such as “two years of house payments,” to your message draft. You decide whether to send it. Session recording is switched off on the price page. The ranges blend insurers’ rate charts and cannot establish your rate or eligibility.</p>
 <p>Choosing to book loads Google Calendar. Google processes your booking details under its <a href="https://policies.google.com/privacy" rel="noreferrer">privacy policy</a>. Matt receives your name, email, phone number and appointment time so he can call you. Google sends calendar confirmations and updates by email. Leave medical, financial and policy details off the form.</p>
 <h2 id="analytics">Optional website analytics</h2>
 <p>If you allow analytics, we use Microsoft Clarity to see which sections people read and which call or text links they use. Clarity can collect device and usage data using cookies, click and scroll heatmaps, and session recordings. We mask the planners and checklists. We do not send your message contents or use these recordings for ad targeting.</p>
 <p>You can decline without losing any features. Change your choice near the bottom of an insurance guide. The choice is saved in this browser. Learn more in the <a href="https://www.microsoft.com/privacy/privacystatement">Microsoft Privacy Statement</a>.</p>
-<h2>Google user data</h2>
-<p>The ICL Agent Runtime's use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Google data is used only for the features described above. It is not transferred to others except as needed to provide those features, to comply with law, or with the owner's consent. It is not used to train general AI models, and people do not read it except when needed for security, to comply with law, or with the owner's permission.</p>
+<h2 id="google-user-data">Google user data</h2>
+<p>The ICL Agent Runtime’s use and transfer of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements. Google data is used only for the features described above. It is not transferred to others except as needed to provide those features, to comply with law, or with the owner’s consent. It is not used to train general AI models, and people do not read it except when needed for security, to comply with law, or with the owner’s permission.</p>
 
-<h2>Service providers</h2>
+<h2 id="service-providers">Service providers</h2>
 <p>We use trusted providers to run these tools: Close (our CRM and texting), Render (hosting), Google, and AI providers that process text on our behalf to draft replies and summaries. They handle data only to provide their service to us.</p>
 
-<h2>Storage and security</h2>
+<h2 id="storage-and-security">Storage and security</h2>
 <p>Access tokens are stored encrypted on our hosting provider and are used only by the software. You can ask us at any time what we hold about you.</p>
 
-<h2>Your choices</h2>
+<h2 id="your-choices">Your choices</h2>
 <ul>
   <li>Reply <strong>STOP</strong> to any text from us to stop texts.</li>
   <li>Email us to ask for your information to be corrected or deleted.</li>
-  <li>The agency owner can remove the software's Google access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
+  <li>The agency owner can remove the software’s Google access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</li>
 </ul>
 
-<h2>Contact</h2>
-<p>Matt Beiling, Beiling Agency · <a href="mailto:beiling1985@gmail.com">beiling1985@gmail.com</a></p>
-<p><a href="./">← Back to Beiling Agency</a></p>
+<h2 id="contact">Contact</h2>
+<p>Matt Beiling, Beiling Agency, <a href="mailto:beiling1985@gmail.com">beiling1985@gmail.com</a></p>
+<p><a href="./">Back to Beiling Agency</a></p>
 </div>
+</div></section></div>
 </main>
+<footer>
+<div class="feet"><nav aria-label="Your state"><b>Your state</b><a href="ohio.html">Ohio</a><a href="georgia.html">Georgia</a><a href="north-carolina.html">North Carolina</a><a href="tennessee.html">Tennessee</a><a href="license.html">Check another state</a></nav>
+<nav aria-label="Coverage"><b>Coverage</b><a href="mortgage-protection.html">Mortgage protection</a><a href="final-expense.html">Final expense</a><a href="family-life-insurance.html">Family income</a><a href="learn/living-benefits-life-insurance.html">Living benefits</a><a href="life-insurance.html">Which kind do I need?</a><a href="price/">Check my price</a></nav>
+<nav aria-label="Answers"><b>Answers</b><a href="learn/what-happens-to-mortgage-when-you-die.html">What happens to my mortgage if I die?</a><a href="mortgage-protection-vs-pmi.html">Does PMI pay off the mortgage?</a><a href="learn/mortgage-protection-letter.html">Is that letter in the mail real?</a><a href="learn/">All answers</a></nav>
+<nav aria-label="Free tools"><b>Free tools</b><a href="home-payment-planner.html">House payment planner</a><a href="mortgage-payoff.html">Mortgage payoff worksheet</a><a href="beneficiary-organizer.html">Beneficiary organizer</a><a href="emergency-binder.html">Emergency binder</a><a href="annual-coverage-review.html">Annual coverage review</a><a href="free-resources.html">Free will and updates</a></nav>
+<nav aria-label="Beiling Agency"><b>Beiling Agency</b><a href="matt-beiling.html">About Matt</a><a href="license.html">Verify his license</a><a href="policy-review.html">Review a policy I have</a><a href="https://icl-careers.framer.website/">Careers</a><a href="mailto:beiling1985@gmail.com">Email Matt</a><a href="privacy.html">Privacy</a></nav>
+</div>
+<p>Beiling Agency is Matthew Beiling, licensed insurance agent, national producer number 20440165. General information, not legal, tax or medical advice, and not an offer of insurance. Beiling Agency is separate from your mortgage lender. Coverage, prices and eligibility depend on the insurer, product, state, age and health, and require approval. If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.</p>
+</footer>
 </body>
 </html>

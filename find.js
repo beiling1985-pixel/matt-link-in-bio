@@ -22,7 +22,7 @@
       ? value+' (Ref '+code.toUpperCase()+')' : value;
     for (const a of document.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
-      if (!/^(?:[a-z-]+\.html|\.\/)(?:#.*)?$/.test(href) || /^(?:careers|privacy)\.html/.test(href)) continue;
+      if (!/^(?:\.\.\/)?(?:learn\/)?(?:[a-z-]+\.html|\.\/|price\/)?(?:#.*)?$/.test(href) || /^(?:#|$)|(?:careers|privacy)\.html/.test(href)) continue;
       const [path,hash] = href.split('#');
       a.setAttribute('href', path + '?utm_source=' + source + extra + (hash ? '#' + hash : ''));
     }
@@ -86,7 +86,7 @@
       return;
     }
     const gap = Math.max(0, a - b);
-    output.textContent = dollars.format(gap / 100) + ' per month · ' + dollars.format(gap * 12 / 100) + ' over 12 months';
+    output.textContent = dollars.format(gap / 100) + ' per month, ' + dollars.format(gap * 12 / 100) + ' over 12 months';
   }
   tool.hidden = false;
   tool.addEventListener('input', compare);

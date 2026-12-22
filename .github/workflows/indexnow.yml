@@ -1,0 +1,19 @@
+# Tells Bing and the other IndexNow search engines about the site each time it changes. Google finds changes through sitemap.xml.
+name: Tell search engines
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.txt']
+permissions: {}
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wait for the new pages to go live
+        run: sleep 120
+      - name: Send every page in the sitemap
+        env:
+          KEY: beiling8f48ffbc8d616e809f54752
+        run: |
+          curl -sf https://beilingagency.com/sitemap.txt | jq -R . | jq -s --arg key "$KEY" '{host: "beilingagency.com", key: $key, urlList: .}' > pages.json
+          curl -sS -o /dev/null -w "IndexNow answered %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' -d @pages.json https://api.indexnow.org/indexnow
