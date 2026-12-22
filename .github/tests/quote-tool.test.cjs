@@ -99,3 +99,8 @@ test('messages to Matt carry plain words, never an age, amount or health answer'
 test('the review date is still ahead', () => {
   assert.ok(new Date().toISOString().slice(0, 10) < RATES.until, 'Refresh the rates in price/quote.js, then move both dates.');
 });
+
+test('the price is called an estimate right beside the number, and in the footer', () => {
+  assert.match(page, /id="price" aria-hidden="true"><\/span><span class="per">a month <small>estimated<\/small><\/span>/);
+  assert.ok(page.slice(page.indexOf('<footer>')).includes('Estimates only, not a quote or an offer of insurance.'));
+});

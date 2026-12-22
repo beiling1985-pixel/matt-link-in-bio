@@ -181,7 +181,7 @@
     $('else').innerHTML = (home ? [['final', 'Funeral and final bills'], ['family', 'Money for my family']] : [['pay', 'House payments'], ['loan', 'The mortgage']]).map(([m, name]) => '<button type="button" class="chip press" data-mode="' + m + '">' + name + '</button>').join('');
     for (const [a, line, body] of drafts) a.setAttribute('href', line + '?body=' + encodeURIComponent(body.replace('an exact price?', 'an exact price for ' + want + '?')));
     $('want').textContent = 'Get the exact price for ' + want.replace('my ', 'your ').replace('I can', 'you can');
-    clearTimeout(price.t); price.t = setTimeout(() => { $('said').textContent = span(x.range).replace('–', ' to ') + ' a month. ' + $('pays').textContent; }, 500);
+    clearTimeout(price.t); price.t = setTimeout(() => { $('said').textContent = span(x.range).replace('–', ' to ') + ' a month, estimated. ' + $('pays').textContent; }, 500);
   }
   function choose(n) { if (!columns[n] || columns[n].off || picked[mode] === n) return; picked[mode] = n; price(); }
   $('options').addEventListener('change', e => choose(Number(e.target.value)));
