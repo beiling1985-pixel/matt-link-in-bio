@@ -61,7 +61,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border:3px solid #fff
 .ends{display:flex;justify-content:space-between;font-size:15px;color:var(--quiet);margin-top:-6px}
 .price{position:relative;isolation:isolate;font-size:min(14.6vw,calc((90vw - 86px)/(var(--n,8)*.615)));line-height:1.04;letter-spacing:-.028em;white-space:nowrap;font-kerning:none}
 .price::before{content:attr(data-v);position:absolute;z-index:-1;left:0;top:0;color:#04100d;text-shadow:.018em .055em .045em #020a08d9,.035em .15em .17em #020a08a6}
-.price span{display:inline-block}.per{font-size:19px;font-weight:620}
+.price span{display:inline-block}.per{position:relative;display:inline-block;font-size:19px;font-weight:620}.per small{position:absolute;left:0;bottom:100%;margin-bottom:-.18em;font-size:.8em;line-height:1.2;font-weight:500;color:var(--soft)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 13px;border:1.5px solid #ffffff73;border-radius:4px;background:#06120fa6;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none}.chip svg{width:15px;height:15px;flex:none;opacity:.85}
 .facts{list-style:none;padding:0;margin-top:14px;display:grid;gap:7px;color:var(--soft);font-size:16px;line-height:1.4}.facts li,.board .doc ul li{position:relative;padding-left:22px}.facts li::before,.board .doc ul li::before{content:"";position:absolute;left:0;top:.38em;width:10px;height:10px;border-radius:1px;background:var(--lamp)}
