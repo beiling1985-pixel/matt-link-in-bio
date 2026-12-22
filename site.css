@@ -160,6 +160,7 @@ dialog.ba-contact{background:#fff;color:var(--ink);border-radius:6px;font-family
  :root{--l:5.5vw;--r:4vw}.burger,#menu .shut,#menu .go{display:none}
  #menu{display:flex;position:static;width:auto;padding:0;margin:0 0 0 auto;gap:clamp(16px,1.9vw,34px);background:none;box-shadow:none;overflow:visible}#menu a{min-height:44px;border:0;font-size:16.5px;font-weight:600}#menu a:hover,#menu a[aria-current]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4em;text-decoration-color:var(--lamp)}.site .tel{margin-left:clamp(12px,1.6vw,30px)}
 }
+@media(min-width:1000px) and (max-width:1099px){#menu{gap:13px}#menu a{font-size:15.5px}.site .tel{margin-left:8px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 @media print{
  .site,.windows,.go,.tools,.bar,.ask,.kinds,footer,.skip,.no-print,.analytics-choice,.analytics-change,dialog{display:none!important}body,.house,.board{background:#fff!important;color:#000!important}.house{display:block;min-height:0;padding:0}.board{padding:16px 0}.intro p,.crumbs{color:#000!important}h1{font-size:28px}
