@@ -10,16 +10,26 @@
   if (labels.has(source)) {
     const label = labels.get(source);
     document.body.dataset.channel = label;
+    const params = new URLSearchParams(location.search);
+    const prefixes = {facebook:'fp',instagram:'ip','facebook-reel':'fr','instagram-reel':'ir',text:'tx',
+      email:'em',linkedin:'li',youtube:'yt',newsletter:'nl',partner:'pt'};
+    const raw = params.get('utm_content')?.toLowerCase() ?? '';
+    const code = params.getAll('utm_content').length===1 && params.getAll('utm_source').length===1 &&
+      /^[a-z]{2}[a-f0-9]{10}$/.test(raw) && prefixes[source]===raw.slice(0,2) ? raw : '';
+    if (code) document.body.dataset.creative = code;
+    const extra = code ? '&utm_content='+code : '';
+    const mark = value => code && !value.endsWith(' (Ref '+code.toUpperCase()+')')
+      ? value+' (Ref '+code.toUpperCase()+')' : value;
     for (const a of document.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
       if (!/^(?:[a-z-]+\.html|\.\/)(?:#.*)?$/.test(href) || /^(?:careers|privacy)\.html/.test(href)) continue;
       const [path,hash] = href.split('#');
-      a.setAttribute('href', path + '?utm_source=' + source + (hash ? '#' + hash : ''));
+      a.setAttribute('href', path + '?utm_source=' + source + extra + (hash ? '#' + hash : ''));
     }
     // Only carry a known channel into the editable draft shown to the visitor.
-    // No tracking identifier, page query, cookie or new network request.
+    // Shared creative reference only. A visitor can edit or remove it.
     if (document.querySelector('a[data-cta][href^="sms:"]')) {
-      const withChannel = value => value.replace(/^Hi Matt, (?!I found )/, 'Hi Matt, I found your site via ' + label + '. ');
+      const withChannel = value => mark(value.replace(/^Hi Matt, (?!I found )/, 'Hi Matt, I found your site via ' + label + '. '));
       for (const option of document.querySelectorAll('#contact [data-message]')) {
         option.dataset.message = withChannel(option.dataset.message);
       }
@@ -32,7 +42,7 @@
     } else if (document.querySelector('#contact [data-message]') && !document.body.classList.contains('fx')) {
       const panel = document.querySelector('#contact');
       for (const option of panel.querySelectorAll('[data-message]')) {
-        option.dataset.message = option.dataset.message.replace('Hi Matt, ', 'Hi Matt, I found your site via ' + label + '. ');
+        option.dataset.message = mark(option.dataset.message.replace('Hi Matt, ', 'Hi Matt, I found your site via ' + label + '. '));
       }
       const draft = panel.querySelector('.draft');
       draft.textContent = panel.querySelector('[data-message][aria-pressed="true"]').dataset.message;

@@ -4,8 +4,9 @@
   const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','newsletter','google','bing','chatgpt.com','partner'];
   const raw = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
   const source = allowed.includes(raw) ? raw : 'direct';
+  const code=document.body.dataset.creative;
   const direct = document.querySelector('.ba-pricetop');
-  if (direct && source !== 'direct') direct.search = '?utm_source='+source;
+  if (direct && source !== 'direct') direct.search = '?utm_source='+source+(code?'&utm_content='+code:'');
   let checked = false;
   function record() {
     try {
@@ -18,7 +19,7 @@
       fetch('https://icl-agent-api.onrender.com/v1/public/price-check',{
         method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true,
         redirect:'error', cache:'no-store', headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({source,id})
+        body:JSON.stringify({source,id,...(code?{code}:{})})
       }).then(r=>{if(r.status===204)sessionStorage.setItem(k,'counted')}).catch(()=>{});
     }catch{ /* A private browser must still be able to use the tool. */ }
   }
