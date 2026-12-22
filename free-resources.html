@@ -2,142 +2,100 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.clarity.ms https://*.clarity.ms; connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to Make a Free Will Online, or Update One You Have</title>
+<meta name="description" content="Start a simple will with FreeWill, update a saved one or find legal help for changes. Plain steps and a printable checklist from a licensed agent.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Online Will and Update Checklist | Beiling Agency</title>
-<meta name="description" content="Find an independent free will maker, update an existing FreeWill document or locate legal help. Print a family checklist without an insurance purchase.">
 <link rel="canonical" href="https://beilingagency.com/free-resources.html">
-<link rel="icon" href="agency.svg">
-<link rel="stylesheet" href="beiling.css">
-<link rel="stylesheet" href="homeowners.css">
-<link rel="stylesheet" href="horizon.css">
-<link rel="stylesheet" href="find.css">
-<script defer src="find.js"></script>
-<script defer src="homeowners.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Beiling Agency">
-<meta property="og:title" content="Free Online Will and Update Checklist | Beiling Agency">
-<meta property="og:description" content="Find an independent free will maker, update an existing FreeWill document or locate legal help. Print a family checklist without an insurance purchase.">
+<meta property="og:title" content="How to Make a Free Will Online, or Update One You Have">
+<meta property="og:description" content="Start a simple will with FreeWill, update a saved one or find legal help for changes. Plain steps and a printable checklist from a licensed agent.">
 <meta property="og:url" content="https://beilingagency.com/free-resources.html">
-<meta name="theme-color" content="#faf8f1">
-<meta property="og:image" content="https://beilingagency.com/share-will.jpg">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image" content="https://beilingagency.com/img/share/free-resources.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Have a will? Check the date. Free guide and checklist.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","description":"Matt Beiling helps households explore life insurance for mortgage protection, family needs and existing policy reviews. Contact the agency to check state availability.","employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html#contact"},"subjectOf":{"@id":"https://beilingagency.com/matt-beiling.html#page"}},{"@type":"WebPage","url":"https://beilingagency.com/free-resources.html","name":"Free Online Will and Update Checklist | Beiling Agency","description":"Find an independent free will maker, update an existing FreeWill document or locate legal help. Print a family checklist without an insurance purchase.","inLanguage":"en-US","publisher":{"@id":"https://beilingagency.com/#agency"},"@id":"https://beilingagency.com/free-resources.html#page","isPartOf":{"@id":"https://beilingagency.com/#site"},"primaryImageOfPage":{"@id":"https://beilingagency.com/share-will.jpg#image"},"about":{"@id":"https://beilingagency.com/#agency"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"ImageObject","@id":"https://beilingagency.com/share-will.jpg#image","url":"https://beilingagency.com/share-will.jpg","width":1200,"height":630,"caption":"Have a will? Check the date. Free guide and checklist."},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","worksFor":{"@id":"https://beilingagency.com/#agency"}}]}</script>
+<meta name="theme-color" content="#13241f">
+<link rel="icon" href="agency.svg">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="contact.css">
+<link rel="stylesheet" href="agency-privacy.css">
+<link rel="stylesheet" href="site.css">
+<script defer src="find.js"></script>
 <script defer src="contact.js"></script>
-<script defer src="price-events.js"></script>
+<script defer src="price/clarity-id.js"></script>
+<script defer src="agency-privacy.js"></script>
+<script defer src="site.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","image":"https://beilingagency.com/price/share.jpg","description":"Life insurance agency based in Medina, Ohio, for homeowners in Ohio, Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. Mortgage protection, final expense, term and whole life insurance, living benefits and free policy reviews.","address":{"@type":"PostalAddress","addressLocality":"Medina","addressRegion":"OH","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Ohio"},{"@type":"State","name":"Georgia"},{"@type":"State","name":"North Carolina"},{"@type":"State","name":"South Carolina"},{"@type":"State","name":"Tennessee"},{"@type":"State","name":"Kentucky"},{"@type":"State","name":"Indiana"},{"@type":"State","name":"Michigan"},{"@type":"State","name":"Wisconsin"},{"@type":"State","name":"Texas"}],"employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html"},"knowsAbout":["Mortgage protection insurance","Critical period coverage","Final expense insurance","Term life insurance","Whole life insurance","Living benefits life insurance","Life insurance policy reviews"]},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","image":"https://beilingagency.com/matt-original.jpg","jobTitle":"Licensed life insurance agent","worksFor":{"@id":"https://beilingagency.com/#agency"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"Insurance producer license","url":"https://beilingagency.com/license.html"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","value":"20440165"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://beilingagency.com/free-resources.html#page","url":"https://beilingagency.com/free-resources.html","name":"How to Make a Free Will Online, or Update One You Have","description":"Start a simple will with FreeWill, update a saved one or find legal help for changes. Plain steps and a printable checklist from a licensed agent.","inLanguage":"en-US","isPartOf":{"@id":"https://beilingagency.com/#site"},"about":{"@id":"https://beilingagency.com/#agency"},"publisher":{"@id":"https://beilingagency.com/#agency"},"dateModified":"2026-12-22","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://beilingagency.com/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"https://beilingagency.com/family-protection.html"},{"@type":"ListItem","position":3,"name":"Free will","item":"https://beilingagency.com/free-resources.html"}]}},{"@type":"FAQPage","@id":"https://beilingagency.com/free-resources.html#faq","mainEntity":[{"@type":"Question","name":"Does a will control who gets my life insurance?","acceptedAnswer":{"@type":"Answer","text":"Usually not. The money goes to the beneficiary named on the policy, even if your will says something else. A divorce can change that. Check the names on yours"}}]}]}</script>
 </head>
-<body class="home-guide">
+<body class="fx">
 <a class="skip" href="#main">Skip to content</a>
-<a class="ba-pricetop" data-cta="price-direct" href="price/"><strong>Check life insurance prices</strong><span>See examples by age without a sign-up</span></a>
-<header>
-<div class="wrap">
-<a class="logo" href="./">
-<img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
-<button type="button" class="nav-toggle" hidden aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg class="ico bars" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg><svg class="ico dismiss" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<nav id="nav" aria-label="Primary">
-<a href="mortgage-protection.html">Mortgage protection</a>
-<a href="family-life-insurance.html">Family coverage</a>
-<a href="policy-review.html">Policy review</a>
-<a href="home-payment-planner.html">Planner</a>
-<a href="family-protection.html">Free resources</a>
-</nav>
-<a class="outline" href="tel:+14704703871"><svg class="phone" viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5v-3l-5-2-2.4 2.1a16.3 16.3 0 0 1-6.2-6.2L9.5 8 7.5 3Z"/></svg> <span>Call Matt</span><span class="header-number">470-470-3871</span></a>
+<header class="site top"><a class="brand" href="./"><svg viewBox="0 0 58 58" aria-hidden="true"><path d="M3 49V28a26 26 0 0 1 52 0v21L29 58Z" fill="#fff"/><circle cx="30" cy="21" r="10" fill="#f1b04c"/><path d="M7 37L26 20l10 9 5-4 10 10v3l-10-9-5 4-10-9-19 17zM8 46l18-16 13 11-3 1-10-8-14 13zm14 3v-8h7v10z" fill="#174537"/></svg>Beiling Agency</a><nav id="menu" popover aria-label="Main"><button type="button" class="shut" popovertarget="menu" popovertargetaction="hide">Close</button><a href="mortgage-protection.html">Mortgage protection</a><a href="life-insurance.html">Other coverage</a><a href="family-protection.html">Free tools</a><a href="learn/">Answers</a><a href="matt-beiling.html">About Matt</a><a class="go press" href="price/">Check my price</a></nav><a class="tel" href="tel:+14704703871" data-cta="header-call" aria-label="Call 470-470-3871"><span class="num">470-470-3871</span><span class="call">Call</span></a><button type="button" class="burger" popovertarget="menu">Menu</button></header>
+<main id="main">
+<div class="house hero plain c-desk c-legal" id="paths">
+<div class="intro"><p class="crumbs"><a href="family-protection.html">Free tools</a></p>
+<h1>Make a will, or update the one you have</h1>
+<p class="lead">You can start a simple will online for free. No insurance and no call with us required.</p>
+<p class="c-indie">FreeWill is an independent service. Beiling Agency doesn’t prepare legal documents or give legal advice.</p></div>
+<div class="c-hold"><div class="c-sheet"><h2>Where are you starting?</h2>
+<div class="route-picker c-pick" role="group" aria-label="Choose your situation" hidden><button type="button" class="press" data-choice="start" aria-controls="start" aria-pressed="true">I need my first will</button><button type="button" class="press" data-choice="revise" aria-controls="revise" aria-pressed="false">I used FreeWill before</button><button type="button" class="press" data-choice="other" aria-controls="other" aria-pressed="false">My will is from somewhere else</button></div>
+<div id="start" class="c-way"><h3>Use the free will maker</h3>
+<ol><li><b>Start it on FreeWill.</b> It’s a free online tool for a U.S. last will and testament. You enter your information on their site, under their privacy policy.</li><li><b>Read the draft carefully.</b> Then print it.</li><li><b>Sign it the right way.</b> Follow the signing and witness steps for your state. An online draft by itself doesn’t finish the job.</li></ol>
+<a href="https://www.freewill.com/products/will" class="go press">Start at FreeWill</a></div>
+<div id="revise" class="c-way"><h3>Update your saved will</h3>
+<ol><li><b>Sign in to FreeWill</b> with the email you used the first time. If you didn’t set a password, start again with that address and follow the steps to get your draft back.</li><li><b>Look over the changes</b> and print it.</li><li><b>Sign it again</b> the way your state requires.</li><li><b>Ask an attorney</b> what to do with the old signed copies.</li></ol>
+<a href="https://www.freewill.com/products/will" class="go press">Go to FreeWill</a><p><a href="https://help.freewill.com/article/76-will-trusts-faq">FreeWill’s editing instructions</a></p></div>
+<div id="other" class="c-way"><h3>Change a will made somewhere else</h3>
+<ol><li><b>Ask the person who prepared it,</b> or an estate attorney in your state, whether you need a change or a new will. FreeWill can’t add to a will it didn’t make.</li><li><b>Try legal aid</b> if cost is a worry. It may help, depending on where you live, your income and what you need.</li><li><b>Ask about fees first.</b></li></ol>
+<a href="https://www.usa.gov/legal-aid" class="go press">Find legal help at USA.gov</a><p><a href="https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help">Look up local legal aid</a></p></div>
+<p class="small c-when">For questions about guardians, blended families or property in more than one state, talk to an estate attorney.</p>
+<div class="c-sign" aria-hidden="true"><span>You sign</span><span>Your witnesses sign</span></div></div></div>
 </div>
-</header>
-<main id="main" class="will-guide">
-<section class="wrap will-lead">
-<div><p class="eyebrow"><a href="family-protection.html">Free resources</a> &nbsp; / &nbsp; Family planning</p>
-<h1>Make a will.<br><em>Keep it current.</em></h1>
-<p class="dek">Start a simple will with FreeWill, revisit one you’ve made, or find legal help for changes. No insurance purchase or call with us is required.</p>
-<div class="actions"><a class="pill" href="#paths">Find my next step <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a class="more" href="#checklist"><svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M7 5H4v16h16V5h-3M8 3h8v4H8zM8 13l3 3 5-5"/></svg> View checklist</a></div>
-<p class="caption">FreeWill is an independent service. Beiling Agency doesn’t collect, prepare or edit legal documents or give legal advice.</p></div>
-<svg class="stationery" viewBox="0 0 430 392" fill="none" aria-hidden="true">
-<defs><pattern id="rule" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="#714a23" stroke-width="1" opacity=".24"/></pattern><g id="twig"><path d="M0 0q-50-90 0-176" stroke="#14443a" stroke-width="2.2"/><path d="M-13-28q-10-54 21-70 19 14-21 70m-5-33q-38-15-39-65 29 11 39 65M-15-103q-3-50 31-57-6 43-31 57" fill="#2f6954"/><path d="M-23-74q-25-9-27-40M-10-38l16-42m-23-53q-21-39-12-48 25 22 12 48" fill="#86a576" stroke="#82a474" stroke-width="1.4"/></g></defs>
-<path d="M25 361V212a190 190 0 0 1 380 0v149Z" fill="#d9e5d8"/>
-<path d="M15 362V212a200 200 0 0 1 400 0v150" stroke="#bc9062"/>
-<circle cx="279" cy="122" r="65" fill="#ffcd7a"/><path d="M26 267q134-126 379-40v135H26Z" fill="#adc6a8"/>
-<path d="M26 292q156 22 379-49v119H26Z" fill="#769775"/>
-<use href="#twig" transform="translate(87 311) rotate(-12)"/><use href="#twig" transform="translate(310 300) rotate(29) scale(.98)"/>
-<g transform="rotate(-9 210 220)"><path d="M102 219l112-102 119 102v143H102Z" fill="#a05530"/><path d="M111 221l105-90 106 90v138H111Z" fill="url(#rule)"/>
-<g class="letter"><path d="M123 95h188v220H123Z" fill="#fff9e9" stroke="#bda788"/><path d="M131 104h172v199H131Z" stroke="#dbc39e"/>
-<circle cx="216" cy="134" r="15" fill="#efb858"/><path d="M185 153l26-24 13 10 6-6 19 20" stroke="#144336" stroke-width="4"/>
-<path d="M152 178h130m-130 14h107m-107 14h121m-121 14h55" stroke="#9fb09e" stroke-width="4"/>
-<path d="M167 259c41-66 27-16 17 2s24-40 18-12 4 10 12 2 0 10 18 0 5 5 33 4" stroke="#174636" stroke-width="2.5" stroke-linecap="round"/></g>
-<path d="M102 219l120 67 111-67v136H102Z" fill="#db995a"/><path d="M102 355l103-77q11-8 24 0l104 77Z" fill="#f2bb74"/>
-<path d="M103 354l101-78q11-8 26 0l102 78" stroke="#b77447" stroke-width="2"/>
-<circle cx="217" cy="280" r="21" fill="#943f23"/><circle cx="217" cy="280" r="17" stroke="#efab72"/><path d="M206 284l11-11 11 11m-17 3 6-6 6 6" stroke="#fac987" stroke-width="2"/></g>
-<g transform="translate(296 340) rotate(23)"><path d="M0 0l-10-28h20Z" fill="#f9cf86" stroke="#80592d"/><path d="M-10-28v-154q10-12 20 0v154Z" fill="#143d35"/><path d="M-11-34h22m-22-120h22m-11 5v40" stroke="#f2bc71" stroke-width="5"/><path d="M0 0v-20" stroke="#122f28" stroke-width="2"/></g></svg>
+<div class="board">
+<svg class="c-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="c-gp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d9e4e1"/></linearGradient>
+<linearGradient id="c-gg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#118a69"/><stop offset="1" stop-color="#0a5c47"/></linearGradient>
+<linearGradient id="c-gt" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dfe8ea"/><stop offset="1" stop-color="#9db0b5"/></linearGradient>
+<linearGradient id="c-gl" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe1a6"/><stop offset="1" stop-color="#ffbb55"/></linearGradient>
+<linearGradient id="c-gd" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3a4d55"/><stop offset="1" stop-color="#121f23"/></linearGradient>
+<symbol id="c-house" viewBox="0 0 120 120"><path fill="#7d9298" d="M84 14h13v34H84z"/><path fill="#25544a" d="M14 56 60 14l46 42v64H14z"/><path stroke="#1a4037" stroke-width="1.6" d="M42 38h36M32 47h56M14 60h92M14 69h92M14 78h92M14 87h92M14 96h92M14 105h92M14 114h92"/><path fill="none" stroke="url(#c-gt)" stroke-width="8.5" stroke-linejoin="miter" d="M4 63 60 12l56 51"/><path fill="url(#c-gt)" d="M32 53h56v58H32z"/><rect x="37" y="95.5" width="14" height="10.5" fill="url(#c-gl)"/><rect x="53" y="95.5" width="14" height="10.5" fill="url(#c-gl)"/><rect x="69" y="95.5" width="14" height="10.5" fill="url(#c-gl)"/><rect x="37" y="83" width="14" height="10.5" fill="url(#c-gl)"/><rect x="53" y="83" width="14" height="10.5" fill="url(#c-gl)"/><rect x="69" y="83" width="14" height="10.5" fill="url(#c-gl)"/><rect x="37" y="70.5" width="14" height="10.5" fill="url(#c-gl)"/><rect x="53" y="70.5" width="14" height="10.5" fill="url(#c-gl)"/><rect x="69" y="70.5" width="14" height="10.5" fill="url(#c-gd)"/><rect x="37" y="58" width="14" height="10.5" fill="url(#c-gd)"/><rect x="53" y="58" width="14" height="10.5" fill="url(#c-gd)"/><rect x="69" y="58" width="14" height="10.5" fill="url(#c-gd)"/><path fill="#b9c8cb" d="M28 110h64v5H28z"/><path fill="#7d9298" d="M31 115h58v2.5H31z"/></symbol>
+<symbol id="c-gap" viewBox="0 0 120 120"><path fill="#aebfc0" d="M27 13h82v107H27z"/><path fill="url(#c-gp)" d="M17 7h84v113H17z"/><rect x="26" y="17" width="38" height="6" fill="#08130f"/><rect x="26" y="34" width="24" height="4" fill="#9db0a8"/><rect x="74" y="34" width="18" height="4" fill="#08130f"/><rect x="26" y="45" width="32" height="4" fill="#9db0a8"/><rect x="78" y="45" width="14" height="4" fill="#0b6b52"/><rect x="26" y="56" width="20" height="4" fill="#9db0a8"/><rect x="74" y="56" width="18" height="4" fill="#0b6b52"/><path stroke="#08130f" stroke-width="1.8" d="M26 68h66"/><path fill="#fff" stroke="#08130f" stroke-width="2" d="M27 77h64v15H27z"/><path fill="#0b6b52" d="M28 78h41v13H28z"/><path fill="#08130f" d="M64 101h28v8H64z"/><rect x="26" y="103" width="22" height="4" fill="#9db0a8"/></symbol>
+<symbol id="c-will" viewBox="0 0 120 120"><path fill="#aebfc0" d="M27 12h82v108H27z"/><path fill="url(#c-gp)" d="M15 6h88v114H15z"/><path stroke="#5fa28f" stroke-width="1" d="M24 6v114M27 6v114"/><text x="34" y="29" font-size="20" font-weight="780" letter-spacing="-.6" fill="#08130f">Will</text><rect x="34" y="38" width="58" height="4" fill="#9db0a8"/><rect x="34" y="46" width="50" height="4" fill="#9db0a8"/><rect x="34" y="54" width="58" height="4" fill="#9db0a8"/><rect x="34" y="62" width="32" height="4" fill="#9db0a8"/><path fill="none" stroke="#08130f" stroke-width="2.2" stroke-linecap="round" d="M36 91c3-12 9-16 10-9s-6 11-2 10c5-2 7-12 10-11s-2 10 2 9c3-1 4-5 7-5s1 5 5 4 6-3 9-3"/><path stroke="#08130f" stroke-width="1.4" d="M34 97h58"/><path stroke="#7b8d86" stroke-width="1.4" d="M34 110h25M66 110h26"/><g transform="translate(99 47) rotate(28)"><path fill="url(#c-gg)" d="M-4 0h8v40h-8z"/><path fill="#c9d5d7" d="M-4 40h8L0 53z"/><path fill="#08130f" d="M-1.3 49h2.6L0 53z"/><path fill="#084a39" d="M-4 0h8v5h-8z"/></g></symbol>
+<symbol id="c-binder" viewBox="0 0 120 120"><path fill="#c9d5d7" d="M98 20h15v22H98z"/><path fill="#fff" d="M98 46h15v22H98z"/><path fill="#9db0b5" d="M98 72h15v22H98z"/><path fill="#063b2d" d="M18 7h86v113H18z"/><path fill="#e9f0ee" d="M28 11h74v105H28z"/><path fill="url(#c-gg)" d="M12 7h84v113H12z"/><path fill="#084a39" d="M12 7h14v113H12z"/><path fill="#fff" fill-opacity=".14" d="M26 7h1.6v113H26z"/><path fill="#f6f9f8" d="M37 28h48v32H37z"/><rect x="43" y="36" width="36" height="5.5" fill="#08130f"/><rect x="43" y="47" width="26" height="4" fill="#9db0a8"/><g fill="#c9d5d7"><circle cx="19" cy="30" r="2.7"/><circle cx="19" cy="97" r="2.7"/></g></symbol>
+<symbol id="c-names" viewBox="0 0 120 120"><path fill="#aebfc0" d="M25 14h84v106H25z"/><path fill="url(#c-gp)" d="M13 8h90v112H13z"/><g fill="#0b6b52"><circle cx="31" cy="26" r="4.6"/><path d="M22 40a9 8 0 0 1 18 0z"/></g><g fill="#0b6b52"><circle cx="31" cy="55" r="4.6"/><path d="M22 69a9 8 0 0 1 18 0z"/></g><g fill="none" stroke="#5d7169" stroke-width="1.7"><circle cx="31" cy="92" r="4"/><path d="M23 105a8 7 0 0 1 16 0z"/></g><rect x="46" y="24" width="17" height="5" fill="#08130f"/><rect x="46" y="33" width="21" height="4" fill="#9db0a8"/><rect x="46" y="53" width="20" height="5" fill="#08130f"/><rect x="46" y="62" width="14" height="4" fill="#9db0a8"/><rect x="46" y="91" width="22" height="5" fill="#5d7169"/><rect x="46" y="100" width="15" height="4" fill="#9db0a8"/><g font-size="12.5" font-weight="760" letter-spacing="-.3" text-anchor="end" fill="#08130f"><text x="96" y="35">50%</text><text x="96" y="64">50%</text></g><path stroke="#08130f" stroke-width="1.5" stroke-dasharray="4 3" d="M21 78h75"/></symbol>
+<symbol id="c-check" viewBox="0 0 120 120"><path fill="#6d848a" d="M13 13h94v107H13z"/><path fill="#5b7278" d="M100 13h7v107h-7z"/><path fill="url(#c-gp)" d="M21 23h78v90H21z"/><path fill="url(#c-gt)" d="M42 9h36v17H42z"/><path fill="#7d9298" d="M52 3h16v9H52z"/><path fill="#0b6b52" d="M30 35h14v14H30z"/><path fill="none" stroke="#fff" stroke-width="2.4" d="m33 42 3.2 3.3L41.5 39"/><path fill="#0b6b52" d="M30 58h14v14H30z"/><path fill="none" stroke="#fff" stroke-width="2.4" d="m33 65 3.2 3.3L41.5 62"/><path fill="#fff" stroke="#08130f" stroke-width="2" d="M31 82h12v12H31z"/><rect x="52" y="37" width="36" height="4.5" fill="#08130f"/><rect x="52" y="45" width="24" height="4" fill="#9db0a8"/><rect x="52" y="60" width="30" height="4.5" fill="#08130f"/><rect x="52" y="68" width="34" height="4" fill="#9db0a8"/><rect x="52" y="83" width="34" height="4.5" fill="#5d7169"/><rect x="52" y="91" width="20" height="4" fill="#9db0a8"/></symbol>
+</defs></svg>
+<section class="sec full" id="insurance"><h2>Your will usually doesn’t decide who gets your life insurance</h2>
+<p class="c-truth">The money goes to the beneficiary named on the policy, even if your will says something else. A divorce can change that.</p>
+<div class="c-two"><div><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#c-will"/></svg><h3>What a will is for</h3><ul><li>Who carries out your wishes, and a backup</li><li>Gifts, property and care plans</li></ul><p>To change it, you sign again the way your state requires.</p></div>
+<div><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><use href="#c-names"/></svg><h3>What the policy decides</h3><ul><li>Who gets the life insurance money</li><li>Each person’s share, and the backup</li></ul><p>To change it, ask the insurer how, and get written proof.</p></div></div>
+<a class="line press" href="beneficiary-organizer.html">Check the names on my policy</a></section>
+<section class="sec" id="checklist"><h2>What’s changed?</h2><div class="doc"><p>Use this to get ready for a review. Nothing you check is saved or sent.</p><div class="check c-list"><div class="c-tally"><div class="c-strip" aria-hidden="true"><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></div><p class="small" role="status">0 of 6 done</p></div><label><input type="checkbox" autocomplete="off"><span>Find my latest signed will and note the date.</span></label><label><input type="checkbox" autocomplete="off"><span>Look at changes in my family, home or state.</span></label><label><input type="checkbox" autocomplete="off"><span>Decide who should carry out my wishes, and a backup.</span></label><label><input type="checkbox" autocomplete="off"><span>List gifts, property or care plans to ask a lawyer about.</span></label><label><input type="checkbox" autocomplete="off"><span>Check my life insurance beneficiaries with each insurer.</span></label><label><input type="checkbox" autocomplete="off"><span>Confirm the signing steps and where I’ll keep the original.</span></label></div><div class="tools"><button type="button" class="line print" hidden>Print checklist</button></div></div></section>
+<noscript><style>.c-tally{display:none}</style></noscript></div>
+<section class="kinds">
+<h2 id="questions">Common questions</h2>
+<div class="faq">
+<details><summary>Does a will control who gets my life insurance?</summary><p>Usually not. The money goes to the beneficiary named on the policy, even if your will says something else. A divorce can change that. <a href="beneficiary-organizer.html">Check the names on yours</a></p></details>
+</div>
+<h2>Next</h2>
+<div class="rows">
+<a href="beneficiary-organizer.html"><b>Beneficiary organizer</b><span>Check who is named on each policy.</span><i>Free</i></a>
+<a href="emergency-binder.html"><b>Emergency binder</b><span>Who to call and where the papers are.</span><i>Free</i></a>
+<a href="mortgage-protection.html"><b>Mortgage protection</b><span>Life insurance your family can use to make the house payments or pay off the loan.</span></a>
+</div>
+<a class="go press" href="price/">Check my price</a>
 </section>
-<section id="paths" class="guides">
-<div class="wrap split section">
-<div><p class="eyebrow">Your options</p><h2>Where are you starting?</h2>
-<div class="route-picker" role="group" aria-label="Choose your situation" hidden>
-<button type="button" data-choice="start" aria-controls="start" aria-pressed="true">I need my first will<svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-<button type="button" data-choice="revise" aria-controls="revise" aria-pressed="false">I used FreeWill before<svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-<button type="button" data-choice="other" aria-controls="other" aria-pressed="false">I have a will from elsewhere<svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-</div></div>
-<div class="will-steps">
-<article id="start"><p class="eyebrow">Start a new will</p><h3>Use the free will maker</h3>
-<p>FreeWill offers a free online tool for a U.S. last will and testament. You’ll enter information directly on FreeWill’s site, under its own privacy policy.</p>
-<p>Review the draft carefully. Download and print it, then follow the signing and witnessing instructions for your state. An online draft alone doesn’t finish the process.</p>
-<a href="https://www.freewill.com/products/will" rel="noreferrer" class="pill">Start at FreeWill <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-</article>
-<article id="revise"><p class="eyebrow">An existing FreeWill document</p><h3>Update your saved will for free</h3>
-<p>Sign in to FreeWill with the email you used originally. If you didn’t set a password, start again with that address and follow the verification steps to recover your draft.</p>
-<p>Review your changes, print the revised document and follow its signing instructions again. Ask an attorney if you’re unsure how to handle earlier signed copies.</p>
-<a href="https://www.freewill.com/products/will" rel="noreferrer" class="pill">Go to FreeWill <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-<a href="https://help.freewill.com/article/76-will-trusts-faq" rel="noreferrer" class="more">Read FreeWill’s editing instructions <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-</article>
-<article id="other"><p class="eyebrow">A will made elsewhere</p><h3>Get help changing an existing will</h3>
-<p>FreeWill can’t add an amendment to a will made elsewhere. Ask the original preparer or an estate attorney in your state whether an amendment or a new will fits your situation.</p>
-<p>Legal aid may be available depending on your location, income and the help you need. Ask about fees and eligibility before you begin.</p>
-<a href="https://www.usa.gov/legal-aid" rel="noreferrer" class="pill">Find legal help at USA.gov <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-<a href="https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help" rel="noreferrer" class="more">Look up local legal aid <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-</article>
-<p class="source">For personal advice, including questions about guardians, blended families or property in more than one state, consult an estate attorney. <a href="https://www.freewill.com/faq" rel="noreferrer" class="more">FreeWill FAQs <svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p></div>
-</div></section>
-<section class="plan will-plan" id="checklist"><div class="wrap split"><div><p class="eyebrow">Printable worksheet</p><h2>What’s changed?</h2><p>Use this list to prepare for a review. Check off the topics you’ve considered. Nothing you check is sent to us.</p><p role="status" aria-atomic="true"></p>
-<button type="button" hidden class="pill print-guide"><svg class="ico " viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M7 9V3h10v6M6 17H3V9h18v8h-3m-11-3h10v7H7zM17 11h1"/></svg> Print checklist</button>
-<p class="no-print">You can also print this page using your browser.</p><p class="no-print"><a href="beneficiary-organizer.html">Open the beneficiary organizer</a></p>
-</div>
-<div>
-<label><input type="checkbox" autocomplete="off"><span>Find my most recent signed will and note its date.</span></label>
-<label><input type="checkbox" autocomplete="off"><span>Review changes in my family, home or state of residence.</span></label>
-<label><input type="checkbox" autocomplete="off"><span>Consider who I want to carry out my wishes and who could serve as a backup.</span></label>
-<label><input type="checkbox" autocomplete="off"><span>List gifts, property or care arrangements I want to ask a lawyer about.</span></label>
-<label><input type="checkbox" autocomplete="off"><span>Check life insurance beneficiaries directly with each insurer.</span></label>
-<label><input type="checkbox" autocomplete="off"><span>Confirm which signing steps apply and where I’ll keep the updated original.</span></label>
-<p class="notes">Questions to bring to my appointment</p>
-</div></div></section>
-<aside class="guide-ref"><a class="wrap" href="family-protection.html#from-will"><svg class="ico feature" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M7 5H4v16h16V5h-3M8 3h8v4H8zM8 13l3 3 5-5"/></svg><span>Insurance is a separate step<strong>Request a life insurance review with Matt</strong></span><svg class="ico tip" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></aside>
 </main>
 <footer>
-<div class="wrap">
-<div class="brandrow">
-<a class="logo" href="./">
-<img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
-<div class="resources">
-<a href="matt-beiling.html">About Matt</a>
-<a href="mortgage-protection-vs-pmi.html">PMI comparison</a>
-<a href="./#guides">Guides</a>
-<a href="home-payment-planner.html">Payment planner</a>
-<a href="family-protection.html">Family protection center</a>
-<a href="free-resources.html">Free will &amp; updates</a>
-<a href="https://icl-careers.framer.website/" rel="noreferrer">Careers</a>
-<a href="privacy.html">Privacy</a>
-<a href="mailto:beiling1985@gmail.com" data-cta="footer-email">Email Matt</a>
-<a href="license.html">Verify Matt’s license</a>
-<button type="button" class="copy-page" hidden>Copy page link</button><span class="copy-state" role="status"></span>
+<div class="feet"><nav aria-label="Your state"><b>Your state</b><a href="ohio.html">Ohio</a><a href="georgia.html">Georgia</a><a href="north-carolina.html">North Carolina</a><a href="tennessee.html">Tennessee</a><a href="license.html">Check another state</a></nav>
+<nav aria-label="Coverage"><b>Coverage</b><a href="mortgage-protection.html">Mortgage protection</a><a href="final-expense.html">Final expense</a><a href="family-life-insurance.html">Family income</a><a href="learn/living-benefits-life-insurance.html">Living benefits</a><a href="life-insurance.html">Which kind do I need?</a><a href="price/">Check my price</a></nav>
+<nav aria-label="Answers"><b>Answers</b><a href="learn/what-happens-to-mortgage-when-you-die.html">What happens to my mortgage if I die?</a><a href="mortgage-protection-vs-pmi.html">Does PMI pay off the mortgage?</a><a href="learn/mortgage-protection-letter.html">Is that letter in the mail real?</a><a href="learn/">All answers</a></nav>
+<nav aria-label="Free tools"><b>Free tools</b><a href="home-payment-planner.html">House payment planner</a><a href="mortgage-payoff.html">Mortgage payoff worksheet</a><a href="beneficiary-organizer.html">Beneficiary organizer</a><a href="emergency-binder.html">Emergency binder</a><a href="annual-coverage-review.html">Annual coverage review</a><a href="free-resources.html">Free will and updates</a></nav>
+<nav aria-label="Beiling Agency"><b>Beiling Agency</b><a href="matt-beiling.html">About Matt</a><a href="license.html">Verify his license</a><a href="policy-review.html">Review a policy I have</a><a href="https://icl-careers.framer.website/">Careers</a><a href="mailto:beiling1985@gmail.com">Email Matt</a><a href="privacy.html">Privacy</a></nav>
 </div>
-</div>
-<p>Information for general education. Beiling Agency is separate from your mortgage lender. Availability depends on state licensing and the insurer’s underwriting and policy terms. Contacting us does not create coverage.</p>
-</div>
+<p>Beiling Agency is Matthew Beiling, licensed insurance agent, national producer number 20440165. General information, not legal, tax or medical advice, and not an offer of insurance. Beiling Agency is separate from your mortgage lender. Coverage, prices and eligibility depend on the insurer, product, state, age and health, and require approval. If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.</p>
 </footer>
 </body>
 </html>

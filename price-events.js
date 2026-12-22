@@ -1,12 +1,9 @@
-// Optional, first-party counts only. The price frame never exports its inputs.
+// Optional, first-party counts only. It learns that the price tool was used, never what was entered.
 (() => {
-  const frame = document.querySelector('#examples');
   const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','newsletter','google','bing','chatgpt.com','partner'];
   const raw = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
   const source = allowed.includes(raw) ? raw : 'direct';
   const code=document.body.dataset.creative;
-  const direct = document.querySelector('.ba-pricetop');
-  if (direct && source !== 'direct') direct.search = '?utm_source='+source+(code?'&utm_content='+code:'');
   let checked = false;
   function record() {
     try {
@@ -23,15 +20,8 @@
       }).then(r=>{if(r.status===204)sessionStorage.setItem(k,'counted')}).catch(()=>{});
     }catch{ /* A private browser must still be able to use the tool. */ }
   }
-  addEventListener('message',e=>{
-    const widget = document.querySelector('.ba-example iframe');
-    const inline = frame && e.source===frame.contentWindow;
-    if (e.origin!=='null'||(!inline&&!(widget&&e.source===widget.contentWindow)))return;
-    if(inline&&e.data?.kind==='ba-size'&&Number.isInteger(e.data.height))
-      frame.style.height=Math.max(150,Math.min(800,e.data.height))+'px';
-    if(e.data?.kind==='ba-example-shown') {checked=true; record();}
-  });
-  // Allow a choice made while the sample is still on screen.
+  document.addEventListener('price-used',()=>{checked=true; record();},{once:true});
+  // Allow a choice made while the prices are still on screen.
   document.addEventListener('click',e=>{
     if(checked&&e.target.closest('[data-pref="allow"]'))setTimeout(record,0);
   });

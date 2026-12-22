@@ -2,146 +2,98 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.clarity.ms https://*.clarity.ms; connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life Insurance Beneficiary Organizer, Free and Printable</title>
+<meta name="description" content="Check who is named on each life insurance policy, their shares and the backup. Free worksheet to fill out and print.">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Life Insurance Beneficiary Organizer | Free Worksheet</title>
-<meta name="description" content="Compare primary and contingent beneficiaries with your insurer’s records. Use one free printable worksheet per policy and keep your details private.">
 <link rel="canonical" href="https://beilingagency.com/beneficiary-organizer.html">
-<link rel="icon" href="agency.svg">
-<link rel="stylesheet" href="beiling.css">
-<link rel="stylesheet" href="homeowners.css">
-<link rel="stylesheet" href="horizon.css">
-<link rel="stylesheet" href="find.css">
-<script defer src="find.js"></script>
-<link rel="stylesheet" href="family-kit.css">
-<script defer src="family-kit.js"></script>
-<script defer src="homeowners.js"></script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Beiling Agency">
-<meta property="og:title" content="Life Insurance Beneficiary Organizer | Free Worksheet">
-<meta property="og:description" content="Compare primary and contingent beneficiaries with your insurer’s records. Use one free printable worksheet per policy and keep your details private.">
+<meta property="og:title" content="Life Insurance Beneficiary Organizer, Free and Printable">
+<meta property="og:description" content="Check who is named on each life insurance policy, their shares and the backup. Free worksheet to fill out and print.">
 <meta property="og:url" content="https://beilingagency.com/beneficiary-organizer.html">
-<meta name="theme-color" content="#faf8f1">
-<meta property="og:image" content="https://beilingagency.com/share-family.jpg">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image" content="https://beilingagency.com/img/share/beneficiary-organizer.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Leave a plan they can find. Free family protection kit.">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","description":"Matt Beiling helps households explore life insurance for mortgage protection, family needs and existing policy reviews. Contact the agency to check state availability.","employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html#contact"},"subjectOf":{"@id":"https://beilingagency.com/matt-beiling.html#page"}},{"@type":"WebPage","url":"https://beilingagency.com/beneficiary-organizer.html","name":"Life Insurance Beneficiary Organizer | Free Worksheet","description":"Compare primary and contingent beneficiaries with your insurer’s records. Use one free printable worksheet per policy and keep your details private.","inLanguage":"en-US","publisher":{"@id":"https://beilingagency.com/#agency"},"@id":"https://beilingagency.com/beneficiary-organizer.html#page","isPartOf":{"@id":"https://beilingagency.com/#site"},"primaryImageOfPage":{"@id":"https://beilingagency.com/share-family.jpg#image"},"about":{"@id":"https://beilingagency.com/#agency"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"ImageObject","@id":"https://beilingagency.com/share-family.jpg#image","url":"https://beilingagency.com/share-family.jpg","width":1200,"height":630,"caption":"Leave a plan they can find. Free family protection kit."},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","worksFor":{"@id":"https://beilingagency.com/#agency"}}]}</script>
+<meta name="theme-color" content="#13241f">
+<link rel="icon" href="agency.svg">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="contact.css">
+<link rel="stylesheet" href="agency-privacy.css">
+<link rel="stylesheet" href="site.css">
+<script defer src="find.js"></script>
 <script defer src="contact.js"></script>
-<script defer src="price-events.js"></script>
+<script defer src="price/clarity-id.js"></script>
+<script defer src="agency-privacy.js"></script>
+<script defer src="site.js"></script>
+<script defer src="family-kit.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","image":"https://beilingagency.com/price/share.jpg","description":"Life insurance agency based in Medina, Ohio, for homeowners in Ohio, Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. Mortgage protection, final expense, term and whole life insurance, living benefits and free policy reviews.","address":{"@type":"PostalAddress","addressLocality":"Medina","addressRegion":"OH","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Ohio"},{"@type":"State","name":"Georgia"},{"@type":"State","name":"North Carolina"},{"@type":"State","name":"South Carolina"},{"@type":"State","name":"Tennessee"},{"@type":"State","name":"Kentucky"},{"@type":"State","name":"Indiana"},{"@type":"State","name":"Michigan"},{"@type":"State","name":"Wisconsin"},{"@type":"State","name":"Texas"}],"employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html"},"knowsAbout":["Mortgage protection insurance","Critical period coverage","Final expense insurance","Term life insurance","Whole life insurance","Living benefits life insurance","Life insurance policy reviews"]},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","image":"https://beilingagency.com/matt-original.jpg","jobTitle":"Licensed life insurance agent","worksFor":{"@id":"https://beilingagency.com/#agency"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"Insurance producer license","url":"https://beilingagency.com/license.html"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","value":"20440165"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://beilingagency.com/beneficiary-organizer.html#page","url":"https://beilingagency.com/beneficiary-organizer.html","name":"Life Insurance Beneficiary Organizer, Free and Printable","description":"Check who is named on each life insurance policy, their shares and the backup. Free worksheet to fill out and print.","inLanguage":"en-US","isPartOf":{"@id":"https://beilingagency.com/#site"},"about":{"@id":"https://beilingagency.com/#agency"},"publisher":{"@id":"https://beilingagency.com/#agency"},"dateModified":"2026-12-22","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://beilingagency.com/"},{"@type":"ListItem","position":2,"name":"Free tools","item":"https://beilingagency.com/family-protection.html"},{"@type":"ListItem","position":3,"name":"Who's named on your policy","item":"https://beilingagency.com/beneficiary-organizer.html"}]}}]}</script>
 </head>
-<body class="home-guide">
+<body class="fx">
 <a class="skip" href="#main">Skip to content</a>
-<a class="ba-pricetop" data-cta="price-direct" href="price/"><strong>Check life insurance prices</strong><span>See examples by age without a sign-up</span></a>
-<header>
-<div class="wrap">
-<a class="logo" href="./">
-<img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
-<button type="button" class="nav-toggle" hidden aria-controls="nav" aria-expanded="false" aria-label="Menu"><svg class="ico bars" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="M3 6.5h18M3 12h18M3 17.5h18"/></svg><svg class="ico dismiss" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
-<nav id="nav" aria-label="Primary">
-<a href="mortgage-protection.html">Mortgage protection</a>
-<a href="family-life-insurance.html">Family coverage</a>
-<a href="policy-review.html">Policy review</a>
-<a href="home-payment-planner.html">Planner</a>
-<a href="family-protection.html">Free resources</a>
-</nav>
-<a class="outline" href="tel:+14704703871"><svg class="phone" viewBox="0 0 24 24" fill="none" width="20" height="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H4.5A1.5 1.5 0 0 0 3 4.5C3 13.6 10.4 21 19.5 21a1.5 1.5 0 0 0 1.5-1.5v-3l-5-2-2.4 2.1a16.3 16.3 0 0 1-6.2-6.2L9.5 8 7.5 3Z"/></svg> <span>Call Matt</span><span class="header-number">470-470-3871</span></a>
+<header class="site top"><a class="brand" href="./"><svg viewBox="0 0 58 58" aria-hidden="true"><path d="M3 49V28a26 26 0 0 1 52 0v21L29 58Z" fill="#fff"/><circle cx="30" cy="21" r="10" fill="#f1b04c"/><path d="M7 37L26 20l10 9 5-4 10 10v3l-10-9-5 4-10-9-19 17zM8 46l18-16 13 11-3 1-10-8-14 13zm14 3v-8h7v10z" fill="#174537"/></svg>Beiling Agency</a><nav id="menu" popover aria-label="Main"><button type="button" class="shut" popovertarget="menu" popovertargetaction="hide">Close</button><a href="mortgage-protection.html">Mortgage protection</a><a href="life-insurance.html">Other coverage</a><a href="family-protection.html">Free tools</a><a href="learn/">Answers</a><a href="matt-beiling.html">About Matt</a><a class="go press" href="price/">Check my price</a></nav><a class="tel" href="tel:+14704703871" data-cta="header-call" aria-label="Call 470-470-3871"><span class="num">470-470-3871</span><span class="call">Call</span></a><button type="button" class="burger" popovertarget="menu">Menu</button></header>
+<main id="main">
+<div class="house hero plain c-desk c-policy" id="worksheet" data-clarity-mask="true">
+<div class="intro"><p class="crumbs"><a href="family-protection.html">Free tools</a></p>
+<h1>Who’s named on your policy?</h1>
+<p class="lead">An old beneficiary can send the money to the wrong person. Use one sheet for each policy and compare it with what the insurer has on file.</p>
+<p class="c-safe"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 8V6a5 5 0 0 1 10 0v2h1v10H4V8zm2.200 0h5.600V6a2.800 2.800 0 0 0-5.600 0z"/></svg><span>Nothing you type leaves this <span class="c-dev">phone</span>.</span></p></div>
+<div class="c-hold"><div class="c-sheet">
+<div class="c-head"><h2>Beneficiary organizer</h2><p class="c-date">Filled out on</p></div>
+<div class="c-prog" hidden><div class="c-strip" aria-hidden="true"><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></div><p role="status">0 of 9 done</p></div>
+<dl class="c-line"><div class="c-first"><dt>First beneficiaries</dt><dd data-from="item-10" data-empty="Not filled in yet">Not filled in yet</dd></div><div class="c-next"><dt>Backup beneficiaries</dt><dd data-from="item-11" data-empty="Not filled in yet">Not filled in yet</dd></div></dl><p class="c-keep small">Leave out passwords, account numbers and Social Security numbers.</p>
+<section class="entry c-part" id="part-1"><h3>Pick one policy</h3><p>Use a short label such as “work coverage.” Leave out policy numbers.</p>
+<div class="c-cells">
+<div class="fill"><label for="item-00">Policy label and insurer</label><input id="item-00" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+<div class="fill"><label for="item-01">Owner and insured person</label><input id="item-01" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+<div class="fill"><label for="item-02">Date the insurer confirmed this</label><input id="item-02" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
 </div>
-</header>
-<main id="main" class="kit-tool">
-
-<div class="wrap work-grid">
-<div class="work-intro"><a class="crumb" href="family-protection.html#tools">← All free tools</a>
-<p class="eyebrow">Beneficiary organizer</p><h1>Who’s listed<br><em>on your policy?</em></h1>
-<p class="dek">Use a separate sheet for each policy. Compare it with the insurer’s current record. Filling out this organizer does not change a beneficiary.</p>
-<a class="pill" href="#request">Request a call with Matt <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-<p class="caption"><a href="https://content.naic.org/article/consumer_insight_how_be_life_insurance_beneficiary_what_you_need_know_prepare.htm" rel="noreferrer">NAIC guide to life insurance beneficiaries</a></p>
+</section>
+<section class="entry c-part" id="part-2"><h3>Check both sets of names</h3><p>Use initials here. Copy the shares exactly as the insurer has them.</p>
+<div class="c-cells">
+<div class="fill"><label for="item-10">First beneficiaries and shares</label><input id="item-10" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+<div class="fill"><label for="item-11">Backup beneficiaries and shares</label><input id="item-11" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+<div class="fill"><label for="item-12">Contact details to check with the insurer</label><input id="item-12" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
 </div>
-<div class="work-pad" id="worksheet">
-<div class="pad-top"><div><b>Private worksheet</b><p>Print or save a PDF before leaving. This page doesn’t save or send your answers. Keep sensitive details off shared devices.</p></div><span class="mark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21"><path d="M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20v-2a6 6 0 0 1 12 0v2M15 5a3 3 0 0 1 0 6m2 2a6 6 0 0 1 5 6v1"/></svg></span></div>
-<section class="entry">
-<h3><span>01</span>Identify one policy</h3>
-<p>Use a short label such as “work coverage” and leave out account or policy numbers.</p>
-<div class="fill"><label for="item-00">Policy label and insurer</label><input id="item-00" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-<div class="fill"><label for="item-01">Policy owner and insured person</label><input id="item-01" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-<div class="fill"><label for="item-02">Date the insurer confirmed the record</label><input id="item-02" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-
-
 </section>
-<section class="entry">
-<h3><span>02</span>Check both sets of names</h3>
-<p>Use initials here. Copy the shares exactly as recorded. Confirm any missing or unexpected entries.</p>
-<div class="fill"><label for="item-10">Primary beneficiaries and shares</label><input id="item-10" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-<div class="fill"><label for="item-11">Contingent beneficiaries and shares</label><input id="item-11" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-<div class="fill"><label for="item-12">Contact details to verify with the insurer</label><input id="item-12" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-
-
+<section class="entry c-part" id="part-3"><h3>Follow through</h3><p>Ask the insurer how to make a change and how you’ll get written proof.</p>
+<div class="c-cells">
+<div class="fill"><label for="item-20">Changes to ask for</label><input id="item-20" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+<div class="fill"><label for="item-21">Date asked, and date confirmed</label><input id="item-21" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+<div class="fill"><label for="item-22">Where the updated record is kept</label><input id="item-22" type="text" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="next"></div>
+</div>
 </section>
-<section class="entry">
-<h3><span>03</span>Follow through</h3>
-<p>Ask the insurer how to make a change and how to obtain written confirmation.</p>
-<div class="fill"><label for="item-20">Questions or changes to request</label><input id="item-20" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-<div class="fill"><label for="item-21">Date requested and confirmation received</label><input id="item-21" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-<div class="fill"><label for="item-22">Location of the updated record</label><input id="item-22" type="text" autocomplete="off" spellcheck="false" maxlength="44"></div>
-
-
+<div class="c-foot"><p class="c-end"><b>Print it or save a PDF before you leave.</b> This page doesn’t save what you type, and it doesn’t send it to anyone.</p><div class="pad-actions tools" hidden><button class="go press print-sheet" type="button">Print or save PDF</button><button class="line erase-sheet" type="button">Clear it</button></div><div class="confirm-clear" hidden>Clear everything on this sheet? <button type="button" class="line" id="keep">Keep it</button> <button type="button" class="line" id="erase">Clear all</button></div><p class="small c-src"><a href="family-protection-kit.pdf" download>Get all four blank worksheets as a PDF</a>. More from regulators: <a href="https://content.naic.org/article/consumer_insight_how_be_life_insurance_beneficiary_what_you_need_know_prepare.htm">NAIC guide to life insurance beneficiaries</a></p></div><p class="on-paper">Beiling Agency. Call or text Matt at 470-470-3871 for a life insurance review. Keep this copy private. Filling it out does not change a policy.</p></div></div>
+<noscript><style>.c-stub,.c-line,.math-note{display:none}</style></noscript></div>
+<div class="board">
+<section class="sec" id="request"><span id="from-will"></span><span id="from-planner"></span><h2>Want a second set of eyes?</h2>
+<div class="doc connect c-ask" data-topic="beneficiary organizer"><p>Ask Matt for a time to go over it, even if your coverage came from someone else.</p>
+<div class="preference trio" hidden><label class="field">Preferred day<select id="day"><option value="">Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label><label class="field">Time of day<select id="part"><option value="">Flexible</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label><label class="field">Time zone<select id="zone"><option value="">Choose zone</option><option>Eastern</option><option>Central</option><option>Mountain</option><option>Pacific</option><option>Alaska</option><option>Hawaii</option><option>Arizona</option></select></label></div>
+<p class="zone-note small" hidden>Choose your time zone to include a time of day.</p>
+<p class="draft-label">Your text to Matt</p><p class="preview-sms sms" aria-live="polite" aria-atomic="true">Hi Matt, I found the beneficiary organizer. Could we schedule a life insurance review? What times do you have open?</p>
+<div class="actions tools"><a class="go press open-text" data-cta="worksheet" href="sms:+14704703871?body=Hi%20Matt%2C%20I%20found%20the%20beneficiary%20organizer.%20Could%20we%20schedule%20a%20life%20insurance%20review%3F%20What%20times%20do%20you%20have%20open%3F">Open text to Matt</a><button type="button" class="line copy-sms" hidden>Copy text</button></div>
+<p class="copy-note small" role="status"></p><p class="small">You review it and send it. On a computer, copy it and text 470-470-3871. Matt will confirm a time before it’s booked. Keep personal, money and policy details out of texts.</p></div></section>
+</div>
+<section class="kinds">
+<h2>Next</h2>
+<div class="rows">
+<a href="annual-coverage-review.html"><b>Annual coverage review</b><span>A one-page checkup, once a year.</span><i>Free</i></a>
+<a href="mortgage-protection.html"><b>Mortgage protection</b><span>Life insurance your family can use to make the house payments or pay off the loan.</span></a>
+<a href="family-protection.html"><b>All free tools</b><span>Six worksheets and planners. No sign-up.</span><i>Free</i></a>
+</div>
+<a class="go press" href="price/">Check my price</a>
 </section>
-<div class="pad-actions" hidden><button class="pill print-sheet" type="button">Print or save PDF</button>
-<button class="erase-sheet" type="button">Clear entries</button></div>
-<div class="confirm-clear" hidden>Clear this worksheet? <button type="button" id="keep">Keep entries</button> <button type="button" id="erase">Clear all</button></div>
-<div class="kit-bottom"><a href="#request">Request an insurance review <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><a href="family-protection-kit.pdf" download>Get all four blank worksheets</a></div>
-<p class="on-paper">Beiling Agency &nbsp; / &nbsp; Call or text Matt at 470-470-3871 for a life insurance review.<br>Keep this copy private. Completing this sheet does not change a policy.</p>
-</div></div>
-<aside class="guide-ref"><a class="wrap" href="annual-coverage-review.html"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21"><path d="M4 4h16v17H4zM8 2v4m8-4v4M4 9h16M9 15l2 2 4-5"/></svg><span>Next free resource<strong>Annual coverage review</strong></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></aside>
-<section id="request" class="band meet" aria-labelledby="meet-heading">
-
-<div class="wrap meet-grid">
-<div><p class="eyebrow">Optional insurance review</p>
-<h2 id="meet-heading">Unsure what to ask your insurer?</h2>
-<p>Matt can explain the questions to ask about primary and backup beneficiaries. Make any changes directly with your insurer.</p>
-<a class="call" href="tel:+14704703871">Call Matt at 470-470-3871</a>
-<p class="fine">Keep personal, financial and policy details out of texts. Your worksheet stays with you.</p></div>
-<div class="connect" data-topic="beneficiary organizer">
-<h3>Request a call with Matt</h3>
-<p>Ask for available times or share a preference. Matt will confirm a time with you before it’s booked.</p>
-<div class="preference" hidden>
-<label>Preferred day<select id="day"><option value="">Any day</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
-<label>Time of day<select id="part"><option value="">Flexible</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
-<label>Time zone<select id="zone"><option value="">Choose zone</option><option>Eastern</option><option>Central</option><option>Mountain</option><option>Pacific</option><option>Alaska</option><option>Hawaii</option><option>Arizona</option></select></label></div>
-<p class="zone-note" hidden>Choose your time zone to include a time of day.</p>
-<p class="draft-label">Your text to Matt</p>
-<p class="preview-sms" aria-live="polite" aria-atomic="true">Hi Matt, I found the beneficiary organizer. Could we schedule a life insurance review? What times do you have open?</p>
-<div class="actions"><a class="pill open-text" href="sms:+14704703871?body=Hi%20Matt%2C%20I%20found%20the%20beneficiary%20organizer.%20Could%20we%20schedule%20a%20life%20insurance%20review%3F%20What%20times%20do%20you%20have%20open%3F">Open text to Matt <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" width="21" height="21"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a><button type="button" class="copy-sms" hidden>Copy text</button></div>
-<div class="copy-note" role="status"></div>
-<small>Review and send in your messages app. On a computer, copy the text and send it to 470-470-3871.</small>
-<small>Matt or an assistant, including an AI assistant, may reply about your request. Message and data rates may apply. Reply STOP to stop texts. <a href="privacy.html">Privacy</a></small>
-</div></div></section>
 </main>
 <footer>
-<div class="wrap">
-<div class="brandrow">
-<a class="logo" href="./">
-<img width="43" height="43" src="agency.svg" alt="">Beiling Agency</a>
-<div class="resources">
-<a href="matt-beiling.html">About Matt</a>
-<a href="mortgage-protection-vs-pmi.html">PMI comparison</a>
-<a href="./#guides">Guides</a>
-<a href="home-payment-planner.html">Payment planner</a>
-<a href="family-protection.html">Family protection center</a>
-<a href="free-resources.html">Free will &amp; updates</a>
-<a href="https://icl-careers.framer.website/" rel="noreferrer">Careers</a>
-<a href="privacy.html">Privacy</a>
-<a href="mailto:beiling1985@gmail.com" data-cta="footer-email">Email Matt</a>
-<a href="license.html">Verify Matt’s license</a>
-<button type="button" class="copy-page" hidden>Copy page link</button><span class="copy-state" role="status"></span>
+<div class="feet"><nav aria-label="Your state"><b>Your state</b><a href="ohio.html">Ohio</a><a href="georgia.html">Georgia</a><a href="north-carolina.html">North Carolina</a><a href="tennessee.html">Tennessee</a><a href="license.html">Check another state</a></nav>
+<nav aria-label="Coverage"><b>Coverage</b><a href="mortgage-protection.html">Mortgage protection</a><a href="final-expense.html">Final expense</a><a href="family-life-insurance.html">Family income</a><a href="learn/living-benefits-life-insurance.html">Living benefits</a><a href="life-insurance.html">Which kind do I need?</a><a href="price/">Check my price</a></nav>
+<nav aria-label="Answers"><b>Answers</b><a href="learn/what-happens-to-mortgage-when-you-die.html">What happens to my mortgage if I die?</a><a href="mortgage-protection-vs-pmi.html">Does PMI pay off the mortgage?</a><a href="learn/mortgage-protection-letter.html">Is that letter in the mail real?</a><a href="learn/">All answers</a></nav>
+<nav aria-label="Free tools"><b>Free tools</b><a href="home-payment-planner.html">House payment planner</a><a href="mortgage-payoff.html">Mortgage payoff worksheet</a><a href="beneficiary-organizer.html">Beneficiary organizer</a><a href="emergency-binder.html">Emergency binder</a><a href="annual-coverage-review.html">Annual coverage review</a><a href="free-resources.html">Free will and updates</a></nav>
+<nav aria-label="Beiling Agency"><b>Beiling Agency</b><a href="matt-beiling.html">About Matt</a><a href="license.html">Verify his license</a><a href="policy-review.html">Review a policy I have</a><a href="https://icl-careers.framer.website/">Careers</a><a href="mailto:beiling1985@gmail.com">Email Matt</a><a href="privacy.html">Privacy</a></nav>
 </div>
-</div>
-<p>Information for general education. Beiling Agency is separate from your mortgage lender. Availability depends on state licensing and the insurer’s underwriting and policy terms. Contacting us does not create coverage.</p>
-</div>
+<p>Beiling Agency is Matthew Beiling, licensed insurance agent, national producer number 20440165. General information, not legal, tax or medical advice, and not an offer of insurance. Beiling Agency is separate from your mortgage lender. Coverage, prices and eligibility depend on the insurer, product, state, age and health, and require approval. If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.</p>
 </footer>
 </body>
 </html>

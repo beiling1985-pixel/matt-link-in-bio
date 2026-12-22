@@ -2,292 +2,226 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <base href="/">
-<meta http-equiv="Content-Security-Policy" content="connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check; object-src 'none'; form-action 'none'; base-uri 'self'">
-<title>Check term life insurance prices by age | Beiling Agency</title>
-<meta name="description" content="See published monthly term life examples for nonsmokers without entering your name or number. Choose a coverage amount and book a free call with Matt Beiling.">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'; connect-src https://icl-agent-api.onrender.com/v1/public/price-check; object-src 'none'; form-action 'none'; base-uri 'self'">
+<title>What Does Mortgage Protection Cost? Prices by Age | Beiling Agency</title>
+<meta name="description" content="See a monthly price range for mortgage protection, final expense or family life insurance, by age. No phone number or email needed.">
+<meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://beilingagency.com/price/">
 <meta property="og:url" content="https://beilingagency.com/price/">
-<meta property="og:title" content="What could term life insurance cost?">
-<meta property="og:description" content="See monthly examples by age. No phone number or email needed.">
+<meta property="og:title" content="What it costs to keep your family in the house">
+<meta property="og:description" content="See your monthly price range. No phone number or email needed.">
 <meta property="og:image" content="https://beilingagency.com/price/share.jpg">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#13241f">
 <link rel="icon" href="agency.svg">
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="agency-privacy.css">
+<link rel="stylesheet" href="site.css">
 <style>
-@font-face{font-family:Newsreader;font-display:swap;src:url('fonts/newsreader-latin-opsz-normal.woff2')}
-@font-face{font-family:Newsreader;font-display:swap;font-style:italic;src:url('fonts/newsreader-latin-opsz-italic.woff2')}
-*{box-sizing:border-box}body{margin:0;background:#faf8ef;color:#113e34;font:16px/1.52 system-ui,sans-serif}
-a{color:inherit;text-underline-offset:4px}a:focus-visible,button:focus-visible{outline:3px solid #b37719;outline-offset:3px}
-.top,main,footer{width:min(1120px,91%);margin:auto}
-.top,.brand,.links,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.top{padding:17px 0;border-bottom:1px solid #c7d6c9}.brand{font:600 25px/1 Newsreader,Georgia,serif;letter-spacing:-.03em;gap:9px;text-decoration:none}.phone{font-size:15px;font-weight:650}
-main{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:clamp(28px,5vw,68px) 0}
-.tag{color:#7a4b24;text-transform:uppercase;font-size:13px;font-weight:750;letter-spacing:.14em}
-h1{font:450 clamp(44px,5vw,72px)/1.02 Newsreader,Georgia,serif;letter-spacing:-.045em;margin:16px 0 14px;text-wrap:balance}
-h1 em{color:#985337}
-.intro{font-size:19px;line-height:1.5;max-width:420px;margin:0}
-.scenery{display:block;width:100%;margin-top:30px;border-radius:24px;overflow:hidden;background:#cee1d6}
-.prices{background:#fffdf7;border:1px solid #ccd9ca;border-radius:24px;box-shadow:0 16px 40px #1539260e;padding:clamp(16px,2.8vw,32px);min-width:0}
-.prices iframe{width:100%;height:280px;border:0;display:block}
-.detail{font-size:14px;line-height:1.45;margin:10px 4px;color:#38594e}
-.book{margin:20px 0 8px;display:block;border-radius:40px;background:#123f34;color:#fffdf7;padding:15px 10px;font-size:17px;text-decoration:none;text-align:center;font-weight:650}
-.book:hover{background:#20604e}.links{gap:6px 14px;flex-wrap:wrap;font-size:15px;font-weight:600}.links a{display:flex;align-items:center;min-height:40px}
-footer{flex-wrap:wrap;border-top:1px solid #ced7cd;padding:23px 0 36px;font-size:14px}footer span{margin-right:auto}
-@media(max-width:800px){main{display:block;max-width:540px}.scenery{display:none}.tag{font-size:11px}.top{padding:12px 0}.brand{font-size:21px}.brand img{width:32px;height:32px}.phone{font-size:14px}.intro{font-size:16px}h1{margin:9px 0;font-size:clamp(34px,9vw,46px)}.prices{margin-top:17px}.links{font-size:14px}footer{justify-content:start}.book{font-size:16px}.detail{font-size:13px}}
+/* The tool asks first, then shows */
+.house[data-view=ask] [data-in=show],.house[data-view=show] [data-in=ask],[data-step=more] .intro{display:none}
+[data-view=ask] .windows{height:min(calc(1.02*var(--s)),150px)}[data-step=first] .windows{height:clamp(76px,calc(100svh - 606px),150px)}[data-view=show] .windows{cursor:pointer}
+.card form{display:flex;flex-direction:column;min-height:376px}[data-step=first] form{min-height:0}
+.where{display:flex;align-items:center;gap:12px;min-height:42px;font-size:15px;font-weight:560;color:var(--quiet)}.where span{margin-left:auto}
+#back{min-height:44px;margin-left:-8px;padding:0 10px 0 8px;border:0;background:none;color:var(--ink);font-weight:650;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}
+.steps{display:flex;gap:4px}.steps i{flex:1;height:6px;border-radius:1px;background:#dbe3e0;transition:background-color .2s ease}.steps .on{background:var(--green)}
+#hint{margin-top:7px;font-size:16px;line-height:1.4;color:var(--quiet)}#hint:empty,#far:empty,.why:empty{display:none}
+#field{flex:1;display:flex;flex-direction:column;margin-top:15px}#field.snug{flex:none}#far{margin-top:12px;font-size:16px;font-weight:620;line-height:1.35;color:#a32912}
+.across{flex:1;max-height:210px;grid-template-columns:1fr 1fr}.across .choice{min-height:88px;padding-inline:8px;text-align:center}.across b{font-size:23px}
+#next{margin-top:18px}#next:disabled{background:#e3e9e6;color:#5d6e66;cursor:default}.card noscript p{padding:12px 0 4px}
+
+/* The answer */
+.modes{display:grid;grid-template-columns:1.12fr 1fr;gap:4px;padding:4px;border:1.5px solid #ffffff66;border-radius:5px;background:#06120fc7;margin-top:4px}
+.modes label{position:relative}.modes span{display:block;height:100%;padding:7px 11px 8px;border-radius:2px;line-height:1.25;transition:background-color .16s ease,color .16s ease}
+.modes b{display:block;font-weight:700}.modes i{display:block;font-style:normal;font-size:14px;color:var(--soft);transition:color .16s ease}
+.modes input,.opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.modes input:checked+span{background:#fff;color:var(--ink)}.modes input:checked+span i{color:var(--quiet)}
+.modes input:focus-visible+span,.opt input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}
+.why{margin-top:10px;font-size:16px;line-height:1.4;color:#ffdca3}
+.right{display:flex;flex-direction:column}.tip{order:-1;margin-top:11px;font-size:16px;font-weight:560;line-height:1.35}
+.options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:calc(2.94*var(--s));margin:6px 0 0 calc(50% - 1.47*var(--s))}
+.opt{position:relative;touch-action:manipulation}
+.opt span{display:block;height:100%;padding:8px 4px 9px;border:2px solid #ffffff66;border-radius:4px;background:#06120fc7;text-align:center;line-height:1.25;transition:transform .16s var(--out),background-color .16s ease,color .16s ease,border-color .16s ease}
+.opt:active span{transform:scale(.97)}.opt b{display:block;font-size:18px;font-weight:700}.opt i{display:block;font-style:normal;font-size:14.5px;font-weight:560;letter-spacing:-.01em;white-space:nowrap}
+.opt input:checked+span{background:var(--lamp);border-color:var(--lamp);color:var(--ink)}.opt input:disabled+span{color:#a9b9b3;border-color:#ffffff2e}.opt input:disabled{cursor:default}.opt input:disabled+span i{font-size:13px;white-space:normal;line-height:1.2}
+.long .opt i{font-size:14px;line-height:1.18;white-space:normal}
+.result{padding-top:11px}#yours{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;outline:0;letter-spacing:0;font-stretch:100%}
+.pays{font-size:18px;line-height:1.42;margin-top:5px;max-width:40ch}.pays b{font-weight:720;color:var(--lamp)}
+.result .go{margin-top:13px}.calm{font-size:15px;line-height:1.45;color:var(--soft);margin-top:10px}
+.tell{margin-top:24px;font-weight:620}
+.fine{font-size:15px;line-height:1.5;color:var(--soft);max-width:64ch}.fine+.fine{margin-top:8px}.fine:empty{display:none}
+.stale .right fieldset,.stale .tip,.stale .per,.stale .price,.stale .switch{display:none}
+@media(hover:hover) and (pointer:fine){.opt:hover input:not(:checked):not(:disabled)+span,.opt.near input:not(:checked):not(:disabled)+span{border-color:#fff;background:#1c3a32}.modes label:hover input:not(:checked)+span{background:#ffffff1f}}
+@media(max-width:679px){[data-step=on] .intro{display:none}}
+@media(min-width:680px){
+ .top{grid-column:1/-1;padding:clamp(8px,2.4svh,20px) 0 clamp(8px,2.2svh,20px) var(--l)}
+ .switch{grid-area:2/1}.modes{margin:0}.modes span{padding:9px clamp(8px,1vw,18px) 10px}.modes b{font-size:clamp(15px,1.25vw,24px)}.modes i{font-size:clamp(13.5px,1vw,18px)}
+ .right{grid-area:2/2/span 2/3}.windows,[data-view=ask] .windows,[data-step=first] .windows{height:calc(1.945*var(--s))}
+ .options{gap:10px;margin-left:calc(1.56*var(--s) - 1.47*var(--s));margin-top:10px}.opt span{padding:10px 6px 11px}.opt b{font-size:clamp(17px,1.35vw,26px)}.opt i{font-size:clamp(14px,1.1vw,21px)}.long .opt i{font-size:clamp(13.5px,1.05vw,20px)}
+ .tip{order:0;margin-top:14px;font-size:clamp(15px,1.1vw,20px)}
+ .card{grid-area:3/1/span 2/2;align-self:start}[data-step=more] .card{grid-row:2/span 3;margin-top:0}.card form,[data-step=first] form{min-height:372px}
+ .result{grid-area:3/1/span 2/2;padding-top:clamp(18px,2.2vw,40px)}.pays{font-size:clamp(17px,1.4vw,26px);margin-top:8px}
+ .result .go{margin-top:clamp(16px,1.7vw,30px);padding:12px;font-size:clamp(17px,1.3vw,24px)}.calm{font-size:clamp(15px,1.02vw,19px)}
+ .below{grid-area:4/2}.fine{font-size:clamp(14.5px,1vw,18px)}
+}
 </style>
 <script defer src="find.js"></script>
 <script defer src="contact.js"></script>
 <script defer src="price-events.js"></script>
-<script>window.CLARITY_ID='zwntp3vx04'</script>
+<script defer src="price/clarity-id.js"></script>
 <script defer src="agency-privacy.js"></script>
+<script defer src="price/quote.js"></script>
+<script defer src="price/house.js"></script>
+<script defer src="price/page.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","image":"https://beilingagency.com/price/share.jpg","description":"Life insurance agency based in Medina, Ohio, for homeowners in Ohio, Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. Mortgage protection, final expense, term and whole life insurance, living benefits and free policy reviews.","address":{"@type":"PostalAddress","addressLocality":"Medina","addressRegion":"OH","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Ohio"},{"@type":"State","name":"Georgia"},{"@type":"State","name":"North Carolina"},{"@type":"State","name":"South Carolina"},{"@type":"State","name":"Tennessee"},{"@type":"State","name":"Kentucky"},{"@type":"State","name":"Indiana"},{"@type":"State","name":"Michigan"},{"@type":"State","name":"Wisconsin"},{"@type":"State","name":"Texas"}],"employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html"},"knowsAbout":["Mortgage protection insurance","Critical period coverage","Final expense insurance","Term life insurance","Whole life insurance","Living benefits life insurance","Life insurance policy reviews"]},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","image":"https://beilingagency.com/matt-original.jpg","jobTitle":"Licensed life insurance agent","worksFor":{"@id":"https://beilingagency.com/#agency"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"Insurance producer license","url":"https://beilingagency.com/license.html"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","value":"20440165"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://beilingagency.com/price/#page","url":"https://beilingagency.com/price/","name":"What Does Mortgage Protection Cost? Prices by Age | Beiling Agency","description":"See a monthly price range for mortgage protection, final expense or family life insurance, by age. No phone number or email needed.","inLanguage":"en-US","isPartOf":{"@id":"https://beilingagency.com/#site"},"about":{"@id":"https://beilingagency.com/#agency"},"publisher":{"@id":"https://beilingagency.com/#agency"},"dateModified":"2026-12-22","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://beilingagency.com/"},{"@type":"ListItem","position":2,"name":"Check my price","item":"https://beilingagency.com/price/"}]}},{"@type":"FAQPage","@id":"https://beilingagency.com/price/#faq","mainEntity":[{"@type":"Question","name":"How much does mortgage protection cost at my age?","acceptedAnswer":{"@type":"Answer","text":"For someone in good health who doesn't use tobacco, covering half of a $200,000 mortgage for 20 years runs about $18–$29 a month at 30, $39–$62 at 45 and $80–$135 at 55."}},{"@type":"Question","name":"Do I need a medical exam?","acceptedAnswer":{"@type":"Answer","text":"Not for the plans priced here. You answer health questions instead. Amounts over $450,000 may need a fuller application."}},{"@type":"Question","name":"What if I have a health condition?","acceptedAnswer":{"@type":"Answer","text":"There are plans for that, and some ask no health questions at all. They cost more, and many pay less if you die of an illness in the first two years. Matt will tell you which ones do. More on health conditions"}},{"@type":"Question","name":"Isn't this what PMI is for?","acceptedAnswer":{"@type":"Answer","text":"No. PMI protects the lender if you stop paying. This pays your family, and they decide what to do with the money. See how the two compare"}},{"@type":"Question","name":"Can I change my mind after I buy?","acceptedAnswer":{"@type":"Answer","text":"Most life policies come with a free-look period, often 10 days or more from the day you get the policy. Cancel inside it and you get your money back. Matt will tell you how long yours is."}},{"@type":"Question","name":"Who sees my answers?","acceptedAnswer":{"@type":"Answer","text":"Nobody. They stay on this page and disappear when you close it. If you text Matt, you see the message before you send it."}}]}]}</script>
 </head>
-<body class="fx">
-<header class="top"><a class="brand" href="./"><img src="agency.svg" width="41" height="41" alt="">Beiling Agency</a><a class="phone" href="tel:+14704703871" data-cta="price-call">Call Matt</a></header>
+<body class="fx" data-recording="off">
 <main>
-<div><div class="tag">Term life insurance</div>
-<h1>What might it <em>cost?</em></h1>
-<p class="intro">Enter your age to see monthly examples for nonsmokers. No phone number or email needed.</p>
-<div class="scenery" aria-hidden="true"><svg style="width:100%;display:block" viewBox="-150 -320 770 810" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-<defs>
- <linearGradient id="sky" gradientUnits="userSpaceOnUse" x2="0" y2="552"><stop stop-color="#a6c9c4"/><stop offset=".6" stop-color="#f7e9ca"/></linearGradient>
- <linearGradient id="grass" x2="0.6" y2=".8"><stop stop-color="#b8bb75"/><stop offset=".7" stop-color="#799863"/></linearGradient>
- <pattern id="boards" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.6h7" stroke="#b1996e" opacity=".38" stroke-width=".7"/></pattern>
- <pattern id="roof" width="20" height="6" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><path d="M0 1h20M5 1v5" stroke="#a9b4a0" opacity=".19"/></pattern>
- <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
- <g id="pine"><path fill="currentColor" d="M0-180l-9 47 5-4-12 27 8-3-15 30 10-4-18 37 13-4-22 38 12-3-20 19 43-9 3 27h4L6-9 47 0 28-20l12 4-23-39 16 6-20-38 11 4-15-30 9 4-14-29 6 5Z"/><path d="M0-139l1 134" stroke="#162e2b" opacity=".25" stroke-width="2"/></g>
- <g id="light"><path fill="#fff3d0" d="M-3-4H25V41H-3Z"/><path fill="#263f3b" d="M0 0H22V38H0Z"/><path fill="#efb151" d="M2 3h8v14H2zM12 3h8v14h-8zM2 20h8v15H2zM12 20h8v15h-8z"/><path fill="#d48139" d="M2 26l8-5v14H2zM12 21l8-2v16h-8z"/><path d="M-5 41h32" stroke="#557060" stroke-width="2"/></g>
- <g id="shrub"><path fill="currentColor" d="M0 0q-8-24 10-25 3-19 17-14 13-24 22-3 11-2 16 15 16-3 16 27z"/></g>
- <g id="fern" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M0 2q1-27-15-49M0 2q0-20 14-31M-5-25l-11-6m9 1 1-12M4-18l12-4M2-8l18-5M-1-8l-19-16"/></g>
-<linearGradient id="haze"><stop stop-color="#fcf9f0"/><stop offset=".29" stop-color="#fcf9f0" stop-opacity=".975"/><stop offset=".425" stop-color="#fcf9f0" stop-opacity=".82"/><stop offset=".57" stop-color="#fcf9f0" stop-opacity="0"/></linearGradient>
-<linearGradient id="last-light" gradientUnits="userSpaceOnUse" x2="0" y2="552"><stop stop-color="#102c3b"/><stop offset=".35" stop-color="#477680"/><stop offset=".53" stop-color="#eb9963"/></linearGradient>
-<linearGradient id="orchard" x1=".1" y1="0" x2=".1" y2="1"><stop stop-color="#9eafa0"/><stop offset=".55" stop-color="#618575"/><stop offset="1" stop-color="#3e624a"/></linearGradient>
-<radialGradient id="gold"><stop stop-color="#ffda7f"/><stop offset="1" stop-color="#ffc966" stop-opacity="0"/></radialGradient>
-</defs>
-<path fill="url(#sky)" d="M-740 -320H620V552H-740Z"/>
-<circle cx="401" cy="152" r="188" fill="url(#gold)" opacity=".65"/>
-<circle class="sun" cx="401" cy="152" r="91" fill="#ffda88"/>
-<g class="night">
-<path fill="url(#last-light)" d="M-740 -320H620V552H-740Z"/>
-<path d="M397 60a33 33 0 1 0 36 49 37 37 0 0 1-36-49Z" fill="#fff6cc"/><g fill="#fff8d5"><circle cx="-101" cy="16" r="0.75"/><circle cx="60" cy="59" r="1.15"/><circle cx="221" cy="28" r="1.55"/><circle cx="382" cy="83" r="0.75"/><circle cx="543" cy="64" r="1.15"/><circle cx="-11" cy="131" r="1.55"/><circle cx="150" cy="124" r="0.75"/><circle cx="311" cy="43" r="1.15"/><circle cx="472" cy="48" r="1.55"/><circle cx="-82" cy="139" r="0.75"/><circle cx="79" cy="156" r="1.15"/><circle cx="240" cy="99" r="1.55"/><circle cx="401" cy="128" r="0.75"/><circle cx="562" cy="83" r="1.15"/><circle cx="8" cy="124" r="1.55"/><circle cx="169" cy="91" r="0.75"/><circle cx="330" cy="144" r="1.15"/><circle cx="491" cy="123" r="1.55"/><circle cx="-63" cy="28" r="0.75"/><circle cx="98" cy="19" r="1.15"/><circle cx="259" cy="96" r="1.55"/><circle cx="420" cy="99" r="0.75"/><circle cx="581" cy="28" r="1.15"/><circle cx="27" cy="43" r="1.55"/><circle cx="188" cy="144" r="0.75"/><circle cx="349" cy="171" r="1.15"/><circle cx="510" cy="124" r="1.55"/><circle cx="-44" cy="163" r="0.75"/><circle cx="117" cy="128" r="1.15"/><circle cx="278" cy="19" r="1.55"/><circle cx="439" cy="156" r="0.75"/><circle cx="-115" cy="59" r="1.15"/><circle cx="46" cy="48" r="1.55"/><circle cx="207" cy="123" r="0.75"/></g>
-</g>
-<g class="sky-bank animate-scene"><path fill="#fff7df" d="M54 124q31-4 43-16t29-6q23-33 59-6 10-9 35 14l54 10zm370 25q29-3 50-12 26-22 60-5l86 18zM241 174l34-6 19-7 12 2 19-5 32 12 29 4z" opacity=".85"/>
-<path fill="#fffbdf" d="M-120 174q24-5 38-15t33-3q20-21 57 6l72 8z" opacity=".74"/></g>
-<g class="birds animate-scene"><path d="M241 74q10-4 16 6 4-12 18-14m-66 35q6-5 14 2 3-9 12-11m39 8q9-2 14 5 6-8 14-7" fill="none" stroke="#234940" stroke-linecap="round" stroke-width="2.5"/></g>
-<g class="ridge">
-<path fill="#8dafa6" d="M-740 390Q-582 324-420 319L-309 274 -255 288 -132 201 -77 219 0 202l112-36 108 50 106 9 130-39 69 15 95-39v383H-740Z"/>
-<path fill="#618e81" d="M-740 434L-285 329 -122 243 0 257l90-38 54 17 100 15 91-17 68 13 68-18 149-4v376H-740Z"/>
-<path fill="#417967" d="M-740 451Q-272 362 0 269Q107 226 224 282L620 220v390H-740Z"/>
-<use href="#pine" x="0" color="#426c5a" transform="translate(-324 407) scale(0.22)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-309 411) scale(0.278)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-294 408) scale(0.336)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-279 396) scale(0.394)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-264 383) scale(0.452)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-249 377) scale(0.22)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-234 380) scale(0.278)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-219 386) scale(0.336)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-204 385) scale(0.394)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-189 375) scale(0.452)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-174 362) scale(0.22)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-159 353) scale(0.278)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-144 354) scale(0.336)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-129 359) scale(0.394)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-114 361) scale(0.452)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-99 354) scale(0.22)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-84 340) scale(0.278)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-69 329) scale(0.336)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-54 327) scale(0.394)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-39 332) scale(0.452)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-24 336) scale(0.22)"/><use href="#pine" x="0" color="#426c5a" transform="translate(-9 331) scale(0.278)"/>
-<g color="#2e6557"><use href="#pine" transform="translate(0 315) scale(0.28)"/>
-<use href="#pine" transform="translate(15 325) scale(0.53)"/>
-<use href="#pine" transform="translate(30 320) scale(0.54)"/>
-<use href="#pine" transform="translate(45 328) scale(0.54)"/>
-<use href="#pine" transform="translate(60 332) scale(0.39)"/>
-<use href="#pine" transform="translate(75 321) scale(0.56)"/>
-<use href="#pine" transform="translate(90 317) scale(0.38)"/>
-<use href="#pine" transform="translate(105 321) scale(0.57)"/>
-<use href="#pine" transform="translate(120 317) scale(0.50)"/>
-<use href="#pine" transform="translate(135 321) scale(0.47)"/>
-<use href="#pine" transform="translate(150 328) scale(0.46)"/>
-<use href="#pine" transform="translate(165 331) scale(0.24)"/>
-<use href="#pine" transform="translate(180 326) scale(0.47)"/>
-<use href="#pine" transform="translate(195 319) scale(0.36)"/>
-<use href="#pine" transform="translate(210 326) scale(0.26)"/>
-<use href="#pine" transform="translate(225 316) scale(0.30)"/>
-<use href="#pine" transform="translate(240 319) scale(0.49)"/>
-<use href="#pine" transform="translate(255 326) scale(0.52)"/>
-<use href="#pine" transform="translate(270 320) scale(0.45)"/>
-<use href="#pine" transform="translate(285 317) scale(0.41)"/>
-<use href="#pine" transform="translate(300 328) scale(0.31)"/>
-<use href="#pine" transform="translate(315 320) scale(0.34)"/>
-<use href="#pine" transform="translate(330 318) scale(0.32)"/>
-<use href="#pine" transform="translate(345 318) scale(0.39)"/>
-<use href="#pine" transform="translate(360 320) scale(0.45)"/>
-<use href="#pine" transform="translate(375 327) scale(0.50)"/>
-<use href="#pine" transform="translate(390 329) scale(0.40)"/>
-<use href="#pine" transform="translate(405 332) scale(0.45)"/>
-<use href="#pine" transform="translate(420 327) scale(0.50)"/>
-<use href="#pine" transform="translate(435 332) scale(0.24)"/>
-<use href="#pine" transform="translate(450 323) scale(0.38)"/>
-<use href="#pine" transform="translate(465 326) scale(0.55)"/>
-<use href="#pine" transform="translate(480 327) scale(0.36)"/>
-<use href="#pine" transform="translate(495 326) scale(0.25)"/>
-<use href="#pine" transform="translate(510 329) scale(0.35)"/>
-<use href="#pine" transform="translate(525 316) scale(0.37)"/>
-<use href="#pine" transform="translate(540 328) scale(0.36)"/>
-<use href="#pine" transform="translate(555 333) scale(0.38)"/>
-<use href="#pine" transform="translate(570 317) scale(0.22)"/>
-<use href="#pine" transform="translate(585 318) scale(0.23)"/>
-<use href="#pine" transform="translate(600 329) scale(0.41)"/>
-<use href="#pine" transform="translate(615 326) scale(0.52)"/>
-<use href="#pine" transform="translate(630 330) scale(0.56)"/></g>
-<path d="M-740 521Q-488 434 -370 402T0 320Q159 260 342 332t278-23v260H-740Z" fill="#568663"/>
-<path d="M-740 530Q-402 483 0 437Q166 345 368 342t252-1v211H-740Z" fill="url(#grass)"/>
-<use href="#pine" color="#143e36" transform="translate(576,310) scale(1.68)"/>
-<use href="#pine" color="#1a5146" transform="translate(524,325) scale(1.28)"/>
-<use href="#pine" color="#164438" transform="translate(497,360) scale(.83)"/>
-<path fill="#3f704d" d="M0 409l325-60 170-14 125 32-117 17-94-14-187 38-96 1z"/>
-</g>
-<path fill="url(#haze)" class="haze" d="M-740 -320H620V552H-740Z"/>
-<g class="cottage">
-<!-- Porch and gables -->
-<path fill="#946347" d="M376 174h31v93h-31z"/><path fill="#d88654" d="M390 174h17v93h-17z"/><path fill="#564d3a" d="M372 171h39v7h-39z"/>
-<path fill="#f4e2b8" d="M143 273h307v92H143z"/><path fill="url(#boards)" d="M143 273h307v92H143z"/>
-<path fill="#23453e" d="M120 288l77-87h210l68 87z"/><path fill="url(#roof)" d="M120 288l77-87h210l68 87z"/>
-<path fill="#193832" d="M120 284h355v6H120z"/><path fill="#9e8461" d="M147 290h302v8H147z"/>
-<path fill="#c5ac87" d="M148 285l55-71 53 71v80H148z"/><path fill="#163934" d="M131 288l70-87h13l68 87h-15l-60-73-62 73z"/>
-<path fill="#fbebc7" d="M212 271l78-82 75 84v92H212z"/><path fill="url(#boards)" d="M212 271l78-82 75 84v92H212z"/>
-<path fill="#183731" d="M188 279l101-113 101 113h-16l-85-92-83 92z"/>
-<path stroke="#fff2cb" stroke-width="6" fill="none" d="M190 281l99-109 99 109"/>
-<use href="#light" x="263" y="232"/><use href="#light" x="293" y="232"/>
-<path fill="#244c43" d="M203 277h178l28 32H175z"/><path fill="url(#roof)" d="M203 277h178l28 32H175z"/>
-<path fill="#7c7353" d="M209 309h158v51H209z"/>
-<path fill="#af522a" d="M274 311h34v52h-34z"/>
-<path fill="#ffcb7d" d="M280 315h9v14h-9zM292 315h10v14h-10z"/>
-<circle cx="302" cy="341" r="2" fill="#fce3b6"/>
-<use href="#light" x="396" y="306"/><use href="#light" x="423" y="306"/>
-<use href="#light" x="231" y="314"/><use href="#light" x="329" y="314"/>
-<use href="#light" x="160" y="306"/>
-<path d="M195 311h7v53h-7zM259 311h6v53h-6zM315 311h6v53h-6zM377 311h7v53h-7zM172 307h237v5H172z" fill="#fff0c6"/>
-<path d="M177 361h217v9H177z" fill="#454c3e"/><path d="M262 362h55v6h-55zM256 369h67v6h-67z" fill="#d0b890"/>
-<path d="M257 375h66c-19 16-66 27-37 44 36 22 209 4 241 133H349c45-70-43-74-119-103-74-29 14-53 27-74" fill="#efce8b"/>
-<path d="M268 379c-33 30-84 47 7 66m48 6c54 14 114 29 119 79" fill="none" stroke="#ffeabb" stroke-width="3"/>
-<use href="#shrub" x="142" y="373" color="#285344"/><use href="#shrub" transform="translate(196 376) scale(.68)" color="#4d7747"/><use href="#shrub" x="362" y="372" color="#3f6747"/><use href="#shrub" x="436" y="373" color="#285545"/>
-</g>
-<g class="night">
-<circle cx="274" cy="249" r="34" fill="url(#gold)" opacity=".73"/><circle cx="304" cy="249" r="34" fill="url(#gold)" opacity=".73"/><circle cx="407" cy="323" r="34" fill="url(#gold)" opacity=".73"/><circle cx="434" cy="323" r="34" fill="url(#gold)" opacity=".73"/><circle cx="242" cy="331" r="34" fill="url(#gold)" opacity=".73"/><circle cx="340" cy="331" r="34" fill="url(#gold)" opacity=".73"/><circle cx="171" cy="323" r="34" fill="url(#gold)" opacity=".73"/><circle cx="290" cy="322" r="34" fill="url(#gold)" opacity=".73"/>
-</g>
-<g class="meadow">
-<path d="M-740 494Q-572 469-354 504Q-176 522-5 433Q128 382 222 552H-740Z" fill="#96aa79"/>
-<path d="M-740 519Q-550 467-367 526Q-227 559-52 460Q150 343 334 552H-740Z" fill="#537956"/>
-<path d="M-740 544Q-629 499-531 517T-267 547Q-114 520 0 452L0 552H-740Z" fill="#2b5944"/>
-<use href="#pine" transform="translate(-96 503) scale(.88)" color="#335d44"/><use href="#pine" transform="translate(-49 477) scale(1.14)" color="#2e5745"/><use href="#pine" transform="translate(-7 455) scale(1.38)" color="#1e493c"/>
-<use href="#pine" transform="translate(38 444) scale(1.87)" color="#144535"/>
-<use href="#pine" transform="translate(83 404) scale(1.1)" color="#29543d"/>
-<path fill="#244f3c" d="M-320 552Q-212 504 0 367Q41 345 99 372t97 1L150 425Z"/>
-<path d="M-322 552Q-139 498 0 412Q77 355 187 432t144 120Zm942-172q-110-20-198 42 68 9 111 130h87z" fill="#376747"/>
-<g color="#214d3e"><use href="#shrub" transform="translate(-25 489) scale(2.5)"/><use href="#shrub" transform="translate(89 520) scale(1.7)"/><use href="#shrub" transform="translate(505 515) scale(2)"/></g>
-<path fill="#113d34" d="M-740 507Q-586 483-399 542Q-252 574-148 504L0 442q95-35 197 34t199 76H-740zm1360-62q-26-34-92 4t-87 103h179z"/>
-<g color="#6d905f"><use href="#fern" transform="translate(0 519) rotate(-1) scale(1.44)"/>
-<use href="#fern" transform="translate(11 542) rotate(-13) scale(1.10)"/>
-<use href="#fern" transform="translate(22 472) rotate(-12) scale(0.52)"/>
-<use href="#fern" transform="translate(33 521) rotate(-19) scale(0.57)"/>
-<use href="#fern" transform="translate(44 555) rotate(-1) scale(1.20)"/>
-<use href="#fern" transform="translate(55 544) rotate(9) scale(1.32)"/>
-<use href="#fern" transform="translate(66 507) rotate(-21) scale(0.66)"/>
-<use href="#fern" transform="translate(77 504) rotate(-6) scale(1.33)"/>
-<use href="#fern" transform="translate(88 529) rotate(15) scale(0.90)"/>
-<use href="#fern" transform="translate(99 488) rotate(-4) scale(0.62)"/>
-<use href="#fern" transform="translate(110 578) rotate(-15) scale(0.92)"/>
-<use href="#fern" transform="translate(121 492) rotate(-25) scale(0.90)"/>
-<use href="#fern" transform="translate(132 520) rotate(-7) scale(1.16)"/>
-<use href="#fern" transform="translate(143 589) rotate(13) scale(1.49)"/>
-<use href="#fern" transform="translate(154 509) rotate(11) scale(1.17)"/>
-<use href="#fern" transform="translate(165 524) rotate(-29) scale(0.55)"/>
-<use href="#fern" transform="translate(176 563) rotate(12) scale(1.47)"/>
-<use href="#fern" transform="translate(187 584) rotate(9) scale(1.01)"/>
-<use href="#fern" transform="translate(198 518) rotate(-1) scale(1.08)"/>
-<use href="#fern" transform="translate(209 598) rotate(-12) scale(1.36)"/>
-<use href="#fern" transform="translate(220 543) rotate(-4) scale(0.63)"/>
-<use href="#fern" transform="translate(231 611) rotate(-8) scale(0.52)"/>
-<use href="#fern" transform="translate(242 592) rotate(23) scale(1.42)"/>
-<use href="#fern" transform="translate(253 628) rotate(6) scale(0.54)"/>
-<use href="#fern" transform="translate(264 561) rotate(-14) scale(1.26)"/>
-<use href="#fern" transform="translate(620 521) rotate(21) scale(0.76)"/>
-<use href="#fern" transform="translate(612 540) rotate(-21) scale(1.11)"/>
-<use href="#fern" transform="translate(604 479) rotate(11) scale(0.43)"/>
-<use href="#fern" transform="translate(596 471) rotate(1) scale(0.64)"/>
-<use href="#fern" transform="translate(588 481) rotate(-25) scale(0.99)"/>
-<use href="#fern" transform="translate(580 489) rotate(-2) scale(0.75)"/>
-<use href="#fern" transform="translate(572 510) rotate(22) scale(0.65)"/>
-<use href="#fern" transform="translate(564 545) rotate(-21) scale(0.58)"/>
-<use href="#fern" transform="translate(556 510) rotate(22) scale(1.38)"/>
-<use href="#fern" transform="translate(548 461) rotate(-26) scale(0.54)"/>
-<use href="#fern" transform="translate(540 517) rotate(-28) scale(1.23)"/>
-<use href="#fern" transform="translate(532 516) rotate(-18) scale(0.55)"/>
-<use href="#fern" transform="translate(524 486) rotate(21) scale(0.92)"/>
-<use href="#fern" transform="translate(516 545) rotate(-18) scale(1.19)"/>
-<use href="#fern" transform="translate(508 502) rotate(-24) scale(1.42)"/>
-<use href="#fern" transform="translate(500 531) rotate(-6) scale(0.78)"/>
-<use href="#fern" transform="translate(492 498) rotate(6) scale(1.12)"/></g>
-<g fill="#eea751"><ellipse cx="0" cy="529" rx="3.78" ry="2.3"/>
-<ellipse cx="110" cy="464" rx="2.96" ry="2.3"/>
-<ellipse cx="33" cy="525" rx="2.81" ry="2.3"/>
-<ellipse cx="97" cy="483" rx="2.56" ry="2.3"/>
-<ellipse cx="66" cy="527" rx="3.30" ry="2.3"/>
-<ellipse cx="39" cy="529" rx="2.99" ry="2.3"/>
-<ellipse cx="114" cy="459" rx="2.18" ry="2.3"/>
-<ellipse cx="179" cy="481" rx="3.81" ry="2.3"/>
-<ellipse cx="107" cy="509" rx="2.72" ry="2.3"/>
-<ellipse cx="90" cy="467" rx="3.92" ry="2.3"/>
-<ellipse cx="146" cy="524" rx="2.55" ry="2.3"/>
-<ellipse cx="29" cy="525" rx="2.08" ry="2.3"/>
-<ellipse cx="9" cy="500" rx="1.18" ry="2.3"/>
-<ellipse cx="17" cy="475" rx="3.20" ry="2.3"/>
-<ellipse cx="178" cy="544" rx="1.75" ry="2.3"/>
-<ellipse cx="10" cy="491" rx="2.93" ry="2.3"/>
-<ellipse cx="173" cy="550" rx="2.36" ry="2.3"/>
-<ellipse cx="33" cy="481" rx="3.87" ry="2.3"/>
-<ellipse cx="75" cy="482" rx="1.32" ry="2.3"/>
-<ellipse cx="172" cy="494" rx="3.26" ry="2.3"/>
-<ellipse cx="192" cy="562" rx="1.65" ry="2.3"/>
-<ellipse cx="78" cy="511" rx="2.16" ry="2.3"/>
-<ellipse cx="47" cy="466" rx="2.19" ry="2.3"/>
-<ellipse cx="25" cy="462" rx="1.97" ry="2.3"/>
-<ellipse cx="79" cy="535" rx="2.94" ry="2.3"/>
-<ellipse cx="158" cy="479" rx="3.06" ry="2.3"/>
-<ellipse cx="162" cy="538" rx="3.38" ry="2.3"/>
-<ellipse cx="139" cy="496" rx="1.49" ry="2.3"/>
-<ellipse cx="183" cy="520" rx="2.80" ry="2.3"/>
-<ellipse cx="93" cy="508" rx="1.88" ry="2.3"/>
-<ellipse cx="185" cy="509" rx="2.93" ry="2.3"/>
-<ellipse cx="160" cy="531" rx="3.63" ry="2.3"/>
-<ellipse cx="191" cy="546" rx="1.77" ry="2.3"/>
-<ellipse cx="119" cy="493" rx="3.40" ry="2.3"/>
-<ellipse cx="501.56" cy="506" rx="1.91" ry="2.3"/>
-<ellipse cx="599.84" cy="482" rx="1.07" ry="2.3"/>
-<ellipse cx="580.31" cy="504" rx="3.70" ry="2.3"/>
-<ellipse cx="546.29" cy="506" rx="3.56" ry="2.3"/>
-<ellipse cx="611.18" cy="501" rx="3.43" ry="2.3"/>
-<ellipse cx="609.92" cy="508" rx="1.07" ry="2.3"/>
-<ellipse cx="583.46" cy="503" rx="2.77" ry="2.3"/>
-<ellipse cx="524.24" cy="550" rx="3.48" ry="2.3"/>
-<ellipse cx="500.93" cy="514" rx="1.54" ry="2.3"/>
-<ellipse cx="543.77" cy="495" rx="3.58" ry="2.3"/>
-<ellipse cx="611.18" cy="472" rx="1.21" ry="2.3"/>
-<ellipse cx="618.11" cy="442" rx="1.13" ry="2.3"/>
-<ellipse cx="532.43" cy="478" rx="1.55" ry="2.3"/>
-<ellipse cx="551.33" cy="514" rx="1.12" ry="2.3"/>
-<ellipse cx="619.37" cy="461" rx="1.51" ry="2.3"/>
-<ellipse cx="585.98" cy="522" rx="2.49" ry="2.3"/>
-<ellipse cx="568.34" cy="476" rx="2.84" ry="2.3"/>
-<ellipse cx="523.61" cy="527" rx="1.03" ry="2.3"/>
-<ellipse cx="537.47" cy="498" rx="2.21" ry="2.3"/>
-<ellipse cx="549.44" cy="520" rx="1.63" ry="2.3"/>
-<ellipse cx="611.18" cy="491" rx="3.35" ry="2.3"/>
-<ellipse cx="538.73" cy="484" rx="1.51" ry="2.3"/>
-<ellipse cx="601.73" cy="484" rx="3.85" ry="2.3"/>
-<ellipse cx="572.75" cy="459" rx="2.28" ry="2.3"/>
-<ellipse cx="550.7" cy="544" rx="1.92" ry="2.3"/>
-<ellipse cx="579.68" cy="471" rx="3.00" ry="2.3"/>
-<ellipse cx="541.25" cy="517" rx="2.44" ry="2.3"/>
-<ellipse cx="516.05" cy="533" rx="2.21" ry="2.3"/>
-<ellipse cx="500.93" cy="531" rx="2.73" ry="2.3"/>
-<ellipse cx="536.21" cy="543" rx="3.80" ry="2.3"/></g>
-</g>
-<path fill="#666" opacity=".095" filter="url(#paper)" d="M-740 -320H620V552H-740Z" style="mix-blend-mode:multiply"/>
-</svg></div>
+<section class="house" id="tool" data-view="ask" data-step="first" data-clarity-mask="true">
+<header class="top"><a class="brand" href="./"><svg viewBox="0 0 58 58" aria-hidden="true"><path d="M3 49V28a26 26 0 0 1 52 0v21L29 58Z" fill="#fff"/><circle cx="30" cy="21" r="10" fill="#f1b04c"/><path d="M7 37L26 20l10 9 5-4 10 10v3l-10-9-5 4-10-9-19 17zM8 46l18-16 13 11-3 1-10-8-14 13zm14 3v-8h7v10z" fill="#174537"/></svg>Beiling Agency</a><a class="tel" href="tel:+14704703871" data-cta="price-call">470-470-3871</a></header>
+
+<div class="intro" data-in="ask">
+<h1>What it costs to keep your family in the house</h1>
+<p>A few quick questions, then your monthly price. <span class="nb">No phone number or email.</span></p>
 </div>
-<section class="prices" aria-label="Check term life examples" data-clarity-mask="true">
-<iframe title="Explore term life prices by age" id="examples" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" src="term-examples.html"></iframe>
-<p class="detail">These are published examples for planning only. Your price can vary with your health, age, state, tobacco use and insurer. A personal quote and approval are separate steps.</p>
-<a class="book" data-cta="price-book" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true" rel="noreferrer">Book 15 minutes with Matt</a>
-<div class="links"><a data-cta="price-contact" href="sms:+14704703871?body=Hi%20Matt%2C%20I%20saw%20the%20term%20life%20examples.%20Could%20you%20help%20me%20get%20a%20personal%20quote%3F">Text or email Matt</a><a href="family-life-insurance.html#planner">How much do I need?</a></div>
-<p class="detail">Your age stays on this device. The call is free. Google Calendar opens when you choose to book.</p>
+
+<div class="switch" data-in="show">
+<fieldset class="modes" id="for-home"><legend class="sr">What should the insurance pay for?</legend>
+<label><input type="radio" name="mode" id="pay" value="pay" checked><span><b>House payments</b><i>1, 2 or 3 years</i></span></label>
+<label><input type="radio" name="mode" id="loan" value="loan"><span><b>The mortgage</b><i>50, 75 or 100%</i></span></label></fieldset>
+<fieldset class="modes" id="for-other" hidden><legend class="sr">What do you need help with?</legend>
+<label><input type="radio" name="mode" id="final" value="final"><span><b>Final expense</b><i>$10,000 to $25,000</i></span></label>
+<label><input type="radio" name="mode" id="family" value="family"><span><b>Family income</b><i>$100,000 and up</i></span></label></fieldset>
+<p class="why" id="why" role="status"></p>
+</div>
+
+<div class="right">
+<div class="windows" id="windows" role="img" aria-label="Three lit windows on the front of a house."><picture><source media="(min-width:680px)" srcset="price/wall.webp" width="2448" height="2160"><img class="wall" id="wall" src="price/wall-phone.webp" width="1195" height="2160" alt="" fetchpriority="high"></picture><canvas id="lights" aria-hidden="true"></canvas></div>
+<fieldset data-in="show"><legend class="sr">How much of it?</legend><div class="options" id="options"></div></fieldset>
+<p class="tip" id="tip" data-in="show"></p>
+</div>
+
+<div class="card" id="card" data-in="ask">
+<form id="ask" autocomplete="off">
+<div class="where"><button type="button" id="back" hidden>Back</button><span id="count">Question 1 of 6</span></div>
+<div class="steps" id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+<h2 id="q" tabindex="-1">What should the insurance pay for?</h2>
+<p id="hint"></p>
+<div id="field"><div class="choices"><button type="button" class="choice"><b>House payments</b><span>1, 2 or 3 years of them</span></button><button type="button" class="choice"><b>The mortgage</b><span>Half, three quarters or all of it</span></button><button type="button" class="choice"><b>Something else</b><span>Funeral costs, family income or a policy you have</span></button></div></div>
+<p id="far" role="alert"></p>
+<button class="go press" id="next" hidden>Next</button>
+</form>
+<noscript><p>These questions need JavaScript. Call or text Matt at 470-470-3871 and he’ll price it for you.</p></noscript>
+</div>
+
+<div class="result" data-in="show">
+<h2 id="yours" tabindex="-1"><span class="sr">Your price range</span><span class="price" id="price" aria-hidden="true"></span><span class="per">a month</span></h2>
+<p class="pays" id="pays">Your family gets <b id="gets"></b><span id="after"></span></p>
+<a class="go press" id="go" data-cta="price-contact" href="sms:+14704703871?body=Hi%20Matt%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text Matt for my exact price</a>
+<p class="calm">It’s free and you don’t have to buy anything. Your answers stay on this page.</p>
+<p class="tell">Change an answer</p>
+<div class="chips" id="chips"></div>
+<p class="tell">Need something else?</p>
+<div class="chips" id="else"></div>
+</div>
+
+<div class="below">
+<div data-in="ask"><p class="eg" id="eg"></p>
+<ul class="facts"><li>Plans with no medical exam</li><li>Several insurers compared, not just one</li><li>A licensed agent, not a call center</li></ul></div>
+<div data-in="show"><p class="fine" id="kind"></p><p class="fine">This is an estimated range. Your exact price depends on your health and an insurer’s approval.</p></div>
+</div>
+<p class="sr" id="said" role="status"></p>
+</section>
+
+<section class="ask" id="exact" data-clarity-mask="true">
+<img src="price/family.webp" width="960" height="791" alt="Matt Beiling with his wife and children" loading="lazy">
+<div><h2 id="want">Matt will get you the exact price</h2>
+<ol><li>Text, call or pick a time. He’ll ask a few health questions.</li><li>He checks several insurers and shows you the real prices.</li><li>You pick one, or you don’t. It’s free either way.</li></ol>
+<div class="ways">
+<a class="press" data-cta="price-contact" href="sms:+14704703871?body=Hi%20Matt%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text Matt</a>
+<a class="press" data-cta="price-call" href="tel:+14704703871">Call 470-470-3871</a>
+<a class="press" data-cta="price-book" rel="noreferrer" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true">Book 15 minutes</a>
+</div>
+<p class="who">Matt Beiling, licensed insurance agent based in Medina, Ohio. Also licensed in Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. NPN 20440165.</p></div>
+</section>
+
+<div class="board">
+<section class="sec full" id="prices"><h2>Mortgage protection prices by age</h2>
+<table class="costs" data-costs="home">
+<caption>Estimated monthly price by age, for someone in good health who doesn’t use tobacco</caption>
+<thead><tr><th scope="col">Age</th><th scope="col">One year of $1,600 payments</th><th scope="col">Half of a $200,000 loan</th><th scope="col">The whole $200,000 loan</th></tr></thead>
+<tbody>
+<tr><th scope="row">30</th><td>$29–$44</td><td>$18–$29</td><td>$30–$48</td></tr>
+<tr><th scope="row">40</th><td>$36–$57</td><td>$29–$46</td><td>$52–$81</td></tr>
+<tr><th scope="row">50</th><td>$47–$75</td><td>$57–$89</td><td>$105–$170</td></tr>
+<tr><th scope="row">60</th><td>$59–$100</td><td>$145–$235</td><td>$290–$455</td></tr>
+<tr><th scope="row">70</th><td>$95–$170</td><td colspan=2>Ask Matt at this age</td></tr>
+</tbody></table><p class="small" style="margin-top:12px">Reviewed December 2026. Payments and final expense use whole life insurance. Loans and family income use 20-year term. Your price depends on your exact age, health, tobacco use, state and insurer.</p>
+</section>
+<section class="sec full"><h2>Final expense prices by age</h2>
+<table class="costs" data-costs="final">
+<caption>Estimated monthly price by age, for someone in good health who doesn’t use tobacco</caption>
+<thead><tr><th scope="col">Age</th><th scope="col">$10,000</th><th scope="col">$15,000</th><th scope="col">$25,000</th></tr></thead>
+<tbody>
+<tr><th scope="row">50</th><td>$26–$41</td><td>$37–$59</td><td>$60–$96</td></tr>
+<tr><th scope="row">55</th><td>$28–$48</td><td>$41–$70</td><td>$65–$115</td></tr>
+<tr><th scope="row">60</th><td>$32–$54</td><td>$46–$79</td><td>$75–$130</td></tr>
+<tr><th scope="row">65</th><td>$40–$67</td><td>$59–$99</td><td>$95–$165</td></tr>
+<tr><th scope="row">70</th><td>$51–$90</td><td>$75–$135</td><td>$120–$220</td></tr>
+<tr><th scope="row">75</th><td>$65–$125</td><td>$95–$185</td><td>$160–$300</td></tr>
+<tr><th scope="row">80</th><td>$95–$180</td><td>$145–$270</td><td>$240–$445</td></tr>
+</tbody></table><p class="small" style="margin-top:12px">Reviewed December 2026. Payments and final expense use whole life insurance. Loans and family income use 20-year term. Your price depends on your exact age, health, tobacco use, state and insurer.</p>
+<div class="doc"><p><a href="final-expense.html">What final expense insurance pays for</a></p></div></section>
+<section class="sec full"><h2>Family income prices by age</h2>
+<table class="costs" data-costs="family">
+<caption>Estimated monthly price by age, for someone in good health who doesn’t use tobacco</caption>
+<thead><tr><th scope="col">Age</th><th scope="col">$100,000</th><th scope="col">$250,000</th><th scope="col">$500,000</th></tr></thead>
+<tbody>
+<tr><th scope="row">30</th><td>$18–$29</td><td>$36–$57</td><td>$65–$115</td></tr>
+<tr><th scope="row">35</th><td>$21–$34</td><td>$45–$70</td><td>$80–$145</td></tr>
+<tr><th scope="row">40</th><td>$29–$46</td><td>$63–$99</td><td>$120–$205</td></tr>
+<tr><th scope="row">45</th><td>$39–$62</td><td>$85–$140</td><td>$170–$295</td></tr>
+<tr><th scope="row">50</th><td>$57–$89</td><td>$130–$210</td><td>$255–$445</td></tr>
+<tr><th scope="row">55</th><td>$80–$135</td><td>$200–$315</td><td>$395–$675</td></tr>
+<tr><th scope="row">60</th><td>$145–$235</td><td>$365–$565</td><td>$720–$1,235</td></tr>
+</tbody></table><p class="small" style="margin-top:12px">Reviewed December 2026. Payments and final expense use whole life insurance. Loans and family income use 20-year term. Your price depends on your exact age, health, tobacco use, state and insurer.</p>
+<div class="doc"><p><a href="family-life-insurance.html">Work out how much your family needs</a></p></div></section>
+</div>
+<section class="kinds" aria-labelledby="two">
+<h2 id="two">Two ways to cover a mortgage</h2>
+<table class="pair" role="table" aria-label="Two ways to cover a mortgage">
+<thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">House payments</th><th role="columnheader" scope="col">The mortgage</th></tr></thead>
+<tbody role="rowgroup">
+<tr role="row"><th role="rowheader" scope="row">Your family gets</th><td role="cell">1, 2 or 3 years of payments</td><td role="cell">Half, three quarters or all of what you owe</td></tr>
+<tr role="row"><th role="rowheader" scope="row">How long it lasts</th><td role="cell">Your whole life</td><td role="cell">15 to 30 years, then it ends</td></tr>
+<tr role="row"><th role="rowheader" scope="row">The price</th><td role="cell">Stays the same for life</td><td role="cell">Stays the same until it ends</td></tr>
+<tr role="row"><th role="rowheader" scope="row">With a major health condition</th><td role="cell">Usually available, at a higher price</td><td role="cell">Hard to get</td></tr>
+<tr role="row"><th role="rowheader" scope="row">What agents call it</th><td role="cell">Critical period coverage, a whole life policy</td><td role="cell">Term life</td></tr>
+</tbody></table>
+<h2 id="common">Common questions</h2>
+<div class="faq">
+<details><summary>How much does mortgage protection cost at my age?</summary><p>For someone in good health who doesn’t use tobacco, covering half of a $200,000 mortgage for 20 years runs about $18–$29 a month at 30, $39–$62 at 45 and $80–$135 at 55.</p></details>
+<details><summary>Do I need a medical exam?</summary><p>Not for the plans priced here. You answer health questions instead. Amounts over $450,000 may need a fuller application.</p></details>
+<details><summary>What if I have a health condition?</summary><p>There are plans for that, and some ask no health questions at all. They cost more, and many pay less if you die of an illness in the first two years. Matt will tell you which ones do. <a href="learn/life-insurance-high-blood-pressure-diabetes.html">More on health conditions</a></p></details>
+<details><summary>Isn’t this what PMI is for?</summary><p>No. PMI protects the lender if you stop paying. This pays your family, and they decide what to do with the money. <a href="mortgage-protection-vs-pmi.html">See how the two compare</a></p></details>
+<details><summary>Can I change my mind after I buy?</summary><p>Most life policies come with a free-look period, often 10 days or more from the day you get the policy. Cancel inside it and you get your money back. Matt will tell you how long yours is.</p></details>
+<details><summary>Who sees my answers?</summary><p>Nobody. They stay on this page and disappear when you close it. If you text Matt, you see the message before you send it.</p></details>
+</div>
+<button type="button" class="go press" id="again">Check my price</button>
 </section>
 </main>
-<footer><span>Beiling Agency · Matt Beiling</span><a href="tel:+14704703871">470-470-3871</a><a href="license.html">Verify license</a><a href="privacy.html">Privacy</a></footer>
-</body></html>
+<div class="bar" id="bar" inert><button type="button" class="go press" id="bar-check">Check my price</button><a class="go press" id="bar-go" data-cta="price-contact" href="sms:+14704703871?body=Hi%20Matt%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F" hidden>Text Matt for my exact price</a></div>
+<footer>
+<div class="feet"><nav aria-label="Your state"><b>Your state</b><a href="ohio.html">Ohio</a><a href="georgia.html">Georgia</a><a href="north-carolina.html">North Carolina</a><a href="tennessee.html">Tennessee</a><a href="license.html">Check another state</a></nav>
+<nav aria-label="Coverage"><b>Coverage</b><a href="mortgage-protection.html">Mortgage protection</a><a href="final-expense.html">Final expense</a><a href="family-life-insurance.html">Family income</a><a href="learn/living-benefits-life-insurance.html">Living benefits</a><a href="life-insurance.html">Which kind do I need?</a><a href="price/">Check my price</a></nav>
+<nav aria-label="Answers"><b>Answers</b><a href="learn/what-happens-to-mortgage-when-you-die.html">What happens to my mortgage if I die?</a><a href="mortgage-protection-vs-pmi.html">Does PMI pay off the mortgage?</a><a href="learn/mortgage-protection-letter.html">Is that letter in the mail real?</a><a href="learn/">All answers</a></nav>
+<nav aria-label="Free tools"><b>Free tools</b><a href="home-payment-planner.html">House payment planner</a><a href="mortgage-payoff.html">Mortgage payoff worksheet</a><a href="beneficiary-organizer.html">Beneficiary organizer</a><a href="emergency-binder.html">Emergency binder</a><a href="annual-coverage-review.html">Annual coverage review</a><a href="free-resources.html">Free will and updates</a></nav>
+<nav aria-label="Beiling Agency"><b>Beiling Agency</b><a href="matt-beiling.html">About Matt</a><a href="license.html">Verify his license</a><a href="policy-review.html">Review a policy I have</a><a href="https://icl-careers.framer.website/">Careers</a><a href="mailto:beiling1985@gmail.com">Email Matt</a><a href="privacy.html">Privacy</a></nav>
+</div>
+<p>Beiling Agency is Matthew Beiling, licensed insurance agent, national producer number 20440165. Estimates only, not an offer of insurance. These are rough ranges from several insurers Matt works with, for plans with no medical exam. He gives you the exact price on a call. Reviewed December 2026. Your price depends on your exact age, health, tobacco use, state and insurer. Coverage requires approval. If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.</p>
+</footer>
+</body>
+</html>

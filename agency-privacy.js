@@ -18,7 +18,7 @@
     k === 'utm_source' && allowed.includes(v.toLowerCase()));
   let started = false;
   function loadClarity() {
-    if (started || !safe()) return;
+    if (started || !safe() || document.body.dataset.recording === 'off') return;
     started = true;
     window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
     window.clarity('consentv2', {ad_Storage:'denied',analytics_Storage:'granted'});
