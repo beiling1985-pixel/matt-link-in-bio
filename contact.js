@@ -54,6 +54,20 @@
   const slot = get('.ba-calendar');
   const main = get('.ba-main');
   const back = get('.ba-back');
+  const reference = document.body.dataset.creative?.toUpperCase();
+  if (reference) {
+    const tip = document.createElement('p');
+    const copy = document.createElement('button');
+    copy.type='button';
+    copy.className='ba-back';
+    copy.textContent='Copy '+reference;
+    copy.addEventListener('click',async()=>{
+      try { await navigator.clipboard.writeText(reference);copy.textContent='Copied '+reference; }
+      catch { copy.textContent=reference; }
+    });
+    tip.append('Optional — paste this code under “Where did you find me?” so I know which link helped. ',copy);
+    slot.before(tip);
+  }
   const plan = get('.ba-plan');
   let frame;
   // A separate opaque origin keeps age and example results outside site analytics.
@@ -79,7 +93,7 @@
     plan.addEventListener('click', () => panel.close());
   } else {
     const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
-    if (document.body.dataset.channel && source) plan.search = '?utm_source=' + encodeURIComponent(source);
+    if (document.body.dataset.channel && source) plan.search = '?utm_source=' + encodeURIComponent(source) + (reference ? '&utm_content='+reference.toLowerCase() : '');
   }
   function showTimes(fromPrice) {
     main.hidden = true;
