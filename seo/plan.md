@@ -1,6 +1,6 @@
 # Chloe's weekly SEO plan
 
-Goal: homeowners searching (or asking an AI) about mortgage protection, final expense, family income and living benefits find Matt's pages, then check a price or contact him.
+Goal: homeowners searching (or asking an AI) about mortgage protection, final expense, family income and living benefits find Beiling Agency’s pages, then check a price or contact the team.
 
 Approved by Matt 2026-10-23. One page per weekly run. Quality over volume.
 
@@ -9,7 +9,8 @@ States, from Matt on 2026-12-22: he works in several states and doesn't want the
 ## Rules every article follows
 
 - Answers one real question a homeowner would type into Google. Put the plain answer in the "Short answer" box at the top.
-- 700–1,200 words, written by Matt in first person, 8th-grade reading level, sentence case headings.
+- 700–1,200 words, 8th-grade reading level, sentence case headings. Write service copy as “we” and keep Matt’s first person for signed personal notes.
+- Address the team in contact buttons, printable resources and drafts. Use “Text our team” or “Ask us” and start messages with “Hi Beiling Agency,”. Keep licensed names, author credits, consent disclosures and the actual appointment host accurate.
 - Accurate and general. If unsure of a fact, leave it out. No invented statistics, quotes, testimonials or case stories.
 - No prices, rates, earnings or guarantees. No "best", "cheapest" or "#1" claims. Never say coverage is guaranteed or that no exam is guaranteed.
 - Always note that coverage, riders, prices and eligibility vary by carrier, product, age, health and state.

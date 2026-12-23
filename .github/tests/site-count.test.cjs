@@ -1,0 +1,133 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const root = path.join(__dirname,'../..');
+const read = p => fs.readFileSync(path.join(root,p),'utf8');
+const host = 'beilingagency.com', endpoint = 'https://icl-agent-api.onrender.com/v1/public/site-count';
+
+function visit({pathname='/', choice=null, navigator={}, disabled=false, visible=true,
+  hostname=host, canonical=pathname, unavailable=false, query='?name=private', hash='#detail'}={}) {
+  const sent=[],scripts=[],nodes=[],writes=[],events={},windowEvents={};
+  const element = () => ({setAttribute(){},focus(){},querySelector(){return this;},
+    addEventListener(name,cb){this[name]=cb;}});
+  const doc = {
+    head:{appendChild(s){scripts.push(s.src);}},body:{dataset:{recording:pathname==='/price/'?'off':'on'}},
+    createElement:element,visibilityState:visible?'visible':'hidden',
+    querySelector(s){
+      if(s==='footer')return {before(...n){nodes.push(...n);}};
+      if(s==='link[rel="canonical"]')return {href:'https://'+host+canonical};
+      if(s==='.ba-contact')return {};
+    },
+    addEventListener(name,cb,opts){(events[name]??=[]).push({cb,once:opts?.once});},
+    removeEventListener(name,cb){events[name]=events[name].filter(e=>e.cb!==cb);}
+  };
+  const emit=(name,e={})=>{
+    for(const item of events[name]??[]){item.cb(e);if(item.once)doc.removeEventListener(name,item.cb);}
+  };
+  const context={navigator,document:doc,CLARITY_ID:'demo',URLSearchParams,
+    location:{pathname,hostname,search:query,hash,reload(){}},
+    addEventListener(k,cb){windowEvents[k]=cb;},
+    localStorage:{
+      getItem(){if(disabled)throw Error('blocked');return choice;},
+      setItem(k,v){writes.push(k);choice=v;}
+    },
+    fetch(url,opts){if(unavailable)throw Error('offline');sent.push({url,...opts});return Promise.resolve({status:204});}
+  };
+  context.window=context;
+  vm.runInNewContext(read('agency-privacy.js'),context);
+  return {sent,scripts,writes,nodes,emit,doc,labels:()=>sent.map(s=>s.body),
+    change(pref){nodes[0].click({target:{closest:()=>({dataset:{pref}})}});},
+    otherTab(value){choice=value;windowEvents.storage({key:'beiling:site-analytics:v1'});},
+    click(href,panel=false,isTrusted=true){
+      const url=new URL(href,'https://'+host+'/');
+      const link={protocol:url.protocol,hostname:url.hostname,pathname:url.pathname,
+        dataset:{},hasAttribute(){return false;},closest:s=>s==='.ba-contact'&&panel};
+      emit('click',{isTrusted,target:{closest:()=>link}});
+    }};
+}
+
+test('every insurance page permits only the specific counter and loads its current script',()=>{
+  const files=['','learn','price'].flatMap(d=>fs.readdirSync(path.join(root,d))
+    .filter(f=>f.endsWith('.html')).map(f=>path.join(d,f)));
+  let pages=0;
+  for(const file of files){
+    const html=read(file);
+    if(!html.includes('class="fx"')){assert.ok(!html.includes('agency-privacy.js'),file);continue;}
+    pages++;
+    assert.match(html,/connect-src [^;]+https:\/\/icl-agent-api\.onrender\.com\/v1\/public\/site-count;/,file);
+    assert.equal(html.split('agency-privacy.js?v=2').length,2,file);
+    assert.ok(html.includes('rel="canonical"'),file);
+  }
+  assert.ok(pages>=38);
+  assert.doesNotMatch(read('privacy.html'),/Analytics are off until/);
+});
+
+test('visitor takes no consent action, counters send only fixed labels, never inputs, IDs or links',()=>{
+  const s=visit();
+  assert.equal(s.nodes[0].hidden,true);
+  s.click('/price/#pay'); s.click('sms:+123?body=private');s.click('sms:+123?body=private',true);
+  s.click('mailto:test@example.org?body=private',true);s.click('tel:+123');
+  s.click('https://calendar.google.com/calendar/token');s.click('https://calendar.google.com/calendar/token',true);
+  s.click('/learn/');s.click('/learn/',false,false);
+  assert.deepEqual(s.labels(),['home:view','home:price','home:contact','home:text','home:email','home:call','home:booking','home:calendar','home:link']);
+  assert.equal(s.scripts.length+s.writes.length,0);
+  for(const req of s.sent){
+    assert.equal(req.url,endpoint);
+    assert.equal(req.keepalive,true);
+    assert.equal(req.credentials,'omit');
+    assert.equal(req.referrerPolicy,'no-referrer');
+    assert.equal(req.redirect,'error');
+    assert.equal(req.headers['Content-Type'],'text/plain;charset=UTF-8');
+  }
+  const p=visit({pathname:'/price/',choice:'allow',query:'',hash:''});
+  p.emit('price-used');p.emit('price-used');
+  assert.deepEqual(p.labels(),['price:view','price:estimate']);
+  assert.equal(p.scripts.length,0);
+  assert.deepEqual(visit({pathname:'/learn/life-insurance-high-blood-pressure-diabetes.html'}).labels(),['guides:view']);
+});
+
+test('declines, privacy signals, private storage, automated tests and error pages stay out',()=>{
+  for(const opts of [{choice:'deny'},{choice:'invalid'},{disabled:true},{navigator:{doNotTrack:'1'}},
+      {navigator:{globalPrivacyControl:true}},{navigator:{webdriver:true}},{hostname:'localhost'},{canonical:'/404.html'}]){
+    const s=visit(opts);s.click('tel:+123');
+    assert.equal(s.sent.length+s.scripts.length,0);
+  }
+  const s=visit({choice:'basic',visible:false});
+  assert.equal(s.sent.length,0);
+  s.doc.visibilityState='visible';s.emit('visibilitychange');s.emit('visibilitychange');
+  s.change('deny');s.click('/price/');s.change('basic');s.click('tel:+123');s.otherTab('deny');s.click('/price/');
+  assert.deepEqual(s.labels(),['home:view','home:call']);
+  const allow=visit({query:'',hash:''});
+  assert.equal(allow.scripts.length,0);
+  allow.change('allow');assert.equal(allow.scripts.length,1);
+  assert.deepEqual(allow.labels(),['home:view']);
+  assert.doesNotThrow(()=>visit({unavailable:true}).click('/price/'));
+});
+
+test('contact links and editable drafts address the team and the license stays personal',()=>{
+  for (const folder of ['','learn','price']) {
+    for(const file of fs.readdirSync(path.join(root,folder)).filter(f=>f.endsWith('.html'))){
+      const html=read(path.join(folder,file));
+      if(!html.includes('agency-privacy.js')) continue;
+      assert.doesNotMatch(html,/(?:text|ask|contact|email|call|hi) Matt\b|Hi%20Matt|Text or call our team\.<\/strong> Tell him/i,file);
+      assert.match(html,/Email our team/,file);
+      assert.match(html,/Matthew Beiling, licensed insurance agent, national producer number 20440165/,file);
+      for(const [,body] of html.matchAll(/href="sms:\+14704703871\?body=([^"]+)"/g)){
+        assert.match(decodeURIComponent(body),/^Hi Beiling Agency, /,file);
+      }
+    }
+  }
+  for (const file of ['site.js','find.js','price/page.js','contact.js','family-kit.js']) {
+    assert.doesNotMatch(read(file),/(?:text|ask|contact|email|call|hi) Matt\b/i,file);
+  }
+});
+
+test('price and copy buttons use broad labels only and never reveal form entries',()=>{
+  const s=visit({pathname:'/price/'});
+  s.doc.getElementById=()=>({dataset:{view:'ask'}});
+  const tap=id=>s.emit('click',{isTrusted:true,target:{closest:()=>({id,tagName:'BUTTON',closest:()=>null})}});
+  tap('bar-check');
+  s.doc.getElementById=()=>({dataset:{view:'show'}});
+  tap('again');tap('copy');
+  assert.deepEqual(s.labels(),['price:view','price:price','price:link','price:copy']);
+});

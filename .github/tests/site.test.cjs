@@ -48,7 +48,8 @@ test('every link, picture and jump target on the site exists', () => {
     const html = read(f), base = f === 'price/index.html' ? '' : posix.dirname(f) + '/';
     for (const [, raw] of html.matchAll(/\b(?:href|src|srcset)="([^"]+)"/g)) {
       if (/^(https?:|tel:|sms:|mailto:|data:)/.test(raw)) { if (/^http:/.test(raw)) assert.fail(raw); continue; }
-      let [p, hash] = raw.split('#'); p = p ? posix.normalize(base + p).replace(/^\.\//, '') : f; if (!p || p === '.') p = 'index.html'; if (p.endsWith('/')) p += 'index.html';
+      let [p, hash] = raw.split('#'); p = p.split('?')[0];
+      p = p ? posix.normalize(base + p).replace(/^\.\//, '') : f; if (!p || p === '.') p = 'index.html'; if (p.endsWith('/')) p += 'index.html';
       assert.ok(existsSync(path(p)) && statSync(path(p)).isFile(), f + ' links to missing ' + raw);
       if (hash && !(p === 'price/index.html' && ['pay', 'loan', 'other', 'final', 'family'].includes(hash)) && !/^months-\d+$/.test(hash)) assert.ok(read(p).includes(`id="${hash}"`), f + ' jumps to missing ' + raw);
     }

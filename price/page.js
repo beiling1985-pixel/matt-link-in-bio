@@ -18,7 +18,7 @@
     other: { q: 'What do you need help with?', pick: [
       ['final', 'Funeral and final bills', 'Final expense, $10,000 to $25,000'],
       ['family', 'Money for my family', 'Term life, $100,000 to $500,000'],
-      ['review', 'A policy I already have', 'Matt goes over it with you, free']] },
+      ['review', 'A policy I already have', 'Our team reviews it with you for free']] },
     term: { q: 'How many years should it last?', hint: 'Until the kids are grown is a good place to start.', across: true, pick: [['15', '15'], ['20', '20'], ['25', '25'], ['30', '30']] },
     payment: { q: 'What’s your monthly house payment?', hint: 'Drag, tap or type. A close guess is fine.', far: 'This covers payments from $200 to $10,000.',
       amount: { min: 200, max: 10000, low: 500, high: 4500, step: 50 } },
@@ -149,12 +149,12 @@
 
   function show(first) {
     tool.dataset.view = 'show';
-    if (first) { document.dispatchEvent(new Event('price-used')); picked = { pay: 1, loan: 1, final: 1, family: 1, ...picked }; }
+    if (first) picked = { pay: 1, loan: 1, final: 1, family: 1, ...picked };
     price(first); follow(); $('yours').focus({ preventScroll: true });
     if (tool.getBoundingClientRect().top < -4) toTop();
   }
   function price(first) {
-    if (new Date().toISOString().slice(0, 10) >= PRICE.RATES.until) { $('pays').textContent = 'These prices are due for a refresh. Text or call Matt for today’s price.'; tool.classList.add('stale'); return; }
+    if (new Date().toISOString().slice(0, 10) >= PRICE.RATES.until) { $('pays').textContent = 'These prices are due for a refresh. Text or call our team for today’s price.'; tool.classList.add('stale'); return; }
     if (barred(mode)) { mode = OTHERWISE[mode]; refused = true; }
     const p = person(), q = PRICE.quote(p), major = p.health === 'major'; columns = options(q);
     if (columns[picked[mode]].off) picked[mode] = columns.map(c => !c.off).lastIndexOf(true);
@@ -171,7 +171,7 @@
     $('kind').textContent = [
       years ? 'This is ' + years + '-year term life insurance. The price stays the same and the coverage ends when the term does.' : 'This is whole life insurance' + (home ? '' : ', often called final expense or burial insurance') + '. The price stays the same and it doesn’t expire.',
       mode === 'pay' && columns.some(c => c.off || c.id === 'paymost') && 'Plans like this usually stop at ' + money(PRICE.lifeLimit(p.age, p.health)) + (major ? ' with a major condition.' : ' at age ' + p.age + '.'),
-      !years && major && 'Many pay less if you die of an illness in the first two years. Matt can show you which ones don’t.',
+      !years && major && 'Many pay less if you die of an illness in the first two years. Our team can help you compare those limits.',
       years && years < (loan ? p.years : p.term) && years + ' years is the longest term here at age ' + p.age + '.',
       years && x.cover > 450000 && 'Amounts over $450,000 may need a fuller application.'
     ].filter(Boolean).join(' ');
@@ -182,6 +182,7 @@
     for (const [a, line, body] of drafts) a.setAttribute('href', line + '?body=' + encodeURIComponent(body.replace('an exact price?', 'an exact price for ' + want + '?')));
     $('want').textContent = 'Get the exact price for ' + want.replace('my ', 'your ').replace('I can', 'you can');
     clearTimeout(price.t); price.t = setTimeout(() => { $('said').textContent = span(x.range).replace('–', ' to ') + ' a month, estimated. ' + $('pays').textContent; }, 500);
+    if (first) document.dispatchEvent(new Event('price-used'));
   }
   function choose(n) { if (!columns[n] || columns[n].off || picked[mode] === n) return; picked[mode] = n; price(); }
   $('options').addEventListener('change', e => choose(Number(e.target.value)));

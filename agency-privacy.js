@@ -1,24 +1,86 @@
-// No tracker, beacon or third-party request until an affirmative choice.
-// The project runs on the public guides only and never on the private ICL app.
+// Count broad actions on the public site. Clarity and session attribution are opt-in.
 (() => {
   'use strict';
   const id = window.CLARITY_ID;
   const footer = document.querySelector('footer');
-  if (!id || !/^[a-z0-9]+$/i.test(id) || !footer || navigator.globalPrivacyControl === true) return;
+  const restricted = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' ||
+    window.doNotTrack === '1' || navigator.msDoNotTrack === '1' || navigator.webdriver;
+  if (!footer || restricted()) return;
   const key = 'beiling:site-analytics:v1';
   const read = () => {
-    try { return localStorage.getItem(key); } catch { return null; }
+    try { return localStorage.getItem(key); } catch { return 'deny'; }
   };
   const save = choice => {
-    try { localStorage.setItem(key,choice); } catch { /* Session only */ }
+    try { localStorage.setItem(key,choice); return true; } catch { return false; }
   };
+  let choice = read();
+  const eligible = () => !restricted() && [null,'basic','allow'].includes(choice);
+  // Neither an arbitrary page path nor a link destination can leave the page.
+  function group(path) {
+    if (['/','/index.html'].includes(path)) return 'home';
+    if (/^\/price(?:\/|$)/.test(path)) return 'price';
+    if (path.startsWith('/learn/')) return 'guides';
+    if (/^\/(?:free-resources|home-payment-planner|beneficiary-organizer|emergency-binder|family-protection)\.html$/.test(path)) return 'resources';
+    if (/^\/(?:privacy|license|matt-beiling)\.html$/.test(path)) return 'about';
+    return 'insurance';
+  }
+  function totals() {
+    const canonical = document.querySelector('link[rel="canonical"]')?.href;
+    if (!['beilingagency.com','www.beilingagency.com'].includes(location.hostname) ||
+        !canonical || canonical.endsWith('/404.html') ||
+        typeof fetch !== 'function') return;
+    const page = group(location.pathname);
+    function count(action) {
+      if (!eligible()) return;
+      try {
+        fetch('https://icl-agent-api.onrender.com/v1/public/site-count', {
+          method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
+          cache:'no-store', keepalive:true, headers:{'Content-Type':'text/plain;charset=UTF-8'},
+          body:page + ':' + action
+        }).catch(() => {});
+      } catch { /* All controls work independently of the counter. */ }
+    }
+    function view() {
+      if (document.visibilityState !== 'visible' || document.prerendering) return;
+      document.removeEventListener('visibilitychange',view);
+      document.removeEventListener('prerenderingchange',view);
+      count('view');
+    }
+    document.addEventListener('visibilitychange',view);
+    document.addEventListener('prerenderingchange',view);
+    view();
+    if (page === 'price') document.addEventListener('price-used',() => count('estimate'),{once:true});
+    document.addEventListener('click',event => {
+      if (!event.isTrusted || !eligible()) return;
+      const link = event.target.closest?.('a[href],button[data-copy],button.copy-page,button.copy-sms,button#copy,button#bar-check,button#again');
+      if (!link || link.closest('.analytics-choice,.analytics-change')) return;
+      if (link.tagName === 'BUTTON') {
+        if (page === 'price' && ['again','bar-check'].includes(link.id))
+          return count(document.getElementById('tool')?.dataset.view === 'show' ? 'link' : 'price');
+        return count('copy');
+      }
+      if (link.hasAttribute('download') || /\.pdf$/i.test(link.pathname)) return count('download');
+      if (link.protocol === 'tel:') return count('call');
+      if (link.protocol === 'sms:' || link.protocol === 'mailto:') {
+        // The first tap can open our contact chooser. Count an app link only when selected.
+        if (!link.closest('.ba-contact') && document.querySelector('.ba-contact') &&
+            !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) return count('contact');
+        return count(link.protocol === 'sms:' ? 'text' : 'email');
+      }
+      if (link.hostname === 'calendar.google.com') return count(link.closest('.ba-contact') ? 'calendar' : 'booking');
+      if (link.hostname === location.hostname && group(link.pathname) === 'price' && page !== 'price') return count('price');
+      count('link');
+    },true);
+  }
+  totals();
   // Never pass arbitrary query strings, link fragments or personal data through an analytics URL.
   const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','partner','newsletter','chatgpt.com','bing','google'];
   const safe = () => !location.hash && [...new URLSearchParams(location.search)].every(([k,v]) =>
     k === 'utm_source' && allowed.includes(v.toLowerCase()));
   let started = false;
   function loadClarity() {
-    if (started || !safe() || document.body.dataset.recording === 'off') return;
+    if (started || choice !== 'allow' || !eligible() || !id || !/^[a-z0-9]+$/i.test(id) ||
+        !safe() || document.body.dataset.recording === 'off') return;
     started = true;
     window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
     window.clarity('consentv2', {ad_Storage:'denied',analytics_Storage:'granted'});
@@ -39,8 +101,8 @@
   const section = document.createElement('section');
   section.className = 'analytics-choice';
   section.setAttribute('aria-label','Optional site analytics');
-  section.innerHTML = '<p>Help improve these guides? With your permission Microsoft Clarity uses cookies, heatmaps and session recordings to show how people use this site. Price checks are counted by channel. Your age stays private. Planner entries are masked. <a href="/privacy.html#analytics">Privacy details</a></p>' +
-    '<button type="button" data-pref="allow">Allow analytics</button> <button type="button" data-pref="deny">No thanks</button>';
+  section.innerHTML = '<p>We count page views and clicks without visitor IDs. You can turn off all counts or allow optional Microsoft Clarity cookies, heatmaps and recordings on guides, plus price checks by source. Price answers stay on this device. <a href="/privacy.html#analytics">Privacy details</a></p>' +
+    '<button type="button" data-pref="deny">Turn off all analytics</button> <button type="button" data-pref="basic">Basic counts only</button> <button type="button" data-pref="allow">Allow optional analytics</button>';
   const change = document.createElement('button');
   change.type = 'button';
   change.className = 'analytics-change';
@@ -50,17 +112,16 @@
     section.hidden = !open;
     change.hidden = open;
   }
-  const initial = read();
-  show(initial !== 'allow' && initial !== 'deny');
-  if (initial === 'allow') loadClarity();
+  show(false);
+  if (choice === 'allow') loadClarity();
   change.addEventListener('click', () => {
     show(true);
     section.querySelector('button').focus();
   });
   section.addEventListener('click', e => {
-    const choice = e.target.closest('[data-pref]')?.dataset.pref;
-    if (!['allow','deny'].includes(choice)) return;
-    save(choice);
+    const next = e.target.closest('[data-pref]')?.dataset.pref;
+    if (!['allow','deny','basic'].includes(next)) return;
+    choice = save(next) ? next : 'deny';
     show(false);
     change.focus();
     if (choice === 'allow') loadClarity();
@@ -69,7 +130,13 @@
       location.reload();
     }
   });
-  window.addEventListener('storage',e => {
-    if ((e.key === key || !e.key) && started && read() !== 'allow') location.reload();
-  });
+  function refresh() {
+    choice = read();
+    if (started && (choice !== 'allow' || restricted())) {
+      window.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'denied'});
+      location.reload();
+    }
+  }
+  window.addEventListener('storage',e => { if (e.key === key || !e.key) refresh(); });
+  window.addEventListener('pageshow',e => { if (e.persisted) refresh(); });
 })();

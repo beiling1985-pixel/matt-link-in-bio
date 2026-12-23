@@ -15,7 +15,7 @@
     '<button type="button" class="ba-x" aria-label="Close" autofocus>×</button>',
     '<div class="ba-label">Beiling Agency</div>',
     '<div class="ba-main">',
-    '<h2 id="ba-title"></h2><p class="ba-intro">Choose how to reach Matt. You can edit this message before sending.</p>',
+    '<h2 id="ba-title"></h2><p class="ba-intro">Choose how to reach our team. You can edit this message before sending.</p>',
     '<p class="ba-message"></p>',
     '<div class="ba-actions">',
     '<a class="ba-text" data-cta="contact-messages">Open Messages</a>',
@@ -26,11 +26,11 @@
     '<div class="ba-copy"><span>470-470-3871</span><button type="button" data-copy="phone">Copy number</button></div>',
     '<div class="ba-copy"><span>beiling1985@gmail.com</span><button type="button" data-copy="email">Copy email</button></div>',
     '<div class="ba-copy"><button type="button" data-copy="draft">Copy message</button><span role="status"></span></div>',
-    '<p class="ba-note">You decide whether to send. Leave out health, financial and policy details. Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out. <a href="privacy.html">Privacy</a></p>',
+    '<p class="ba-note">You decide whether to send. Leave out health, financial and policy details. A member of our team or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out. <a href="privacy.html">Privacy</a></p>',
     '</div>',
     '<div class="ba-times" hidden>',
-    '<h2 id="ba-times-title" tabindex="-1">Choose a time with Matt</h2>',
-    '<p>Matt will call the number you provide. Google emails you both once you book.</p>',
+    '<h2 id="ba-times-title" tabindex="-1">Schedule a call with our team</h2>',
+    '<p>Matt Beiling will call the number you provide. Google emails you both once you book.</p>',
     '<div class="ba-help"><a data-cta="booking-external" href="'+calendar+'" target="_blank" rel="noopener noreferrer">Open in Google Calendar ↗</a></div>',
     '<div class="ba-calendar"></div>',
     '</div>'
@@ -55,7 +55,7 @@
       try { await navigator.clipboard.writeText(reference);copy.textContent='Copied '+reference; }
       catch { copy.textContent=reference; }
     });
-    tip.append('Optional — paste this code under “Where did you find me?” so I know which link helped. ',copy);
+    tip.append('Optional — paste this code under “Where did you find me?” so we know which link helped. ',copy);
     slot.before(tip);
   }
   function showTimes() {
@@ -86,7 +86,7 @@
     const original = topicLabel.textContent;
     document.querySelectorAll('#contact [data-message]').forEach(button => {
       button.addEventListener('click', () => {
-        topicLabel.textContent = /check my price/i.test(button.dataset.message) ? original : ' Contact Matt';
+        topicLabel.textContent = /check my price/i.test(button.dataset.message) ? original : ' Contact our team';
       });
     });
   }
@@ -134,12 +134,12 @@
     const mail = link.protocol === 'mailto:' && link.pathname === address;
     const sms = link.protocol === 'sms:' && link.pathname === phone;
     if (!sms && !mail) return;
-    const draft = mail ? 'Hi Matt, I have a question about the Beiling Agency website.' :
-      new URL(link.href).searchParams.get('body') || 'Hi Matt, I have a question about life insurance.';
+    const draft = mail ? 'Hi Beiling Agency, I have a question about your website.' :
+      new URL(link.href).searchParams.get('body') || 'Hi Beiling Agency, I have a question about life insurance.';
     const isPrice = !mail && /\bprice\b/i.test(draft);
     event.preventDefault();
     trigger = link;
-    get('#ba-title').textContent = mail ? 'Email Matt' : isPrice ? 'Get your exact price' : 'Contact Matt';
+    get('#ba-title').textContent = mail ? 'Email our team' : isPrice ? 'Get your exact price' : 'Contact our team';
     message.textContent = draft;
     text.hidden = mail;
     get('.ba-call').hidden = mail;
