@@ -6,13 +6,13 @@ const read = p => fs.readFileSync(path.join(root,p),'utf8');
 const host = 'beilingagency.com', endpoint = 'https://icl-agent-api.onrender.com/v1/public/site-count';
 
 function visit({pathname='/', choice=null, navigator={}, disabled=false, visible=true,
-  hostname=host, canonical=pathname, unavailable=false, query='?name=private', hash='#detail'}={}) {
+  hostname=host, canonical=pathname, unavailable=false, query='?name=private', hash='#detail',referrer=''}={}) {
   const sent=[],scripts=[],nodes=[],writes=[],events={},windowEvents={};
   const element = () => ({setAttribute(){},focus(){},querySelector(){return this;},
     addEventListener(name,cb){this[name]=cb;}});
   const doc = {
     head:{appendChild(s){scripts.push(s.src);}},body:{dataset:{recording:pathname==='/price/'?'off':'on'}},
-    createElement:element,visibilityState:visible?'visible':'hidden',
+    createElement:element,visibilityState:visible?'visible':'hidden',referrer,
     querySelector(s){
       if(s==='footer')return {before(...n){nodes.push(...n);}};
       if(s==='link[rel="canonical"]')return {href:'https://'+host+canonical};
@@ -24,7 +24,7 @@ function visit({pathname='/', choice=null, navigator={}, disabled=false, visible
   const emit=(name,e={})=>{
     for(const item of events[name]??[]){item.cb(e);if(item.once)doc.removeEventListener(name,item.cb);}
   };
-  const context={navigator,document:doc,CLARITY_ID:'demo',URLSearchParams,
+  const context={navigator,document:doc,CLARITY_ID:'demo',URLSearchParams,URL,
     location:{pathname,hostname,search:query,hash,reload(){}},
     addEventListener(k,cb){windowEvents[k]=cb;},
     localStorage:{
@@ -35,7 +35,7 @@ function visit({pathname='/', choice=null, navigator={}, disabled=false, visible
   };
   context.window=context;
   vm.runInNewContext(read('agency-privacy.js'),context);
-  return {sent,scripts,writes,nodes,emit,doc,labels:()=>sent.map(s=>s.body),
+  return {sent,scripts,writes,nodes,emit,doc,labels:()=>sent.map(s=>s.body.replace(/:direct$/,'')),
     change(pref){nodes[0].click({target:{closest:()=>({dataset:{pref}})}});},
     otherTab(value){choice=value;windowEvents.storage({key:'beiling:site-analytics:v1'});},
     click(href,panel=false,isTrusted=true){
@@ -55,11 +55,26 @@ test('every insurance page permits only the specific counter and loads its curre
     if(!html.includes('class="fx"')){assert.ok(!html.includes('agency-privacy.js'),file);continue;}
     pages++;
     assert.match(html,/connect-src [^;]+https:\/\/icl-agent-api\.onrender\.com\/v1\/public\/site-count;/,file);
-    assert.equal(html.split('agency-privacy.js?v=2').length,2,file);
+    assert.equal(html.split('agency-privacy.js?v=4').length,2,file);
     assert.ok(html.includes('rel="canonical"'),file);
   }
   assert.ok(pages>=38);
   assert.doesNotMatch(read('privacy.html'),/Analytics are off until/);
+});
+
+test('only named channels are sent, never a third-party address or visitor code',()=>{
+  for(const [query,referrer,expected] of [
+    ['?utm_source=Instagram-Reel&utm_content=ir1234567890','https://l.facebook.com/','instagram-reel'],
+    ['?utm_source=a&utm_source=facebook','https://www.google.com/search?q=private','google'],
+    ['','https://chatgpt.com/c/private','chatgpt.com'],['','https://gemini.google.com/app/private','gemini'],
+    ['','https://mail.google.com/secret','email'],['','https://l.instagram.com/hidden','instagram'],
+    ['','https://beilingagency.com/learn/','internal'],['','https://notgoogle.com/','other'],
+    ['?utm_source=private','https://facebook.com.invalid/','other'],['','','direct']
+  ]){
+    const s=visit({query,referrer});s.click('tel:+1234');
+    assert.deepEqual(s.sent.map(x=>x.body),['home:view:'+expected,'home:call:'+expected]);
+    assert.equal(s.writes.length+s.scripts.length,0);
+  }
 });
 
 test('visitor takes no consent action, counters send only fixed labels, never inputs, IDs or links',()=>{
