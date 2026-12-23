@@ -7,7 +7,8 @@
   let checked = false;
   function record() {
     try {
-      if (navigator.globalPrivacyControl || navigator.webdriver || !crypto.randomUUID ||
+      if (navigator.globalPrivacyControl || navigator.webdriver || navigator.doNotTrack==='1' ||
+          window.doNotTrack==='1' || navigator.msDoNotTrack==='1' || !crypto.randomUUID ||
           localStorage.getItem('beiling:site-analytics:v1')!=='allow') return;
       const k='ba:sample:'+new Date().toISOString().slice(0,10);
       let id=sessionStorage.getItem(k);
