@@ -28,21 +28,24 @@
     }
     // Only carry a known channel into the editable draft shown to the visitor.
     // Shared creative reference only. A visitor can edit or remove it.
-    if (document.querySelector('a[data-cta][href^="sms:"]')) {
-      const withChannel = value => mark(value.replace(/^Hi Matt, (?!I found )/, 'Hi Matt, I found your site via ' + label + '. '));
+    const withChannel = value => mark(value.replace(/^Hi Beiling Agency, (?!I found )/, 'Hi Beiling Agency, I found your site via ' + label + '. '));
+    // The policy review and family kit rebuild their drafts after the page loads.
+    window.beilingDraftWithSource = withChannel;
+    const agencyTexts = document.querySelectorAll('a[href^="sms:+14704703871?body="]');
+    if (agencyTexts.length) {
       for (const option of document.querySelectorAll('#contact [data-message]')) {
         option.dataset.message = withChannel(option.dataset.message);
       }
       const draft = document.querySelector('#contact .draft');
       if (draft) draft.textContent = withChannel(draft.textContent);
-      for (const link of document.querySelectorAll('a[data-cta][href^="sms:"]')) {
+      for (const link of agencyTexts) {
         const [line,body] = link.getAttribute('href').split('?body=');
         if (body && line === 'sms:+14704703871') link.setAttribute('href', line + '?body=' + encodeURIComponent(withChannel(decodeURIComponent(body))));
       }
     } else if (document.querySelector('#contact [data-message]') && !document.body.classList.contains('fx')) {
       const panel = document.querySelector('#contact');
       for (const option of panel.querySelectorAll('[data-message]')) {
-        option.dataset.message = mark(option.dataset.message.replace('Hi Matt, ', 'Hi Matt, I found your site via ' + label + '. '));
+        option.dataset.message = withChannel(option.dataset.message);
       }
       const draft = panel.querySelector('.draft');
       draft.textContent = panel.querySelector('[data-message][aria-pressed="true"]').dataset.message;

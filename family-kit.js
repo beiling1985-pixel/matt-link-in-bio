@@ -19,8 +19,9 @@
       const when = [day.value, windowLabel, zone.value && '(' + zone.value + ')'].filter(Boolean).join(' ');
       const pref = day.value || (part.value && zone.value);
       const channel = document.body.dataset.channel;
-      const message = 'Hi Matt, I found the ' + topic + (channel ? ' via ' + channel : '') + '. Could we schedule a life insurance review? ' +
+      const draft = 'Hi Beiling Agency, I found the ' + topic + (channel ? ' via ' + channel : '') + '. Could we schedule a life insurance review? ' +
         (pref ? 'I prefer ' + when + '. What times are open?' : 'What times do you have open?');
+      const message = window.beilingDraftWithSource?.(draft) ?? draft;
       preview.textContent = needsZone ? 'Select your time zone above, or choose Flexible for any time.' : message;
       link.href = 'sms:+14704703871?body=' + encodeURIComponent(message);
       box.querySelector('.zone-note').hidden = !needsZone;

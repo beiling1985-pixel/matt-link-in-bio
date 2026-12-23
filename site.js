@@ -89,7 +89,7 @@ addEventListener('DOMContentLoaded', () => {
         : ['final expense', 'It’s a small whole life policy, so the price stays the same and it doesn’t expire while you keep paying. With a few health questions, the full amount usually counts from the first day.', '#final'];
       if (worry === 'income') return major ? ['a small whole life policy', 'After a heart attack, stroke, cancer or COPD, term life is hard to get. A smaller whole life policy is usually still available, at a higher price.', '#final', ['final-expense.html', 'How small whole life policies work']]
         : ['term life', life ? 'It costs less than whole life for the same amount, and your family may only need to replace your pay until the kids are grown. A small whole life policy next to it can cover the part that shouldn’t end.' : 'It can replace your pay for 15 to 30 years while the kids are growing up, and it costs less than whole life for the same amount.', '#family'];
-      return major ? ['whole life', 'It’s usually still available after a major illness, at a higher price. Not every plan can pay you early, so ask Matt which ones still do.', '']
+      return major ? ['whole life', 'It’s usually still available after a major illness, at a higher price. Ask our team which plans can pay you early.', '']
         : [(life ? 'whole' : 'term') + ' life that has living benefits', 'Some policies can pay you part of the money early after a heart attack, stroke or cancer. Whatever you take comes out of what your family would get later, and what counts depends on the policy.', ''];
     };
     const draw = (step, focus) => {
@@ -155,10 +155,11 @@ addEventListener('DOMContentLoaded', () => {
     const done = () => {
       const open = list.filter((x, i) => got[i] === 'ask'), lit = 5 - open.length;
       $('h2', end).textContent = lit === 5 ? 'All five windows are lit' : lit ? lit + ' of 5 windows ' + (lit === 1 ? 'is' : 'are') + ' lit' : 'Good time to ask';
-      $('.b-then', end).textContent = lit === 5 ? 'You know what you have. Tell your family where the policy is, and check it again each year.' : 'Here’s what to ask the insurer, or ask Matt to go over with you:';
+      $('.b-then', end).textContent = lit === 5 ? 'You know what you have. Tell your family where the policy is, and check it again each year.' : 'Here are the questions to review with your insurer or our team.';
       $('ul', end).replaceChildren(...open.map(x => { const li = document.createElement('li'); li.textContent = x.ask; return li; }));
-      const text = 'Hi Matt, I have a life insurance policy I\'d like to go over. ' + (open.length ? 'I want to ask about ' + join(open.map(x => x.t)) + '. ' : 'I think it still fits, but I\'d like a second look. ') + 'When could we talk?';
-      $('.b-sms', end).textContent = text.replaceAll('\'', '’'); send.href = 'sms:+14704703871?body=' + encodeURIComponent(text); send.textContent = 'Text this to Matt';
+      const draft = 'Hi Beiling Agency, I have a life insurance policy I\'d like to go over. ' + (open.length ? 'I want to ask about ' + join(open.map(x => x.t)) + '. ' : 'I think it still fits, but I\'d like a second look. ') + 'When could we talk?';
+      const text = window.beilingDraftWithSource?.(draft) ?? draft;
+      $('.b-sms', end).textContent = text.replaceAll('\'', '’'); send.href = 'sms:+14704703871?body=' + encodeURIComponent(text); send.textContent = 'Text our team';
       q.hidden = true; end.hidden = send.hidden = under.hidden = again.hidden = false; at = -1; lamps(); $('h2', end).focus({ preventScroll: true });
     };
     const turn = () => { say.classList.add('b-off'); setTimeout(() => { at < 5 ? ask() : done(); say.classList.remove('b-off'); }, 150); };

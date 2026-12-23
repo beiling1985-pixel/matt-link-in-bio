@@ -103,3 +103,31 @@ test('declines, privacy signals, private storage, automated tests and error page
   assert.deepEqual(allow.labels(),['home:view']);
   assert.doesNotThrow(()=>visit({unavailable:true}).click('/price/'));
 });
+
+test('contact links and editable drafts address the team and the license stays personal',()=>{
+  for (const folder of ['','learn','price']) {
+    for(const file of fs.readdirSync(path.join(root,folder)).filter(f=>f.endsWith('.html'))){
+      const html=read(path.join(folder,file));
+      if(!html.includes('agency-privacy.js')) continue;
+      assert.doesNotMatch(html,/(?:text|ask|contact|email|call|hi) Matt\b|Hi%20Matt|Text or call our team\.<\/strong> Tell him/i,file);
+      assert.match(html,/Email our team/,file);
+      assert.match(html,/Matthew Beiling, licensed insurance agent, national producer number 20440165/,file);
+      for(const [,body] of html.matchAll(/href="sms:\+14704703871\?body=([^"]+)"/g)){
+        assert.match(decodeURIComponent(body),/^Hi Beiling Agency, /,file);
+      }
+    }
+  }
+  for (const file of ['site.js','find.js','price/page.js','contact.js','family-kit.js']) {
+    assert.doesNotMatch(read(file),/(?:text|ask|contact|email|call|hi) Matt\b/i,file);
+  }
+});
+
+test('price and copy buttons use broad labels only and never reveal form entries',()=>{
+  const s=visit({pathname:'/price/'});
+  s.doc.getElementById=()=>({dataset:{view:'ask'}});
+  const tap=id=>s.emit('click',{isTrusted:true,target:{closest:()=>({id,tagName:'BUTTON',closest:()=>null})}});
+  tap('bar-check');
+  s.doc.getElementById=()=>({dataset:{view:'show'}});
+  tap('again');tap('copy');
+  assert.deepEqual(s.labels(),['price:view','price:price','price:link','price:copy']);
+});

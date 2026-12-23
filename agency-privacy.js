@@ -52,10 +52,14 @@
     if (page === 'price') document.addEventListener('price-used',() => count('estimate'),{once:true});
     document.addEventListener('click',event => {
       if (!event.isTrusted || !eligible()) return;
-      const link = event.target.closest?.('a[href],button[data-copy]');
+      const link = event.target.closest?.('a[href],button[data-copy],button.copy-page,button.copy-sms,button#copy,button#bar-check,button#again');
       if (!link || link.closest('.analytics-choice,.analytics-change')) return;
-      if (link.hasAttribute('data-copy')) return count('copy');
-      if (link.hasAttribute('download')) return count('download');
+      if (link.tagName === 'BUTTON') {
+        if (page === 'price' && ['again','bar-check'].includes(link.id))
+          return count(document.getElementById('tool')?.dataset.view === 'show' ? 'link' : 'price');
+        return count('copy');
+      }
+      if (link.hasAttribute('download') || /\.pdf$/i.test(link.pathname)) return count('download');
       if (link.protocol === 'tel:') return count('call');
       if (link.protocol === 'sms:' || link.protocol === 'mailto:') {
         // The first tap can open our contact chooser. Count an app link only when selected.
