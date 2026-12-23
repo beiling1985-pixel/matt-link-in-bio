@@ -24,19 +24,40 @@
     if (/^\/(?:privacy|license|matt-beiling)\.html$/.test(path)) return 'about';
     return 'insurance';
   }
+  // Only a fixed label. Never send a referrer, query, campaign ID or unrecognized parameter.
+  function channel() {
+    const tags = new URLSearchParams(location.search).getAll('utm_source');
+    const tag = tags[0]?.toLowerCase();
+    if (tags.length === 1 && allowed.includes(tag)) return tag;
+    if (!document.referrer) return 'direct';
+    try {
+      const {hostname:host,protocol} = new URL(document.referrer);
+      if (!['http:','https:'].includes(protocol)) return 'direct';
+      const groups = {
+        internal:['beilingagency.com'],gemini:['gemini.google.com'],email:['mail.google.com','outlook.live.com','outlook.office.com'],
+        google:['google.com','google.ca','google.co.uk'],bing:['bing.com'],facebook:['facebook.com','fb.com'],
+        instagram:['instagram.com'],linkedin:['linkedin.com','lnkd.in'],youtube:['youtube.com','youtu.be'],
+        'chatgpt.com':['chatgpt.com','chat.openai.com'],'claude.ai':['claude.ai'],
+        'perplexity.ai':['perplexity.ai'],copilot:['copilot.microsoft.com']
+      };
+      for (const [label,domains] of Object.entries(groups))
+        if (domains.some(domain=>host===domain||host.endsWith('.'+domain))) return label;
+      return 'other';
+    } catch { return 'direct'; }
+  }
   function totals() {
     const canonical = document.querySelector('link[rel="canonical"]')?.href;
     if (!['beilingagency.com','www.beilingagency.com'].includes(location.hostname) ||
         !canonical || canonical.endsWith('/404.html') ||
         typeof fetch !== 'function') return;
-    const page = group(location.pathname);
+    const page = group(location.pathname), source = channel();
     function count(action) {
       if (!eligible()) return;
       try {
         fetch('https://icl-agent-api.onrender.com/v1/public/site-count', {
           method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
           cache:'no-store', keepalive:true, headers:{'Content-Type':'text/plain;charset=UTF-8'},
-          body:page + ':' + action
+          body:page + ':' + action + ':' + source
         }).catch(() => {});
       } catch { /* All controls work independently of the counter. */ }
     }
@@ -72,11 +93,11 @@
       count('link');
     },true);
   }
-  totals();
   // Never pass arbitrary query strings, link fragments or personal data through an analytics URL.
   const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','partner','newsletter','chatgpt.com','bing','google'];
   const safe = () => !location.hash && [...new URLSearchParams(location.search)].every(([k,v]) =>
     k === 'utm_source' && allowed.includes(v.toLowerCase()));
+  totals();
   let started = false;
   function loadClarity() {
     if (started || choice !== 'allow' || !eligible() || !id || !/^[a-z0-9]+$/i.test(id) ||
