@@ -18,7 +18,7 @@ test('the whole site wears the shared design, with nothing left from the old one
   assert.ok(pages.length >= 27);
   for (const f of pages) {
     const html = read(f);
-    assert.match(html, /href="(\.\.\/)?site\.css"/, f);
+    assert.match(html, /href="(\.\.\/)?site\.css(?:\?v=\d+)?"/, f);
     assert.ok(html.slice(html.indexOf('<footer>')).includes('Matthew Beiling, licensed insurance agent, national producer number 20440165'), f + ' needs his full licensed name; Texas requires it on ads');
     const small = text(html.slice(html.indexOf('<footer>')));                 // the small print that protects him
     for (const line of ['offer of insurance', "isn't connected to your mortgage lender or any government agency", 'Policies have exclusions and limits', 'the policy controls', 'approval']) assert.ok(small.includes(line), f + ' footer is missing: ' + line);
