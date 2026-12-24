@@ -6,6 +6,8 @@
   const calendar = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true';
   const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Resolve from this file's own address so the links also work on pages inside learn/.
+  const page = name => new URL(name, document.currentScript?.src || document.baseURI).href;
   const panel = document.createElement('dialog');
   if (typeof panel.showModal !== 'function') return;
   panel.className = 'ba-contact';
@@ -26,7 +28,7 @@
     '<div class="ba-copy"><span>470-470-3871</span><button type="button" data-copy="phone">Copy number</button></div>',
     '<div class="ba-copy"><span>beiling1985@gmail.com</span><button type="button" data-copy="email">Copy email</button></div>',
     '<div class="ba-copy"><button type="button" data-copy="draft">Copy message</button><span role="status"></span></div>',
-    '<p class="ba-note">You decide whether to send. Leave out health, financial and policy details. A member of our team or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out. <a href="privacy.html">Privacy</a></p>',
+    '<p class="ba-note">You decide whether to send. Leave out health, financial and policy details. A member of our team or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out. <a href="'+page('privacy.html')+'">Privacy</a> <a href="'+page('terms.html')+'">Terms</a></p>',
     '</div>',
     '<div class="ba-times" hidden>',
     '<h2 id="ba-times-title" tabindex="-1">Schedule a call with our team</h2>',

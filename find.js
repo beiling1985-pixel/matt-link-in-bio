@@ -22,7 +22,7 @@
       ? value+' (Ref '+code.toUpperCase()+')' : value;
     for (const a of document.querySelectorAll('a[href]')) {
       const href = a.getAttribute('href');
-      if (!/^(?:\.\.\/)?(?:learn\/)?(?:[a-z-]+\.html|\.\/|price\/)?(?:#.*)?$/.test(href) || /^(?:#|$)|(?:careers|privacy)\.html/.test(href)) continue;
+      if (!/^(?:\.\.\/)?(?:learn\/)?(?:[a-z-]+\.html|\.\/|price\/)?(?:#.*)?$/.test(href) || /^(?:#|$)|(?:careers|privacy|terms)\.html/.test(href)) continue;
       const [path,hash] = href.split('#');
       a.setAttribute('href', path + '?utm_source=' + source + extra + (hash ? '#' + hash : ''));
     }

@@ -21,7 +21,7 @@
     if (/^\/price(?:\/|$)/.test(path)) return 'price';
     if (path.startsWith('/learn/')) return 'guides';
     if (/^\/(?:free-resources|home-payment-planner|beneficiary-organizer|emergency-binder|family-protection)\.html$/.test(path)) return 'resources';
-    if (/^\/(?:privacy|license|matt-beiling)\.html$/.test(path)) return 'about';
+    if (/^\/(?:privacy|terms|license|matt-beiling)\.html$/.test(path)) return 'about';
     return 'insurance';
   }
   // Only a fixed label. Never send a referrer, query, campaign ID or unrecognized parameter.
