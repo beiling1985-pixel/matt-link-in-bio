@@ -35,3 +35,15 @@ https://beilingagency.com/policy-review.html
 https://beilingagency.com/privacy.html
 https://beilingagency.com/tennessee.html
 https://beilingagency.com/terms.html
+https://beilingagency.com/states/
+https://beilingagency.com/states/ohio/
+https://beilingagency.com/states/georgia/
+https://beilingagency.com/states/north-carolina/
+https://beilingagency.com/states/south-carolina/
+https://beilingagency.com/states/tennessee/
+https://beilingagency.com/states/kentucky/
+https://beilingagency.com/states/indiana/
+https://beilingagency.com/states/michigan/
+https://beilingagency.com/states/wisconsin/
+https://beilingagency.com/states/texas/
+https://beilingagency.com/estimator/

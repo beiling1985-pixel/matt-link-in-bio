@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname,'../..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
+const folders = ['','learn','price','estimator','states',...fs.readdirSync(path.join(root,'states'),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>'states/'+d.name)];
 const host = 'beilingagency.com', endpoint = 'https://icl-agent-api.onrender.com/v1/public/site-count';
 
 function visit({pathname='/', choice=null, navigator={}, disabled=false, visible=true,
@@ -47,7 +48,7 @@ function visit({pathname='/', choice=null, navigator={}, disabled=false, visible
 }
 
 test('every insurance page permits only the specific counter and loads its current script',()=>{
-  const files=['','learn','price'].flatMap(d=>fs.readdirSync(path.join(root,d))
+  const files=folders.flatMap(d=>fs.readdirSync(path.join(root,d))
     .filter(f=>f.endsWith('.html')).map(f=>path.join(d,f)));
   let pages=0;
   for(const file of files){
@@ -58,7 +59,7 @@ test('every insurance page permits only the specific counter and loads its curre
     assert.equal(html.split('agency-privacy.js?v=4').length,2,file);
     assert.ok(html.includes('rel="canonical"'),file);
   }
-  assert.ok(pages>=38);
+  assert.ok(pages>=50);
   assert.doesNotMatch(read('privacy.html'),/Analytics are off until/);
 });
 
@@ -120,7 +121,7 @@ test('declines, privacy signals, private storage, automated tests and error page
 });
 
 test('contact links and editable drafts address the team and the license stays personal',()=>{
-  for (const folder of ['','learn','price']) {
+  for (const folder of folders) {
     for(const file of fs.readdirSync(path.join(root,folder)).filter(f=>f.endsWith('.html'))){
       const html=read(path.join(folder,file));
       if(!html.includes('agency-privacy.js')) continue;
