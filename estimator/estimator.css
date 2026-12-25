@@ -1,0 +1,21 @@
+/* The coverage range estimator. Everything else comes from site.css. */
+.est{margin-top:28px;padding:22px 18px 26px;background:#eaf3ef;border-radius:4px}
+.est-off{font-size:18px;line-height:1.55;max-width:62ch}.est-off p+p{margin-top:18px}
+.est-goal{display:grid;gap:10px}.est-goal legend{padding:0;margin-bottom:10px;font-size:21px;font-weight:720;letter-spacing:-.014em}
+.est-goal label{position:relative;display:block}.est-goal input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.est-goal span{display:block;height:100%;padding:12px 16px 13px;border:2px solid #758b83;border-radius:4px;background:#fff;font-size:15.5px;line-height:1.35}
+.est-goal b{display:block;font-size:19px}.est-goal input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.est-goal input:focus-visible+span{outline:3px solid var(--ink);outline-offset:3px}
+.est-grid{display:grid;gap:0 22px}.est-f .field span{font-weight:450;color:var(--quiet)}
+.est-f input,.est-f select{display:block;width:100%;min-height:52px;margin-top:6px;padding:8px 13px;border:2px solid #758b83;border-radius:4px;background:#fff;color:var(--ink);font:500 17px/1.3 Mona,sans-serif}
+.est-f .small{margin-top:5px}.est-err{font-size:15.5px;font-weight:640;line-height:1.35;color:#a32912}.est-err:not(:empty){margin-top:5px}
+.est-form .go{margin-top:24px}.est-stay{margin-top:10px}
+.est-out{margin-top:26px;padding:20px 18px 22px;background:#fff;border-radius:4px}
+.est-k{font-weight:660;color:var(--quiet)}.est-n{font-size:clamp(28px,7.4vw,46px);font-weight:760;font-stretch:112%;letter-spacing:-.036em;line-height:1.08;margin-top:6px}.est-n:empty{display:none}
+.est-say:not(:empty){margin-top:10px;font-size:18px;line-height:1.45}
+.est-out dl{margin:18px 0 0;border-bottom:1px solid #08130f26}.est-out dl div{display:flex;justify-content:space-between;gap:18px;padding:12px 0;border-top:1px solid #08130f26}.est-out dd{flex:none;margin:0;font-weight:700;white-space:nowrap}
+.est-notes{list-style:none;padding:0;margin-top:16px;display:grid;gap:9px;font-size:16.5px;line-height:1.5}.est-notes li{position:relative;padding-left:22px}.est-notes li::before{content:"";position:absolute;left:0;top:.45em;width:10px;height:10px;border-radius:1px;background:var(--green)}
+.est-out .go{margin-top:22px}.est-out .line{justify-content:center;width:100%;margin-top:10px;text-align:center}.est-more .small{margin-top:12px}
+.est-fine{margin-top:18px;padding-top:14px;border-top:1px solid #08130f26;font-size:15px;line-height:1.5;font-weight:560}
+@media(min-width:680px){.est{padding:30px 32px 34px}.est-goal,.est-grid{grid-template-columns:1fr 1fr}.est-goal legend{grid-column:1/-1}.est-form .go{width:auto;min-width:300px}.est-out{padding:26px 28px}.est-out .go,.est-out .line{display:inline-flex;align-items:center;width:auto;padding-inline:26px;min-height:58px;margin-right:10px}}
+@media(min-width:1100px){.est{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:start}.est:has(>.est-off){display:block}.est-out{margin-top:0}}

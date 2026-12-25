@@ -5,7 +5,8 @@ const { join, posix } = require('node:path');
 const { runInNewContext, createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '../..'), path = f => join(root, f), read = f => readFileSync(path(f), 'utf8');
 const HOST = 'https://beilingagency.com/', PHONE = '+14704703871';
-const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html'].filter(f => f.endsWith('.html'));
+const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html',
+  ...['states', 'estimator'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
 const isPublic = f => read(f).includes('class="fx"');                       // the shared design
 const pages = files.filter(isPublic), indexed = pages.filter(f => !/name="robots" content="noindex/.test(read(f)));
 const urlOf = f => HOST + f.replace(/(^|\/)index\.html$/, '$1');
@@ -18,7 +19,7 @@ test('the whole site wears the shared design, with nothing left from the old one
   assert.ok(pages.length >= 27);
   for (const f of pages) {
     const html = read(f);
-    assert.match(html, /href="(\.\.\/)?site\.css(?:\?v=\d+)?"/, f);
+    assert.match(html, /href="(?:\.\.\/){0,2}site\.css(?:\?v=\d+)?"/, f);
     assert.ok(html.slice(html.indexOf('<footer>')).includes('Matthew Beiling, licensed insurance agent, national producer number 20440165'), f + ' needs his full licensed name; Texas requires it on ads');
     const small = text(html.slice(html.indexOf('<footer>')));                 // the small print that protects him
     for (const line of ['offer of insurance', "isn't connected to your mortgage lender or any government agency", 'Policies have exclusions and limits', 'the policy controls', 'approval']) assert.ok(small.includes(line), f + ' footer is missing: ' + line);
@@ -89,7 +90,7 @@ test('nothing on a page can phone home, and entries stay put', () => {
     for (const [, src] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) assert.doesNotMatch(src, /^(https?:)?\/\//, f);
     assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))/, f + ' has an inline script');
   }
-  for (const js of ['site.js', 'find.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
+  for (const js of ['site.js', 'find.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
   assert.match(read('index.html'), /google-site-verification/);
 });
 
