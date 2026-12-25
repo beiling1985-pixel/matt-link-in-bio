@@ -44,6 +44,29 @@ test('state copy is written for the state, not filled in from a template', () =>
   }
 });
 
+test('state law lines keep the verified wording and sources', () => {
+  const answer = (s, q) => { const html = read(statePage(s)), shown = html.match(new RegExp(`<summary>${q.replace('?', '\\?')}</summary><p>(.*?)</p>`))[1];
+    assert.ok(html.includes(`"name":"${q}","acceptedAnswer":{"@type":"Answer","text":"${shown}"}`), s + ' FAQ data matches the page'); return shown; };
+  const has = (text, lines) => { for (const line of lines) assert.ok(text.includes(line), line); };
+
+  const mi = read(statePage('michigan')); // MCL 600.3240
+  has(mi, ['usually 6 months to a year depending on how much was still owed', 'much less if the house sits empty', 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-600-3240']);
+  assert.doesNotMatch(mi, /often six months/);
+
+  const wi = read(statePage('wisconsin')), wiFaq = answer('wisconsin', 'Does my spouse have rights in my Wisconsin life insurance?'); // Wis. Stat. 766.61
+  has(wi, ['https://docs.legis.wisconsin.gov/statutes/statutes/766"', 'even when only one name is on it and no matter whose money paid the premiums']);
+  has(wiFaq, ['usually marital property, no matter whose money paid the premiums', 'your spouse may need to agree in writing', 'Wisconsin attorney']);
+  assert.equal(wi.split('may need to agree in writing').length, 4); // body, FAQ and FAQ data
+  assert.doesNotMatch(wi, /premiums are often paid from those earnings|premiums with shared earnings/);
+
+  const tx = read(statePage('texas')); // Tex. Prop. Code 51.002
+  has(tx, ['at least 20 days to catch up, by certified mail', 'https://statutes.capitol.texas.gov/Docs/PR/htm/PR.51.htm">at least 21 days’ notice of the sale</a>', 'more than 120 days behind']);
+  has(answer('texas', 'Can a Texas foreclosure happen without a lawsuit?'), ['20-day chance to catch up and a 21-day notice', 'first Tuesday of the month', 'call the loan company right away']);
+
+  has(read(statePage('georgia')), ['notice at least 30 days before the sale', 'advertise the sale once a week for the four weeks before it', 'first Tuesday of the month']); // O.C.G.A. 44-14-162.2, 9-13-141
+  assert.doesNotMatch(read(statePage('tennessee')), /\b(?:20|twenty)[- ]days?\b/i);
+});
+
 test('the estimate adds up, and what you have comes off both ends', () => {
   let r = E.estimate(home); assert.equal(r.low, 200000); assert.equal(r.high, 200000); assert.equal(r.price, '#loan');
   r = E.estimate({ ...home, income: '60,000', extra: '15000', have: '50,000' });
