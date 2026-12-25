@@ -18,6 +18,7 @@ const RATES = {
          [2.14,2.31,2.74,2.73,3.08,3.98,5.14,5.61,5.96,6.61,7.32,8.54,9.46,11.03,12.35,14.63,16.38,19.41,22.14,26.97,30.76,37.48]]
   },
   // Term, no exam, by length and tobacco use. Each list stops at the oldest age this tool prices that length.
+  // The tobacco (T) lists are kept for reference only. Tobacco prices are the non-tobacco range times termTobacco.
   termAges: [20,25,30,35,40,45,50,55,60,65], termFee: 8.55,
   term: {
     '15N': [.108,.108,.117,.149,.227,.343,.558,.830,1.133,1.913], '15T': [.204,.204,.232,.303,.482,.725,1.090,1.504,1.975,4.152],
@@ -62,13 +63,15 @@ function termYears(age, wanted) {
   const cap = LONGEST.find(([oldest]) => age <= oldest)?.[1];
   return cap ? Math.min(cap, wanted) : 0;
 }
+// How much more tobacco costs for term, as [oldest age, times the low end, times the high end]. From published benchmarks; whole life has its own tobacco rates above.
+const termTobacco = [[59,2.5,3.5],[Infinity,3,5]];
 function termRange({ age, sex, tobacco, health }, cover, years) {
   // The middle of the market for no-exam term. Some insurers charge women less, and extra benefits cost a little more.
-  const middle = at(RATES.termAges, RATES.term[years + tobacco], age) * cover / 1000 + RATES.termFee, large = cover > 450000 ? 1.1 : 1;
-  return span(...either(sex, s => {
-    const low = tobacco === 'T' ? .95 : s === 'F' ? .75 : .93;
-    return [middle * low, middle * (health === 'good' ? 1.16 : 1.25) * large];
-  }));
+  const middle = at(RATES.termAges, RATES.term[years + 'N'], age) * cover / 1000 + RATES.termFee, large = cover > 450000 ? 1.1 : 1;
+  const [low, high] = either(sex, s => [middle * (s === 'F' ? .75 : .93), middle * (health === 'good' ? 1.16 : 1.25) * large]);
+  if (tobacco !== 'T') return span(low, high);
+  const [, lowTimes, highTimes] = termTobacco.find(([oldest]) => age <= oldest);
+  return span(low * lowTimes, high * highTimes);
 }
 
 function quote(p) {
