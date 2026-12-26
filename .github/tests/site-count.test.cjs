@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const root = path.join(__dirname,'../..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
-const folders = ['','learn','price','estimator',...['states','articles'].flatMap(p=>[p,...fs.readdirSync(path.join(root,p),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>p+'/'+d.name)])];
+const folders = ['','learn','price','estimator','privacy','sms-terms',...['states','articles'].flatMap(p=>[p,...fs.readdirSync(path.join(root,p),{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>p+'/'+d.name)])];
 const host = 'beilingagency.com', endpoint = 'https://icl-agent-api.onrender.com/v1/public/site-count';
 
 function visit({pathname='/', choice=null, navigator={}, disabled=false, visible=true,
