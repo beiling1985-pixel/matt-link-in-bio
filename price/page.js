@@ -43,7 +43,7 @@
   const OTHERWISE = { loan: 'pay', family: 'final' };   // what to show when term is not sold to someone
   const me = { goal: '', other: '', payment: 1600, owed: 200000, years: '', term: '', age: '', sex: '', tobacco: '', health: '' }, done = new Set();
   // edit: one answer being changed from the price. extra: a question the other choice still needs, with the path to go back to.
-  let path = PATH.pay, at = 0, edit = '', extra = null, mode = 'pay', refused = false, picked = {}, columns = [];
+  let path = PATH.loan, at = 0, edit = '', extra = null, mode = 'pay', refused = false, picked = {}, columns = [];
   const now = () => edit || path[at];
   const person = () => ({ age: Number(me.age) || 45, sex: me.sex, tobacco: me.tobacco || 'N', health: me.health || 'good', payment: me.payment, owed: me.owed, years: Number(me.years) || 20, term: Number(me.term) || 20 });
   const lends = () => PRICE.quote(person()).years > 0;   // term is not sold to everyone
@@ -225,17 +225,21 @@
   // ---------- the next step stays in reach
   const bar = $('bar'), seen = { card: true, go: false, exact: false };
   function follow() {
-    const priced = tool.dataset.view === 'show', up = !seen.exact && !(priced ? seen.go : seen.card);
-    bar.classList.toggle('up', up); bar.inert = !up; $('bar-check').hidden = priced; $('bar-go').hidden = !priced; $('again').textContent = priced ? 'Back to my price' : 'Check my price';
+    const priced = tool.dataset.view === 'show', typing = touch.matches && document.activeElement?.id === 'num', up = !typing && !seen.exact && !(priced ? seen.go : seen.card);
+    bar.classList.toggle('up', up); bar.inert = !up; $('again').textContent = priced ? 'Back to my price' : 'Check my price';
   }
   const watch = (id, opt) => new IntersectionObserver(([e]) => { seen[id] = e.isIntersecting; follow(); }, opt).observe($(id));
   watch('card'); watch('go', { threshold: .6 }); watch('exact', { rootMargin: '0px 0px -30% 0px' });
-  for (const id of ['bar-check', 'again']) $(id).addEventListener('click', () => { toTop(); $(tool.dataset.view === 'show' ? 'yours' : 'q').focus({ preventScroll: true }); });
+  // Out of the way while a phone's keyboard is open.
+  for (const type of ['focusin', 'focusout']) tool.addEventListener(type, () => setTimeout(follow));
+  $('again').addEventListener('click', () => { toTop(); $(tool.dataset.view === 'show' ? 'yours' : 'q').focus({ preventScroll: true }); });
 
   const sample = PRICE.quote({ age: 45, sex: '', tobacco: 'N', health: 'good', payment: 1600, owed: 200000, years: 20 }).loan[0];
   $('eg').textContent = 'A healthy 45-year-old who doesn’t smoke can cover half of a $200,000 mortgage for 20 years for about ' + span(sample.range).replace('–', '\u2060–\u2060') + ' a month.';
   // Other pages link straight to a choice, such as price/#final, so the first question is already answered.
-  const from = location.hash.slice(1);
+  // The estimator also passes the balance, as price/#loan&owe=200000. The part after # never leaves the browser, and it is cleared once read.
+  const [from, owe] = location.hash.slice(1).split('&owe=');
+  if (from === 'loan' && /^[1-9]\d{3,6}$/.test(owe)) { me.owed = Number(owe); try { history.replaceState(null, '', location.pathname + location.search + '#loan'); } catch { /* a framed preview may refuse */ } }
   if (PATH[from]) { me.goal = from in NEEDS && (from === 'final' || from === 'family') ? 'other' : from; me.other = me.goal === 'other' ? from : ''; done.add('goal').add('other'); begin(from); at = me.goal === 'other' ? 2 : 1; }
   else if (from === 'other') { me.goal = 'other'; done.add('goal'); begin('other'); at = 1; }
   question(0);

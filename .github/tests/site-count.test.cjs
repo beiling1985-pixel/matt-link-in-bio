@@ -7,7 +7,7 @@ const folders = ['','learn','price','estimator','privacy','sms-terms','text-us',
 const host = 'beilingagency.com', endpoint = 'https://icl-agent-api.onrender.com/v1/public/site-count';
 
 function visit({pathname='/', choice=null, navigator={}, disabled=false, visible=true,
-  hostname=host, canonical=pathname, unavailable=false, query='?name=private', hash='#detail',referrer=''}={}) {
+  hostname=host, canonical=pathname, unavailable=false, status=()=>204, query='?name=private', hash='#detail',referrer=''}={}) {
   const sent=[],scripts=[],nodes=[],writes=[],events={},windowEvents={};
   const element = () => ({setAttribute(){},focus(){},querySelector(){return this;},
     addEventListener(name,cb){this[name]=cb;}});
@@ -32,7 +32,7 @@ function visit({pathname='/', choice=null, navigator={}, disabled=false, visible
       getItem(){if(disabled)throw Error('blocked');return choice;},
       setItem(k,v){writes.push(k);choice=v;}
     },
-    fetch(url,opts){if(unavailable)throw Error('offline');sent.push({url,...opts});return Promise.resolve({status:204});}
+    fetch(url,opts){if(unavailable)throw Error('offline');sent.push({url,...opts});return Promise.resolve({status:status(opts.body)});}
   };
   context.window=context;
   vm.runInNewContext(read('agency-privacy.js'),context);
@@ -69,6 +69,7 @@ test('only named channels are sent, never a third-party address or visitor code'
     ['?utm_source=a&utm_source=facebook','https://www.google.com/search?q=private','google'],
     ['','https://chatgpt.com/c/private','chatgpt.com'],['','https://gemini.google.com/app/private','gemini'],
     ['','https://mail.google.com/secret','email'],['','https://l.instagram.com/hidden','instagram'],
+    ['?utm_source=tiktok','','tiktok'],['?utm_source=TikTok-Bio','https://www.tiktok.com/','tiktok-bio'],['','https://www.tiktok.com/@x','tiktok'],
     ['','https://beilingagency.com/learn/','internal'],['','https://notgoogle.com/','other'],
     ['?utm_source=private','https://facebook.com.invalid/','other'],['','','direct']
   ]){
@@ -146,4 +147,22 @@ test('price and copy buttons use broad labels only and never reveal form entries
   s.doc.getElementById=()=>({dataset:{view:'show'}});
   tap('again');tap('copy');
   assert.deepEqual(s.labels(),['price:view','price:price','price:link','price:copy']);
+});
+
+test('a TikTok count is kept as "other" if the counting service does not know the label yet',async()=>{
+  const wait=()=>new Promise(r=>setTimeout(r,5));
+  const old=visit({query:'?utm_source=tiktok-bio',status:b=>b.includes('tiktok')?400:204});await wait();
+  assert.deepEqual(old.sent.map(x=>x.body),['home:view:tiktok-bio','home:view:other']);
+  for(const opts of [{query:'?utm_source=tiktok'},{query:'?utm_source=google',status:()=>400},{query:'?utm_source=tiktok',status:()=>429}]){
+    const s=visit(opts);await wait();assert.equal(s.sent.length,1);
+  }
+  assert.match(read('price-events.js'),/'tiktok','tiktok-bio'/);
+});
+
+test('the call, text and price bar never draws on the home page or the consent pages',()=>{
+  const js=read('site.js'),rule=name=>new RegExp(js.match(new RegExp(name+' = /(.*?)/\\.test'))[1]);
+  const home=rule('home'),legal=rule('legal');
+  for(const p of ['/','/index.html'])assert.match(p,home);
+  for(const p of ['/text-us/','/privacy/','/privacy.html','/sms-terms/','/terms.html'])assert.match(p,legal);
+  for(const p of ['/estimator/','/mortgage-quote/','/final-expense-quote/','/states/ohio/','/learn/term-life-vs-mortgage-protection.html'])assert.ok(!home.test(p)&&!legal.test(p),p);
 });

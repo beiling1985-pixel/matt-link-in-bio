@@ -652,3 +652,25 @@ main:has(>.a-home,>.a-mp,>.a-fe) .costs td{font-variant-numeric:normal}
 }
 @media(min-width:1000px){.s-six{grid-template-columns:repeat(6,auto)}}
 @media print{.a-trust{background:none;color:#000}.a-trust span{color:#000}.a-ring{display:none}}
+
+/* Ways to reach us, what happens next, the license line and the phone bar. The home page uses none of these. */
+.ba-trust,.hero .intro .ba-trust{margin-top:12px;font-size:15px;line-height:1.45;font-weight:560;color:var(--soft);max-width:64ch}
+.ba-next{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.ba-btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border:2px solid currentColor;border-radius:4px;font-size:16.5px;font-weight:700;line-height:1.2;text-align:center;text-decoration:none}
+.ba-btn-primary{grid-column:1/-1;min-height:56px;background:var(--lamp);border-color:var(--lamp);color:var(--ink);font-size:19px}.ba-mouse{display:none}
+.ba-steps{margin-top:20px;padding:16px 18px 18px;border:2px solid currentColor;border-radius:4px;font-size:16.5px;line-height:1.45}
+.ba-steps h3{font-size:20px;line-height:1.25}.ba-steps ol,.ask .ba-steps ol{margin-top:10px;padding-left:1.35em;font-size:inherit}.ba-steps li+li{margin-top:8px}
+.ba-steps p,.ask .ba-steps p{margin-top:12px;font-size:15.5px;line-height:1.45}
+.est-out .ba-steps{border-color:var(--green)}
+.screen1{position:absolute;top:0;left:0;width:1px;height:90vh;height:90svh;pointer-events:none;visibility:hidden}
+@media not all and (pointer:coarse){
+ .ba-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}.ba-next a{white-space:nowrap}
+ .ba-next [data-ba=text],.bar3 [data-ba=text]{display:none}.ba-touch{display:none}.ba-mouse{display:inline}
+ .ba-next [data-ba=book]{order:-1;min-height:58px;padding-inline:28px;background:var(--lamp);border-color:var(--lamp);color:var(--ink);font-size:19px}
+ .ba-next [data-ba=call]{grid-column:auto;padding:8px 0;border-color:transparent;background:none;color:inherit;font-size:22px}
+}
+@media(max-width:679px){
+ .bar3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;min-height:64px;padding:9px 4vw max(9px,env(safe-area-inset-bottom))}
+ .bar3 a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 8px;border:2px solid #ffffff80;border-radius:4px;color:#fff;font-size:17px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none}
+ .bar3 a:last-child{background:var(--lamp);border-color:var(--lamp);color:var(--ink)}
+}

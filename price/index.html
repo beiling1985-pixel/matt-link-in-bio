@@ -42,6 +42,7 @@
 #next{margin-top:18px}#next:disabled{background:#e3e9e6;color:#5d6e66;cursor:default}.card noscript p{padding:12px 0 4px}
 
 /* The answer */
+#yours .est{flex-basis:100%;font-size:17px;font-weight:650;line-height:1.3}
 .modes{display:grid;grid-template-columns:1.12fr 1fr;gap:4px;padding:4px;border:1.5px solid #ffffff66;border-radius:5px;background:#06120fc7;margin-top:4px}
 .modes label{position:relative}.modes span{display:block;height:100%;padding:7px 11px 8px;border-radius:2px;line-height:1.25;transition:background-color .16s ease,color .16s ease}
 .modes b{display:block;font-weight:700}.modes i{display:block;font-style:normal;font-size:14px;color:var(--soft);transition:color .16s ease}
@@ -58,7 +59,7 @@
 .long .opt i{font-size:14px;line-height:1.18;white-space:normal}
 .result{padding-top:11px}#yours{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;outline:0;letter-spacing:0;font-stretch:100%}
 .pays{font-size:18px;line-height:1.42;margin-top:5px;max-width:40ch}.pays b{font-weight:720;color:var(--lamp)}
-.result .go{margin-top:13px}.calm{font-size:15px;line-height:1.45;color:var(--soft);margin-top:10px}
+.calm{font-size:15px;line-height:1.45;color:var(--soft);margin-top:10px}
 .tell{margin-top:24px;font-weight:620}
 .fine{font-size:15px;line-height:1.5;color:var(--soft);max-width:64ch}.fine+.fine{margin-top:8px}.fine:empty{display:none}
 .stale .right fieldset,.stale .tip,.stale .per,.stale .price,.stale .switch{display:none}
@@ -72,18 +73,18 @@
  .tip{order:0;margin-top:14px;font-size:clamp(15px,1.1vw,20px)}
  .card{grid-area:3/1/span 2/2;align-self:start}[data-step=more] .card{grid-row:2/span 3;margin-top:0}.card form,[data-step=first] form{min-height:372px}
  .result{grid-area:3/1/span 2/2;padding-top:clamp(18px,2.2vw,40px)}.pays{font-size:clamp(17px,1.4vw,26px);margin-top:8px}
- .result .go{margin-top:clamp(16px,1.7vw,30px);padding:12px;font-size:clamp(17px,1.3vw,24px)}.calm{font-size:clamp(15px,1.02vw,19px)}
+ .calm{font-size:clamp(15px,1.02vw,19px)}
  .below{grid-area:4/2}.fine{font-size:clamp(14.5px,1vw,18px)}
 }
 </style>
 <script defer src="find.js?v=3"></script>
 <script defer src="contact.js?v=3"></script>
-<script defer src="price-events.js?v=2"></script>
+<script defer src="price-events.js?v=3"></script>
 <script defer src="price/clarity-id.js"></script>
 <script defer src="agency-privacy.js?v=4"></script>
 <script defer src="price/quote.js"></script>
 <script defer src="price/house.js"></script>
-<script defer src="price/page.js?v=3"></script>
+<script defer src="price/page.js?v=4"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","image":"https://beilingagency.com/price/share.jpg","description":"Life insurance agency based in Medina, Ohio, for homeowners in Ohio, Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. Mortgage protection, final expense, term and whole life insurance, living benefits and free policy reviews.","address":{"@type":"PostalAddress","addressLocality":"Medina","addressRegion":"OH","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Ohio"},{"@type":"State","name":"Georgia"},{"@type":"State","name":"North Carolina"},{"@type":"State","name":"South Carolina"},{"@type":"State","name":"Tennessee"},{"@type":"State","name":"Kentucky"},{"@type":"State","name":"Indiana"},{"@type":"State","name":"Michigan"},{"@type":"State","name":"Wisconsin"},{"@type":"State","name":"Texas"}],"employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","name":"National Producer Number of Matt Beiling, licensed agent","value":"20440165"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html"},"knowsAbout":["Mortgage protection insurance","Critical period coverage","Final expense insurance","Term life insurance","Whole life insurance","Living benefits life insurance","Life insurance policy reviews"]},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","image":"https://beilingagency.com/matt-original.jpg","jobTitle":"Licensed life insurance agent","worksFor":{"@id":"https://beilingagency.com/#agency"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"Insurance producer license","url":"https://beilingagency.com/license.html"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","value":"20440165"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://beilingagency.com/price/#page","url":"https://beilingagency.com/price/","name":"What Does Mortgage Protection Cost? Prices by Age | Beiling Agency","description":"See a monthly price range for mortgage protection, final expense or family life insurance, by age. No phone number or email needed.","inLanguage":"en-US","isPartOf":{"@id":"https://beilingagency.com/#site"},"about":{"@id":"https://beilingagency.com/#agency"},"publisher":{"@id":"https://beilingagency.com/#agency"},"dateModified":"2026-12-22","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://beilingagency.com/"},{"@type":"ListItem","position":2,"name":"Check my price","item":"https://beilingagency.com/price/"}]}},{"@type":"FAQPage","@id":"https://beilingagency.com/price/#faq","mainEntity":[{"@type":"Question","name":"How much does mortgage protection cost at my age?","acceptedAnswer":{"@type":"Answer","text":"For someone in good health who doesn't use tobacco, covering half of a $200,000 mortgage for 20 years runs about $18–$29 a month at 30, $39–$62 at 45 and $80–$135 at 55."}},{"@type":"Question","name":"Do I need a medical exam?","acceptedAnswer":{"@type":"Answer","text":"Not for the plans priced here. You answer health questions instead. Amounts over $450,000 may need a fuller application."}},{"@type":"Question","name":"What if I have a health condition?","acceptedAnswer":{"@type":"Answer","text":"There are plans for that, and some ask no health questions at all. They cost more, and many pay less if you die of an illness in the first two years. We’ll explain which plans have a waiting period. More on health conditions"}},{"@type":"Question","name":"Isn't this what PMI is for?","acceptedAnswer":{"@type":"Answer","text":"No. PMI protects the lender if you stop paying. This pays your family, and they decide what to do with the money. See how the two compare"}},{"@type":"Question","name":"Can I change my mind after I buy?","acceptedAnswer":{"@type":"Answer","text":"Most life policies come with a free-look period, often 10 days or more from the day you get the policy. Cancel inside it and you get your money back. We’ll help you check the deadline on your policy."}},{"@type":"Question","name":"Who sees my answers?","acceptedAnswer":{"@type":"Answer","text":"Nobody. They stay on this page and disappear when you close it. If you text our team, you see the message before you send it."}}]}]}</script>
 </head>
 <body class="fx" data-recording="off">
@@ -93,7 +94,9 @@
 
 <div class="intro" data-in="ask">
 <h1>What it costs to keep your family in the house</h1>
-<p>A few quick questions, then your monthly price. <span class="nb">No phone number or email.</span></p>
+<p class="ba-trust">Licensed in 10 states · NPN 20440165 · Plans with no medical exam · Several insurers compared</p>
+<p class="ba-reviews" hidden></p>
+<p>7 quick taps, then your monthly price. <span class="nb">No phone number or email needed.</span></p>
 </div>
 
 <div class="switch" data-in="show">
@@ -114,8 +117,8 @@
 
 <div class="card" id="card" data-in="ask">
 <form id="ask" autocomplete="off">
-<div class="where"><button type="button" id="back" hidden>Back</button><span id="count">Question 1 of 6</span></div>
-<div class="steps" id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="where"><button type="button" id="back" hidden>Back</button><span id="count">Question 1 of 7</span></div>
+<div class="steps" id="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <h2 id="q" tabindex="-1">What should the insurance pay for?</h2>
 <p id="hint"></p>
 <div id="field"><div class="choices"><button type="button" class="choice"><b>House payments</b><span>1, 2 or 3 years of them</span></button><button type="button" class="choice"><b>The mortgage</b><span>Half, three quarters or all of it</span></button><button type="button" class="choice"><b>Something else</b><span>Funeral costs, family income or a policy you have</span></button></div></div>
@@ -126,10 +129,15 @@
 </div>
 
 <div class="result" data-in="show">
-<h2 id="yours" tabindex="-1"><span class="sr">Your price range</span><span class="price" id="price" aria-hidden="true"></span><span class="per">a month <small>estimated</small></span></h2>
+<h2 id="yours" tabindex="-1"><span class="est">Your estimated price:</span> <span class="price" id="price" aria-hidden="true"></span><span class="per">a month</span></h2>
 <p class="pays" id="pays">Your family gets <b id="gets"></b><span id="after"></span></p>
-<a class="go press" id="go" data-cta="price-contact" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text us for my exact price</a>
-<p class="calm">It’s free and you don’t have to buy anything. Your answers stay on this page.</p>
+<div class="ba-next" id="go" role="group" aria-label="Get your exact price">
+<a class="ba-btn ba-btn-primary press" data-ba="call" data-cta="price-call" href="tel:+14704703871"><span class="ba-touch">Call for my exact price</span><span class="ba-mouse">Or call 470-470-3871</span></a>
+<a class="ba-btn press" data-ba="text" data-cta="price-contact" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text me my exact price</a>
+<a class="ba-btn press" data-ba="book" data-cta="price-book" rel="noreferrer" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true">Pick a 15-minute time</a>
+</div>
+<p class="calm">470-470-3871 · Free, and you don’t have to buy anything. Your answers stay on this page.</p>
+<div class="ba-steps"><h3>What happens next</h3><ol><li><b>You reach our team, not a call center.</b> Matt or our assistant answers from 470-470-3871. An AI assistant may answer texts.</li><li><b>About 15 minutes.</b> A few health questions, then we compare prices from several insurers.</li><li><b>You decide.</b> Pick one or don’t. No cost, no pressure.</li></ol><p>We don’t sell your number or share it for marketing. We’re not connected to your mortgage lender or any government agency.</p></div>
 <p class="tell">Change an answer</p>
 <div class="chips" id="chips"></div>
 <p class="tell">Need something else?</p>
@@ -221,13 +229,13 @@
 <button type="button" class="go press" id="again">Check my price</button>
 </section>
 </main>
-<div class="bar" id="bar" inert><button type="button" class="go press" id="bar-check">Check my price</button><a class="go press" id="bar-go" data-cta="price-contact" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F" hidden>Text us for my exact price</a></div>
+<div class="bar bar3" id="bar" role="group" aria-label="Reach our team" inert><a class="press" data-ba="call" data-cta="bar-call" href="tel:+14704703871">Call</a><a class="press" data-ba="text" data-cta="bar-text" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text</a><a class="press" data-ba="book" data-cta="bar-book" rel="noreferrer" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true">Book 15 min</a></div>
 <footer>
-<div class="feet"><nav aria-label="Your state"><b>Your state</b><a href="ohio.html">Ohio</a><a href="georgia.html">Georgia</a><a href="north-carolina.html">North Carolina</a><a href="tennessee.html">Tennessee</a><a href="license.html">Check another state</a></nav>
+<div class="feet"><nav aria-label="Your state"><b>Your state</b><a href="states/ohio/">Ohio</a><a href="states/georgia/">Georgia</a><a href="states/north-carolina/">North Carolina</a><a href="states/south-carolina/">South Carolina</a><a href="states/tennessee/">Tennessee</a><a href="states/kentucky/">Kentucky</a><a href="states/indiana/">Indiana</a><a href="states/michigan/">Michigan</a><a href="states/wisconsin/">Wisconsin</a><a href="states/texas/">Texas</a><a href="states/">All 10 states</a></nav>
 <nav aria-label="Coverage"><b>Coverage</b><a href="mortgage-protection.html">Mortgage protection</a><a href="final-expense.html">Final expense</a><a href="family-life-insurance.html">Family income</a><a href="learn/living-benefits-life-insurance.html">Living benefits</a><a href="life-insurance.html">Which kind do I need?</a><a href="price/">Check my price</a></nav>
 <nav aria-label="Answers"><b>Answers</b><a href="learn/what-happens-to-mortgage-when-you-die.html">What happens to my mortgage if I die?</a><a href="mortgage-protection-vs-pmi.html">Does PMI pay off the mortgage?</a><a href="learn/mortgage-protection-letter.html">Is that letter in the mail real?</a><a href="learn/">All answers</a></nav>
 <nav aria-label="Free tools"><b>Free tools</b><a href="home-payment-planner.html">House payment planner</a><a href="mortgage-payoff.html">Mortgage payoff worksheet</a><a href="beneficiary-organizer.html">Beneficiary organizer</a><a href="emergency-binder.html">Emergency binder</a><a href="annual-coverage-review.html">Annual coverage review</a><a href="free-resources.html">Free will and updates</a></nav>
-<nav aria-label="Beiling Agency"><b>Beiling Agency</b><a href="matt-beiling.html">About us</a><a href="license.html">Verify Matt’s license</a><a href="policy-review.html">Review a policy I have</a><a href="https://icl-careers.framer.website/">Careers</a><a href="mailto:beiling1985@gmail.com">Email our team</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+<nav aria-label="Beiling Agency"><b>Beiling Agency</b><a href="matt-beiling.html">About us</a><a href="license.html">Verify Matt’s license</a><a href="policy-review.html">Review a policy I have</a><a href="https://icl-careers.framer.website/">Careers</a><a href="mailto:beiling1985@gmail.com">Email our team</a><a href="privacy/">Privacy</a><a href="sms-terms/">SMS terms</a><a href="terms.html">Terms</a></nav>
 </div>
 <p>Beiling Agency. Matthew Beiling, licensed insurance agent, national producer number 20440165. Estimates only, not a quote or an offer of insurance. These are rough ranges based on rates from insurers we work with, for plans with no medical exam. We can check your price on a call. Reviewed December 2026. Your price depends on your exact age, health, tobacco use, state and insurer. Coverage requires approval. Policies have exclusions and limits, and some pay less in the first two years. Beiling Agency isn’t connected to your mortgage lender or any government agency. If this site and your policy disagree, the policy controls. If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.</p>
 </footer>

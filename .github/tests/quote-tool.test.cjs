@@ -73,6 +73,19 @@ test('final expense and family income have their own prices', () => {
   assert.equal(quote({ ...person, health: 'major' }).family.length, 0); assert.equal(quote({ ...person, age: 80 }).final.length, 3);
 });
 
+test('call, text and book sit right under the price, with what happens next below them', () => {
+  const result = page.slice(page.indexOf('class="result"'), page.indexOf('class="below"')), order = ['id="pays"', 'data-ba="call"', 'data-ba="text"', 'data-ba="book"', 'What happens next', 'Change an answer'].map(x => result.indexOf(x));
+  assert.ok(order.every((x, i) => x > (order[i - 1] ?? -1)), String(order));
+  // A computer never gets a text link as its only button.
+  assert.match(read('site.css'), /@media not all and \(pointer:coarse\)\{[^@]*\.ba-next \[data-ba=text\][^{]*\{display:none\}/);
+});
+
+test('the question count starts at the length of the mortgage path', () => {
+  const paths = vm.runInNewContext('(' + ui.match(/const PATH = (\{[\s\S]*?\n  \});/)[1] + ')');
+  assert.equal(paths.loan.length, 7); assert.match(ui, /let path = PATH\.loan, at = 0/);
+  assert.ok(page.includes('Question 1 of 7') && page.includes('7 quick taps')); assert.equal(page.match(/id="steps"[^>]*>(.*?)<\/div>/)[1].match(/<i/g).length, 7);
+});
+
 test('the same two names are used from the first question to the table', () => {
   for (const name of ['House payments', 'The mortgage']) assert.ok(page.split('>' + name + '<').length - 1 >= 3, name);
 });
@@ -102,6 +115,6 @@ test('the review date is still ahead', () => {
 });
 
 test('the price is called an estimate right beside the number, and in the footer', () => {
-  assert.match(page, /id="price" aria-hidden="true"><\/span><span class="per">a month <small>estimated<\/small><\/span>/);
+  assert.match(page, /<span class="est">Your estimated price:<\/span> <span class="price" id="price" aria-hidden="true"><\/span><span class="per">a month<\/span>/);
   assert.ok(page.slice(page.indexOf('<footer>')).includes('Estimates only, not a quote or an offer of insurance.'));
 });
