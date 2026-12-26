@@ -5,7 +5,8 @@ const read = f => require('node:fs').readFileSync(require('node:path').join(__di
 const html = read('index.html'), css = read('site.css');
 function visit({ reduce = false, data, observe = true } = {}) {
   const events = {}, frames = [], classes = [], notes = { hidden: true, append: el => notes.item = el };
-  const link = {}, strip = { style: {}, getBoundingClientRect: () => ({ top: 400 - page.scrollY, height: 100 }) };
+  const link = {}, rail = { clientWidth: 390, classList: { add: () => rail.drives = true, remove: () => rail.drives = false } };
+  const strip = { style: {}, scrollWidth: 1110, children: [{ offsetLeft: 20 }, { offsetLeft: 200 }], parentElement: rail, getBoundingClientRect: () => ({ top: 400 - page.scrollY, height: 100 }) };
   const media = { matches: reduce, addEventListener: (_, cb) => events.change = cb };
   const card = { classList: { add: name => classes.push(name) } };
   const page = {
@@ -78,6 +79,35 @@ test('entrances run once, scroll events share a frame and progress follows the p
   assert.notEqual(strip.style.transform, start);
   assert.equal(page.progress.style.transform, 'scaleX(0.5)');
   assert.doesNotThrow(() => visit({ observe: false }));
+});
+
+test('license cards move a whole set at a time, from the first to the last', () => {
+  const { events, frames, strip, page } = visit();
+  const shift = () => Math.abs(strip.style.transform.match(/^translate3d\((-?[\d.]+)px,0,0\)$/)[1]);
+  frames.shift()();
+  assert.equal(shift(), 0);
+  assert.equal(strip.parentElement.drives, true);
+  const stops = new Set();
+  for (page.scrollY = 0; page.scrollY < 400; page.scrollY += 10) { events.scroll(); frames.shift()(); stops.add(shift()); }
+  assert.deepEqual([...stops], [0, 360, 720]);
+  page.scrollY = 400; events.scroll(); frames.shift()();
+  assert.equal(shift(), 720);
+  strip.scrollWidth = 390; events.scroll(); frames.shift()();
+  assert.equal(shift(), 0);
+  assert.ok(!visit({ reduce: true }).strip.parentElement.drives);
+});
+
+test('content is hidden only by the running script, below the screen, when motion is welcome', () => {
+  const { events, classes, card } = visit(), home = read('home.css');
+  events.enter([{ target: card, isIntersecting: false, boundingClientRect: { top: 900 } }]);
+  assert.deepEqual(classes, ['glide-wait']);
+  events.enter([{ target: card, isIntersecting: true, boundingClientRect: { top: 500 } }]);
+  assert.deepEqual(classes, ['glide-wait', 'glide-in']);
+  assert.doesNotMatch(html, /glide-wait/);
+  const still = home.split('@media(prefers-reduced-motion:no-preference)')[0];
+  assert.doesNotMatch(still, /opacity:0|glide-wait/);
+  assert.match(home, /\.glide-wait:not\(\.glide-in[^{]*\{opacity:0\}/);
+  assert.match(html, /href="home\.css\?v=\d+" media="screen"/);
 });
 
 test('reduced motion stops the observer, pending frame, strip and progress at startup or mid-scroll', () => {
