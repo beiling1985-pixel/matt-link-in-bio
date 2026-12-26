@@ -105,7 +105,7 @@ test('the estimator asks only what changes the amount, and hands the balance ove
 });
 
 test('the license line and what happens next are on every state page and article, and match the privacy policy', () => {
-  const guides = readdirSync(join(root, 'articles'), { recursive: true }).filter(f => f.endsWith('index.html')).map(f => 'articles/' + f); assert.equal(guides.length, 11);
+  const guides = readdirSync(join(root, 'articles'), { recursive: true }).filter(f => f.endsWith('index.html')).map(f => 'articles/' + f); assert.equal(guides.length, 16);
   for (const f of [...slugs.map(statePage), ...guides]) {
     const html = read(f); assert.match(html, /<\/h1>\n<p class="ba-trust">Licensed in 10 states · NPN 20440165/, f);
     assert.ok(html.indexOf('<h3>What happens next</h3>') > 0 && html.indexOf('<h3>What happens next</h3>') < html.indexOf('<div class="ways">'), f);
