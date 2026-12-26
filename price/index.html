@@ -25,6 +25,7 @@
 <meta name="theme-color" content="#13241f">
 <link rel="icon" href="agency.svg">
 <link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="price/wall-phone.webp" media="(max-width:679px)">
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="agency-privacy.css">
 <link rel="stylesheet" href="site.css">
@@ -181,7 +182,7 @@
 <label class="t-consent" for="qrMarketing"><input type="checkbox" id="qrMarketing" name="consent_marketing" autocomplete="off" aria-describedby="consentHelp"><span>I agree to receive optional coverage tips and periodic check-in texts from Beiling Agency. Consent is not a condition of purchase. Reply STOP to opt out.</span></label>
 </fieldset>
 <p class="short"><strong>Your mobile opt-in data is never shared with or sold to third parties for marketing.</strong> Read our <a href="privacy/">Privacy Policy</a> and <a href="sms-terms/">SMS Terms</a>.</p>
-<button type="submit" id="quoteButton" class="go press" disabled>Get my exact price</button>
+<button type="submit" id="quoteButton" aria-describedby="priceDelivery" class="go press" disabled>Get my exact price</button>
 <p class="small t-note">This is a request for a life insurance quote, and a licensed agent may contact you about it. Consent to receive texts is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Please don’t add health or account details.</p>
 </form>
 <div id="quoteSent" class="t-done" data-clarity-mask="true" hidden>

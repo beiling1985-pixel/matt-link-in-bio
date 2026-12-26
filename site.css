@@ -736,3 +736,13 @@ main:has(>.a-home,>.a-mp,>.a-fe) .costs td{font-variant-numeric:normal}
  .board .guide-table tbody tr:last-child>*{border-bottom:0}
  .guide-table td>span{display:block;color:var(--quiet);font-size:15px;font-weight:640;margin-bottom:3px}
 }
+
+/* Quote choices in guide and location introductions */
+.quote-options{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.quote-options a,.intro .estimate-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;font-size:16px;line-height:1.3;font-weight:650;text-align:center;color:#fff}
+.quote-options a{border:1px solid currentColor;border-radius:10px;text-decoration:none}
+[data-guide] .d-head .ba-trust{color:var(--quiet)}
+.d-head .quote-options a{color:var(--green)}
+.quote-options a:hover,.quote-options a:focus-visible,.intro .estimate-link{text-decoration:underline;text-underline-offset:3px}
+.intro .estimate-link{padding-inline:0}
+@media(max-width:540px){.quote-options a{flex:1 1 9rem}}

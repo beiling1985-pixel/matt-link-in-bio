@@ -23,6 +23,7 @@
 <meta name="theme-color" content="#13241f">
 <link rel="icon" href="../agency.svg">
 <link rel="preload" href="../fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="../price/boards-top.webp">
 <link rel="stylesheet" href="../contact.css">
 <link rel="stylesheet" href="../agency-privacy.css">
 <link rel="stylesheet" href="../site.css">
@@ -46,7 +47,8 @@
 <div class="intro"><p class="crumbs"><a href="../">Home</a></p><h1>Help your family keep the house if something happens to you</h1>
 <p class="lead">Mortgage protection is life insurance your family can use to pay the mortgage. If you own a home in OH, GA, NC, SC, TN, KY, IN, MI, WI or TX, one licensed broker can compare options for you.</p>
 <a class="go press" href="#exact">Request my quote</a>
-<p class="under">Free, with no obligation. Or call <a class="nb" href="tel:+14704703871" data-cta="hero-call">470-470-3871</a>.</p></div>
+<p class="under">Free, with no obligation. Or call <a class="nb" href="tel:+14704703871" data-cta="hero-call">470-470-3871</a>.</p>
+<a class="estimate-link" href="../price/">See a price range without sharing contact details</a></div>
 </div>
 <section class="a-trust" aria-label="License details"><ul>
 <li><b>Matt Beiling, Licensed Independent Life Insurance Broker</b><span>NPN 20440165, Medina, OH</span></li>
@@ -57,10 +59,10 @@
 <section class="q-box" id="next"><h2>What Happens Next — Zero Spam Calls</h2>
 <ol class="steps3"><li><b>Request your custom range</b>Tell us your state, your age range and about how much you owe.</li><li><b>One licensed broker shops top carriers for you</b>Matt compares options from several insurers. We don’t sell your information.</li><li><b>Compare options in 10 minutes with zero pressure</b>Go over them on a short call. Pick one, or don’t.</li></ol></section>
 <section class="sec full" id="exact"><h2>Request your mortgage protection quote</h2>
-<p class="q-next" id="deliveryIntro">Fill this out, then send us the message it prepares by text or email.</p>
 <noscript><p class="short t-note">This form needs JavaScript. You can ask for a quote by calling or texting <a href="tel:+14704703871">470-470-3871</a>, or by emailing <a href="mailto:beiling1985@gmail.com">beiling1985@gmail.com</a>.</p></noscript>
 <form id="quoteForm" class="t-form" data-quote="mortgage" novalidate data-clarity-mask="true">
 <input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
+<p class="q-next" id="deliveryIntro">Fill this out, then send us the message it prepares by text or email.</p>
 <label class="field" for="qrName">Name<input type="text" id="qrName" name="name" autocomplete="name" required maxlength="80" aria-describedby="nameError"></label>
 <span class="t-error" id="nameError" aria-live="polite"></span>
 <label class="field" for="qrPhone">Mobile phone<input type="tel" id="qrPhone" name="phone" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="phoneError"></label>
@@ -77,7 +79,7 @@
 <label class="t-consent" for="qrMarketing"><input type="checkbox" id="qrMarketing" name="consent_marketing" autocomplete="off" aria-describedby="consentHelp"><span>I agree to receive optional coverage tips and periodic check-in texts from Beiling Agency. Consent is not a condition of purchase. Reply STOP to opt out.</span></label>
 </fieldset>
 <p class="short"><strong>Your mobile opt-in data is never shared with or sold to third parties for marketing.</strong> Read our <a href="../privacy/">Privacy Policy</a> and <a href="../sms-terms/">SMS Terms</a>.</p>
-<button type="submit" id="quoteButton" class="go press" disabled>Continue</button>
+<button type="submit" id="quoteButton" aria-describedby="deliveryIntro" class="go press" disabled>Continue</button>
 <p class="small t-note">This is a request for a life insurance quote, and a licensed agent may contact you about it. Consent to receive texts is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Please don’t add health or account details.</p>
 </form>
 <div id="quoteSent" class="t-done" data-clarity-mask="true" hidden>
