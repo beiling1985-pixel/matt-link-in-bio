@@ -183,7 +183,8 @@ test('metro pages link to their states, use the Medina agency and offer direct q
     const agency = data.find(n => n['@type'] === 'InsuranceAgency');
     assert.equal(agency.address.addressLocality, 'Medina');
     assert.equal(agency.address.addressRegion, 'OH');
-    assert.equal(agency.areaServed['@type'], 'City');
+    // The county pages name a county; every other local page names a city.
+    assert.equal(agency.areaServed['@type'], /-county-[a-z]{2}\//.test(f) ? 'AdministrativeArea' : 'City', f);
     assert.equal(data.find(n => n['@type'] === 'Person').identifier.value, '20440165');
     assert.doesNotMatch(html, /"aggregateRating"|"reviewRating"|NEEDS CHECK/i);
     const state = 'states/' + agency.areaServed.containedInPlace.name.toLowerCase().replaceAll(' ', '-') + '/';
