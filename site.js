@@ -384,6 +384,8 @@ addEventListener('DOMContentLoaded', () => {
   progress.setAttribute('aria-hidden', 'true');
   document.body.append(progress);
 
+  // Home: scrolling moves the license cards left a whole set at a time, and drifts the state names to the right.
+  const rail = strip?.parentElement, names = document.querySelector('.names');
   let frame = 0, observer;
   const clamp = n => Math.min(1, Math.max(0, n));
   function paint() {
@@ -391,8 +393,17 @@ addEventListener('DOMContentLoaded', () => {
     const range = document.documentElement.scrollHeight - innerHeight;
     if (strip) {
       const rect = strip.getBoundingClientRect();
-      const position = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
-      strip.style.transform = 'translateX(' + (0.5 - position) * 5 + 'vw)';
+      const slide = (el, at) => { el.style.transform = 'translate3d(' + (-at).toFixed(1) + 'px,0,0)'; };
+      const room = Math.max(0, strip.scrollWidth - rail.clientWidth), cards = strip.children, last = cards.length - 1;
+      const pitch = last > 0 ? (cards[last].offsetLeft - cards[0].offsetLeft) / last : 0, set = pitch * Math.max(1, Math.floor(rail.clientWidth / pitch)), moves = set > 0 ? Math.ceil((room - 2) / set) : 0;
+      // The first cards hold until the row is well up the screen, and the last ones arrive before it leaves.
+      const start = Math.min(innerHeight * .5, rect.top + scrollY), end = innerHeight * .06;
+      const position = clamp((start - rect.top) / Math.max(1, start - end));
+      slide(strip, moves > 0 ? Math.min(room, Math.min(moves, Math.floor(position * (moves + 1))) * set) : 0);
+      if (names) {
+        const band = names.getBoundingClientRect(), travel = Math.min(Math.max(0, names.scrollWidth - rail.clientWidth), Math.max(380, rail.clientWidth * .4));
+        slide(names, (1 - clamp((innerHeight - band.top) / (innerHeight + band.height))) * travel);
+      }
     }
     progress.style.transform = 'scaleX(' + clamp(scrollY / Math.max(1, range)) + ')';
   }
@@ -406,22 +417,30 @@ addEventListener('DOMContentLoaded', () => {
       removeEventListener('resize', schedule);
       cancelAnimationFrame(frame);
       frame = 0;
-      if (strip) strip.style.transform = '';
+      for (const el of [strip, names]) if (el) el.style.transform = '';
+      rail?.classList.remove('drives');
       progress.style.transform = '';
       return;
     }
+    if (rail) { rail.scrollLeft = 0; rail.classList.add('drives'); }
+    // A second set of names keeps the row full on wide screens.
+    if (names?.children.length === 10) names.append(...[...names.children].map(el => el.cloneNode(true)));
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
     schedule();
     if (!('IntersectionObserver' in window)) return;
     observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
+        // Only the home page styles glide-wait. It hides what is still below the screen, and only once this observer is running.
+        if (!entry.isIntersecting) {
+          if (entry.boundingClientRect?.top > 0) entry.target.classList.add('glide-wait');
+          continue;
+        }
         observer.unobserve(entry.target);
-        if (!reduced.matches && entry.boundingClientRect.top > 0) entry.target.classList.add('glide-in');
+        if (!reduced.matches && (entry.boundingClientRect.top > 0 || strip)) entry.target.classList.add('glide-in');
       }
-    });
-    document.querySelectorAll('.credentials li, .sec > h2, .a-pick, .steps3 li, #exact h2, .feedback > div:first-child, .feedback h3, .feedback li, .client-notes figure, .s-band h2, .s-four a, .kinds h2, .rows a').forEach(el => observer.observe(el));
+    }, strip ? { rootMargin: '0px 0px -7% 0px' } : {});
+    document.querySelectorAll('.credentials li, .sec > h2, .a-pick, .steps3 li, #exact h2, .feedback > div:first-child, .feedback h3, .feedback li, .client-notes figure, .s-band h2, .s-four a, .kinds h2, .rows a' + (strip ? ', #exact img, #exact li, .ways a, .board .doc.wide, .board table, .s-six li, .faq details' : '')).forEach(el => observer.observe(el));
   }
   reduced.addEventListener?.('change', configure);
   configure();
