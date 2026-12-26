@@ -723,3 +723,16 @@ main:has(>.a-home,>.a-mp,>.a-fe) .costs td{font-variant-numeric:normal}
  .reading-progress{display:none}
 }
 @media print{.credentials,.feedback{background:white}.credentials b{color:black}.feedback-link{display:none}}
+
+/* Keep long comparisons readable on narrow screens. */
+[data-guide] .sec.full .doc{max-width:none}
+[data-guide] .sec.full .doc>p{max-width:70ch}
+.guide-table td>span{display:none}
+@media screen and (max-width:679px){
+ .guide-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .guide-table,.guide-table tbody,.guide-table tr,.guide-table tbody th,.guide-table td{display:block}
+ .board .guide-table tbody th{color:var(--green);font-size:19px;padding-bottom:0}
+ .board .guide-table td{border:0;padding:10px 0}
+ .board .guide-table tbody tr:last-child>*{border-bottom:0}
+ .guide-table td>span{display:block;color:var(--quiet);font-size:15px;font-weight:640;margin-bottom:3px}
+}
