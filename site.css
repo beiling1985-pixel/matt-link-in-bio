@@ -533,6 +533,8 @@ main:has(>.a-home,>.a-mp,>.a-fe) .costs td{font-variant-numeric:normal}
 .d-open.board{padding-top:22px;padding-bottom:26px;border-top:9px solid #c3cfd2;background:linear-gradient(#08130f26,#08130f00) top/100% 7px no-repeat,#fff}
 .d-open h1{padding:0;margin:0;font-size:clamp(26px,8.1vw,44px);line-height:1.02}.d-hub h1{font-size:clamp(28px,8.9vw,46px)}
 .d-short{margin-top:16px;padding:14px 17px 16px;background:#e6f0ec;border-radius:4px}.d-short h2{font-size:17px;font-stretch:100%;letter-spacing:-.01em;line-height:1.3;color:var(--green)}.d-short p{margin-top:4px;font-size:18.5px;line-height:1.43;font-weight:560}
+/* The price link at the top of a guide */
+.d-cost{display:block;margin-top:12px;padding:13px 17px 14px;border-radius:4px;background:var(--lamp);color:var(--ink);font-size:18px;line-height:1.3;text-decoration:none}.d-cost b{font-weight:740;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1.5px}.d-cost:hover{background:#ffd796}.d-cost:focus-visible{outline-color:var(--green)}
 .d-by{margin-top:18px;font-size:15px;line-height:1.5;color:var(--quiet)}
 .d-fig{margin-top:22px}.d-wall{margin-inline:-5vw;padding:24px 5vw 28px;color:#fff;background:linear-gradient(#0e211d99 0 0),url(price/boards-top.webp) left top/200vw auto,var(--wall)}.d-wall :focus-visible{outline-color:#fff}
 .d-ask{font-size:23px!important;line-height:1.14}.d-small{margin-top:16px;font-size:15px;line-height:1.5;color:var(--quiet)}.d-wall .d-small{color:var(--soft)}

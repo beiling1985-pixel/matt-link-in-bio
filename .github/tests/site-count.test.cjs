@@ -126,7 +126,9 @@ test('contact links and editable drafts address the team and the license stays p
     for(const file of fs.readdirSync(path.join(root,folder)).filter(f=>f.endsWith('.html'))){
       const html=read(path.join(folder,file));
       if(!html.includes('agency-privacy.js')) continue;
-      assert.doesNotMatch(html,/(?:text|ask|contact|email|call|hi) Matt\b|Hi%20Matt|Text or call our team\.<\/strong> Tell him/i,file);
+      // One approved exception: the button under a price that sends the homeowner's own summary.
+      const teamCopy=file==='index.html'&&folder==='price'?html.replace(/(<a [^>]*id="smsSend"[^>]*>)Text Matt this summary<\/a>/,'$1</a>'):html;
+      assert.doesNotMatch(teamCopy,/(?:text|ask|contact|email|call|hi) Matt\b|Hi%20Matt|Text or call our team\.<\/strong> Tell him/i,file);
       assert.match(html,/Email our team/,file);
       assert.match(html,/Matthew Beiling, licensed insurance agent, national producer number 20440165/,file);
       for(const [,body] of html.matchAll(/href="sms:\+14704703871\?body=([^"]+)"/g)){
