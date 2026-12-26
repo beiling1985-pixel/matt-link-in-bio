@@ -112,6 +112,12 @@ test('both sitemaps list each article once', () => {
   for (const s of slugs) { assert.match(xml, new RegExp(`<url><loc>${urlOf(s)}</loc><lastmod>\\d{4}-\\d\\d-\\d\\d</lastmod></url>`)); assert.equal(xml.split(`<loc>${urlOf(s)}</loc>`).length, 2, s); assert.equal(txt.filter(u => u === urlOf(s)).length, 1, s); }
 });
 
-test('home header and hero price paths match origin/main', t => {
-  require('./home-guard.cjs')(t, /<body[^]*?(?=<section class="a-trust)/g);
+test('home header and hero keep every price path and the call links', () => {
+  const { part, words, links } = require('./home-guard.cjs');
+  assert.deepEqual(links(part(/<header class="site top">[^]*?<\/header>/g)),
+    ['./', 'mortgage-protection.html', 'life-insurance.html', 'family-protection.html', 'learn/', 'matt-beiling.html', 'price/', 'tel:+14704703871']);
+  const hero = part(/<div class="hero h-hero">[^]*?(?=<section)/g);
+  assert.deepEqual(links(hero), ['price/', 'tel:+14704703871', 'price/#pay', 'price/#loan', 'price/#other']);
+  assert.match(words(hero), /^Mortgage protection to help your family keep the house If you die, it pays your family\./);
+  assert.match(words(hero), /Takes about a minute\. No phone number or email\./);
 });

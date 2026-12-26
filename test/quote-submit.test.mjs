@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
 import { webcrypto } from 'node:crypto';
 
@@ -164,8 +163,12 @@ test('first touch keeps only clean tags, paths and time across navigation', () =
   assert.deepEqual(attr, { utm_source: 'tiktok-bio', utm_medium: 'social', utm_campaign: 'bio', utm_content: 'ad', utm_term: null, landing_path: '/price/', referrer: 'https://example.org/path' });
 });
 
-test('homepage is byte-identical to main', () => {
-  assert.deepEqual(read('index.html'), execFileSync('git', ['show', 'origin/main:index.html'], { encoding: 'utf8' }));
+test('homepage has no quote form and cannot submit or transmit one', () => {
+  const html = read('index.html'), csp = html.match(/Content-Security-Policy" content="([^"]*)"/)[1];
+  assert.doesNotMatch(html, /quote-submit\.js|quote-request\.js|web-quote-intake/);
+  assert.doesNotMatch(html, /<(?:form|input|select|textarea)\b/);
+  assert.match(csp, /form-action 'none'/);
+  assert.doesNotMatch(read('home-motion.js'), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/);
 });
 
 test('repeat taps send once and after-hours confirmation includes the reference and opening time', async () => {

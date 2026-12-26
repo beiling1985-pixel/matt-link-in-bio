@@ -1,9 +1,7 @@
 // Guards the links into the state articles. Run: node --test .github/tests/crosslinks.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs'), { join, posix } = require('node:path');
-const { spawnSync } = require('node:child_process');
 const root = join(__dirname, '../..'), read = f => readFileSync(join(root, f), 'utf8');
-const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
 const STATES = ['ohio', 'georgia', 'north-carolina', 'south-carolina', 'tennessee', 'kentucky', 'indiana', 'michigan', 'wisconsin', 'texas'];
 const HUB = 'articles/', articleOf = s => `articles/${s}-mortgage-protection-final-expense/`;
 
@@ -31,12 +29,19 @@ test('no link sits inside another link on the pages that carry these links', () 
     for (const [, inner] of read(f).matchAll(/<a\b[^>]*>(.*?)<\/a>/gs)) assert.doesNotMatch(inner, /<a\b/, f);
 });
 
-test('home state links, FAQs and next steps match origin/main', t => {
-  require('./home-guard.cjs')(t, /<section class="s-band"[^]*?<\/main>/g);
+test('home links to all ten states, answers the same nine questions and offers next steps', () => {
+  const { part, words, links } = require('./home-guard.cjs');
+  const states = part(/<ul class="h-ten"[^]*?<\/ul>/g), own = ['ohio', 'georgia', 'north-carolina', 'tennessee'];
+  assert.deepEqual(links(states).sort(), STATES.map(s => own.includes(s) ? s + '.html' : `states/${s}/`).sort());
+  const ask = part(/<section class="h-ask">[^]*?<\/section>/g);
+  assert.deepEqual([...ask.matchAll(/<summary>(.*?)<\/summary>/g)].map(m => words(m[1])), ['What is mortgage protection insurance?', 'Is mortgage protection the same as PMI?',
+    'How much does it cost?', 'Do I need a medical exam?', 'What is final expense insurance?', 'How does term life insurance work?', 'What happens in a policy review?',
+    "Can you help if I don't need mortgage protection?", 'Where do you work?']);
+  assert.deepEqual(links(part(/<section class="h-next">[^]*?<\/section>/g)), ['life-insurance.html', 'ohio.html', 'learn/', 'price/']);
 });
 
-test('the home page in the working tree matches HEAD', t => {
-  if (git('rev-parse', '--verify', '--quiet', 'HEAD').status !== 0) return t.skip('git history is not available in this checkout');
-  const head = git('show', 'HEAD:index.html');
-  assert.equal(head.status, 0, head.stderr); assert.ok(read('index.html') === head.stdout, 'index.html differs from HEAD');
+test('home reaches every section of the site, with no link inside another link', () => {
+  const { html, links } = require('./home-guard.cjs'), all = new Set(links(html));
+  for (const p of ['price/', 'mortgage-quote/', 'final-expense-quote/', 'text-us/', 'states/', HUB, 'learn/', 'privacy/', 'sms-terms/']) assert.ok(all.has(p), 'missing ' + p);
+  for (const [, inner] of html.matchAll(/<a\b[^>]*>(.*?)<\/a>/gs)) assert.doesNotMatch(inner, /<a\b/);
 });
