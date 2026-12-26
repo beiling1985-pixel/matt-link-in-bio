@@ -6,7 +6,7 @@ const { runInNewContext, createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '../..'), path = f => join(root, f), read = f => readFileSync(path(f), 'utf8');
 const HOST = 'https://beilingagency.com/', PHONE = '+14704703871';
 const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html',
-  ...['states', 'estimator'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
+  ...['states', 'estimator', 'articles'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
 const isPublic = f => read(f).includes('class="fx"');                       // the shared design
 const pages = files.filter(isPublic), indexed = pages.filter(f => !/name="robots" content="noindex/.test(read(f)));
 const urlOf = f => HOST + f.replace(/(^|\/)index\.html$/, '$1');
@@ -38,7 +38,7 @@ for (const f of indexed) test(f + ': titles, one headline, structured data and l
   assert.equal(of('WebPage').url, url); if (url !== HOST) assert.equal(of('WebPage').breadcrumb.itemListElement.at(-1).item, url);
   const asked = [...html.matchAll(/<details><summary>(.*?)<\/summary>(.*?)<\/details>/gs)].map(m => [text(m[1]), text(m[2])]);
   assert.deepEqual((of('FAQPage')?.mainEntity || []).map(q => [text(q.name), text(q.acceptedAnswer.text)]), asked);
-  if (f.startsWith('learn/') && f !== 'learn/index.html') {
+  if (/^(?:learn|articles)\//.test(f) && !['learn/index.html', 'articles/index.html'].includes(f)) {
     assert.ok(of('Article').author && of('Article').dateModified);
     assert.doesNotMatch(html, /\$\d[\d,]*(\s*–\s*\$\d+)? a month|cheapest|#1\b|guaranteed approval/i, 'Articles carry no prices or promises.');
   }
