@@ -12,11 +12,11 @@
   // ---------- the questions
   const ASK = {
     goal: { q: 'What should the insurance pay for?', pick: [
-      ['pay', 'House payments', '1, 2 or 3 years of them'],
-      ['loan', 'The mortgage', 'Half, three quarters or all of it'],
+      ['pay', 'House payments', 'Whole life insurance for 1, 2 or 3 years of them'],
+      ['loan', 'The mortgage', 'Term life insurance to pay off half, 75% or all of it'],
       ['other', 'Something else', 'Funeral costs, family income or a policy you have']] },
     other: { q: 'What do you need help with?', pick: [
-      ['final', 'Funeral and final bills', 'Final expense, $10,000 to $25,000'],
+      ['final', 'Funeral and final bills', 'Whole life, $10,000 to $25,000'],
       ['family', 'Money for my family', 'Term life, $100,000 to $500,000'],
       ['review', 'A policy I already have', 'Our team reviews it with you for free']] },
     term: { q: 'How many years should it last?', hint: 'Until the kids are grown is a good place to start.', across: true, pick: [['15', '15'], ['20', '20'], ['25', '25'], ['30', '30']] },
@@ -86,8 +86,9 @@
     push(); at++;
     if (at < path.length) return question(1);
     if (extra) { mode = extra.mode; path = PATH[mode]; at = path.length; extra = null; }
-    refused = barred(mode);
-    if (refused) { mode = OTHERWISE[mode]; const need = NEEDS[mode].filter(q => !done.has(q)); if (need.length) { path = [...path, ...need]; return question(1); } }
+    const moved = refused && path !== PATH[mode], bar = barred(mode);   // moved: they just answered the extra question, so the price can still say why
+    refused = bar || moved;
+    if (bar) { mode = OTHERWISE[mode]; const need = NEEDS[mode].filter(q => !done.has(q)); if (need.length) { path = [...path, ...need]; return question(1); } }
     show(true);
   }
   function back() {
@@ -146,7 +147,9 @@
     payment: () => money(me.payment) + ' payment', owed: () => money(me.owed) + ' owed', years: () => me.years === '15' ? '15 years or less' : me.years + ' years left', term: () => 'For ' + me.term + ' years', age: () => 'Age ' + me.age,
     sex: () => me.sex === 'F' ? 'Woman' : 'Man', tobacco: () => me.tobacco === 'T' ? 'Tobacco' : 'No tobacco', health: () => ({ good: 'Good health', some: 'Okay health', major: 'Major condition' })[me.health] };
   const PENCIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 1.7a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.6 8.6-3.9.9.9-3.9z" fill="currentColor"/></svg>';
-  const drafts = all('a[href^="sms:"]').filter(a => !a.closest('#priceRequest')).map(a => [a, a.getAttribute('href').split('?')[0], new URL(a.href).searchParams.get('body')]);
+  const drafts = all('a[href^="sms:"]').filter(a => !a.closest('#priceRequest,#handoff')).map(a => [a, a.getAttribute('href').split('?')[0], new URL(a.href).searchParams.get('body')]);
+
+  const ref = PARTNER_REF.read(location.search), handoff = HANDOFF.mount({ ref });
 
   function show(first) {
     tool.dataset.view = 'show';
@@ -178,7 +181,8 @@
     ].filter(Boolean).join(' ');
     $('chips').innerHTML = NEEDS[mode].concat('age', 'sex', 'tobacco', 'health').map(id => '<button type="button" class="chip press" data-id="' + id + '" aria-label="Change: ' + CHIP[id]() + '">' + CHIP[id]() + PENCIL + '</button>').join('');
     house.light(mode, x, i, columns, first);
-    const want = WANT[x.id] || WANT[mode];
+    const want = WANT[x.id] || WANT[mode], typed = mode === 'family' ? want : HANDOFF.KIND[mode] + ' ' + want;
+    handoff({ mode, pick: i, months: x.months, range: x.range });
     // Only the displayed selection and age may accompany a request.
     $('quoteForm').priceSelection = {
       amount: x.name, age: p.age,
@@ -186,8 +190,8 @@
     };
     $('priceRequest').hidden = typeof QUOTE_REQUEST === 'undefined' || typeof TEXT_OPT_IN === 'undefined';
     $('else').innerHTML = (home ? [['final', 'Funeral and final bills'], ['family', 'Money for my family']] : [['pay', 'House payments'], ['loan', 'The mortgage']]).map(([m, name]) => '<button type="button" class="chip press" data-mode="' + m + '">' + name + '</button>').join('');
-    for (const [a, line, body] of drafts) a.setAttribute('href', line + '?body=' + encodeURIComponent(body.replace('an exact price?', 'an exact price for ' + want + '?')));
-    $('want').textContent = 'Get the exact price for ' + want.replace('my ', 'your ').replace('I can', 'you can');
+    for (const [a, line, body] of drafts) a.setAttribute('href', line + '?body=' + encodeURIComponent(body.replace('an exact price?', 'an exact price for ' + typed + '?') + (ref ? ' (Ref: ' + ref + ')' : '')));
+    $('want').textContent = 'Get the exact price for ' + typed.replace('my ', 'your ').replace('I can', 'you can');
     clearTimeout(price.t); price.t = setTimeout(() => { $('said').textContent = span(x.range).replace('–', ' to ') + ' a month, estimated. ' + $('pays').textContent; }, 500);
     if (first) document.dispatchEvent(new Event('price-used'));
   }
@@ -232,7 +236,7 @@
   // ---------- the next step stays in reach
   const bar = $('bar'), seen = { card: true, go: false, exact: false };
   function follow() {
-    const priced = tool.dataset.view === 'show', typing = touch.matches && document.activeElement?.id === 'num', up = !typing && !seen.exact && !(priced ? seen.go : seen.card);
+    const priced = tool.dataset.view === 'show', typing = touch.matches && ['num', 'smsDraft'].includes(document.activeElement?.id), up = !typing && !seen.exact && !(priced ? seen.go : seen.card);
     bar.classList.toggle('up', up); bar.inert = !up; $('again').textContent = priced ? 'Back to my price' : 'Check my price';
   }
   const watch = (id, opt) => new IntersectionObserver(([e]) => { seen[id] = e.isIntersecting; follow(); }, opt).observe($(id));
@@ -245,9 +249,16 @@
   $('eg').textContent = 'A healthy 45-year-old who doesn’t smoke can cover half of a $200,000 mortgage for 20 years for about ' + span(sample.range).replace('–', '\u2060–\u2060') + ' a month.';
   // Other pages link straight to a choice, such as price/#final, so the first question is already answered.
   // The estimator also passes the balance, as price/#loan&owe=200000. The part after # never leaves the browser, and it is cleared once read.
-  const [from, owe] = location.hash.slice(1).split('&owe=');
+  const [start, owe] = location.hash.slice(1).split('&owe='), from = start.split('&')[0], shared = HANDOFF.open(location.hash);
   if (from === 'loan' && /^[1-9]\d{3,6}$/.test(owe)) { me.owed = Number(owe); try { history.replaceState(null, '', location.pathname + location.search + '#loan'); } catch { /* a framed preview may refuse */ } }
   if (PATH[from]) { me.goal = from in NEEDS && (from === 'final' || from === 'family') ? 'other' : from; me.other = me.goal === 'other' ? from : ''; done.add('goal').add('other'); begin(from); at = me.goal === 'other' ? 2 : 1; }
   else if (from === 'other') { me.goal = 'other'; done.add('goal'); begin('other'); at = 1; }
+  // A link from "Share with my spouse" also carries the size, the price they saw and maybe the state.
+  if (shared) {
+    picked[shared.mode] = shared.pick; if (shared.state) $('qrState').value = shared.state;
+    const what = HANDOFF.label(shared);
+    $('shared').textContent = 'Shared with you: ' + what + (shared.range ? ', estimated at ' + span(shared.range) + ' a month for the person who sent it' : '') + '. Answer these to see your own price.';
+    $('shared').hidden = false;
+  }
   question(0);
 })();
