@@ -6,7 +6,7 @@ const { runInNewContext, createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '../..'), path = f => join(root, f), read = f => readFileSync(path(f), 'utf8');
 const HOST = 'https://beilingagency.com/', PHONE = '+14704703871';
 const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html',
-  ...['states', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us', 'mortgage-quote', 'final-expense-quote'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
+  ...['states', 'local', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us', 'mortgage-quote', 'final-expense-quote'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
 const isPublic = f => read(f).includes('class="fx"');                       // the shared design
 const pages = files.filter(isPublic), indexed = pages.filter(f => !/name="robots" content="noindex/.test(read(f)));
 const urlOf = f => HOST + f.replace(/(^|\/)index\.html$/, '$1');
@@ -163,4 +163,25 @@ test('payoff math uses cents and clears stale or invalid results', () => {
     assert.equal(fields['item-20'].textContent, '—');
     assert.equal(fields['item-21'].textContent, '—');
   }
+});
+
+test('metro pages link to their states, use the Medina agency and offer direct quotes', () => {
+  const metros = indexed.filter(f => f.startsWith('local/'));
+  assert.ok(metros.length >= 25);
+  const states = new Set();
+  for (const f of metros) {
+    const html = read(f), data = graph(html);
+    const agency = data.find(n => n['@type'] === 'InsuranceAgency');
+    assert.equal(agency.address.addressLocality, 'Medina');
+    assert.equal(agency.address.addressRegion, 'OH');
+    assert.equal(agency.areaServed['@type'], 'City');
+    assert.equal(data.find(n => n['@type'] === 'Person').identifier.value, '20440165');
+    assert.doesNotMatch(html, /"aggregateRating"|"reviewRating"|NEEDS CHECK/i);
+    const state = 'states/' + agency.areaServed.containedInPlace.name.toLowerCase().replaceAll(' ', '-') + '/';
+    states.add(state);
+    assert.ok(html.includes('href="../../' + state + '"'), f);
+    assert.ok(read(state + 'index.html').includes('href="../../' + f.replace(/index\.html$/, '') + '"'), f);
+    for (const contact of ['sms:', 'tel:']) assert.ok(html.includes('href="' + contact + PHONE), f);
+  }
+  assert.equal(states.size, 10);
 });
