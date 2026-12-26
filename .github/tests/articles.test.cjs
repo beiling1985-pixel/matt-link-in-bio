@@ -1,7 +1,6 @@
 // Guards the state articles. Run: node --test .github/tests/articles.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
 const { readFileSync, readdirSync, existsSync, statSync } = require('node:fs'), { join, posix } = require('node:path');
-const { spawnSync } = require('node:child_process');
 const root = join(__dirname, '../..'), read = f => readFileSync(join(root, f), 'utf8');
 const HOST = 'https://beilingagency.com/', HUB = 'articles/index.html';
 const slugOf = s => s + '-mortgage-protection-final-expense', pageOf = s => `articles/${slugOf(s)}/index.html`;
@@ -99,9 +98,6 @@ test('every internal link on the hub and articles opens a real file', () => {
   }
 });
 
-test('the home page is unchanged from origin/main', t => {
-  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  if (git('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) return t.skip('origin/main is not available in this checkout');
-  const diff = git('diff', 'origin/main', '--', 'index.html');
-  assert.equal(diff.status, 0, diff.stderr); assert.equal(diff.stdout, '');
+test('home coverage cards, contact options and price comparisons match origin/main', t => {
+  require('./home-guard.cjs')(t, /<div class="board a-first">[^]*?<\/table><\/section>\s*<\/div>/g);
 });

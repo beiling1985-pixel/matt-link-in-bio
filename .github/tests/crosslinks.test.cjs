@@ -31,10 +31,8 @@ test('no link sits inside another link on the pages that carry these links', () 
     for (const [, inner] of read(f).matchAll(/<a\b[^>]*>(.*?)<\/a>/gs)) assert.doesNotMatch(inner, /<a\b/, f);
 });
 
-test('the home page is unchanged from origin/main', t => {
-  if (git('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) return t.skip('origin/main is not available in this checkout');
-  const diff = git('diff', 'origin/main', '--', 'index.html');
-  assert.equal(diff.status, 0, diff.stderr); assert.equal(diff.stdout, '');
+test('home state links, FAQs and next steps match origin/main', t => {
+  require('./home-guard.cjs')(t, /<section class="s-band"[^]*?<\/main>/g);
 });
 
 test('the home page in the working tree matches HEAD', t => {

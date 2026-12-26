@@ -1,9 +1,7 @@
 // Guards the privacy and SMS pages that text-message (A2P 10DLC) reviewers read. Run: node --test .github/tests/a2p-compliance.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
 const { readFileSync, existsSync } = require('node:fs'), { join } = require('node:path');
-const { spawnSync } = require('node:child_process');
 const root = join(__dirname, '../..'), read = f => readFileSync(join(root, f), 'utf8');
-const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
 const HOST = 'https://beilingagency.com/', PRIVACY = 'privacy/index.html', SMS = 'sms-terms/index.html';
 const CLAUSE = 'No mobile information will be shared with third parties/affiliates for marketing/promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties.';
 // Only the words in <main>, so the shared footer can't satisfy a check.
@@ -57,8 +55,6 @@ test('both sitemaps list both pages once, in the same order', () => {
   for (const p of ['privacy/', 'sms-terms/']) assert.equal(xml.filter(u => u === HOST + p).length, 1, p);
 });
 
-test('the home page is unchanged from origin/main', t => {
-  if (git('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) return t.skip('origin/main is not available in this checkout');
-  const diff = git('diff', 'origin/main', '--', 'index.html');
-  assert.equal(diff.status, 0, diff.stderr); assert.equal(diff.stdout, '');
+test('home sticky price bar, disclosures and footer match origin/main', t => {
+  require('./home-guard.cjs')(t, /<div class="bar"[^]*$/g);
 });

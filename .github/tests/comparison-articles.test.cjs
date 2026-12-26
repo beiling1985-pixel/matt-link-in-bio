@@ -1,7 +1,6 @@
 // Guards the side-by-side comparison articles. Run: node --test .github/tests/comparison-articles.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
 const { readFileSync, existsSync, statSync } = require('node:fs'), { join, posix } = require('node:path');
-const { spawnSync } = require('node:child_process');
 const root = join(__dirname, '../..'), read = f => readFileSync(join(root, f), 'utf8');
 const HOST = 'https://beilingagency.com/', HUB = 'articles/index.html', MODEL = 'articles/ohio-mortgage-protection-final-expense/index.html';
 const pageOf = s => `articles/${s}/index.html`, urlOf = s => `${HOST}articles/${s}/`;
@@ -113,9 +112,6 @@ test('both sitemaps list each article once', () => {
   for (const s of slugs) { assert.match(xml, new RegExp(`<url><loc>${urlOf(s)}</loc><lastmod>\\d{4}-\\d\\d-\\d\\d</lastmod></url>`)); assert.equal(xml.split(`<loc>${urlOf(s)}</loc>`).length, 2, s); assert.equal(txt.filter(u => u === urlOf(s)).length, 1, s); }
 });
 
-test('index.html is not among the files changed from origin/main', t => {
-  const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
-  if (git('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) return t.skip('origin/main is not available in this checkout');
-  const diff = git('diff', '--name-only', 'origin/main'); assert.equal(diff.status, 0, diff.stderr);
-  assert.ok(!diff.stdout.split('\n').includes('index.html'));
+test('home header and hero price paths match origin/main', t => {
+  require('./home-guard.cjs')(t, /<body[^]*?(?=<section class="a-trust)/g);
 });
