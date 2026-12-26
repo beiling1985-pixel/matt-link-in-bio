@@ -377,7 +377,7 @@ addEventListener('DOMContentLoaded', () => {
 // Animate on entry only. The resting markup is always readable, even without JS.
 (() => {
   const strip = document.querySelector('.credentials ul');
-  if (!strip || !window.matchMedia) return;
+  if (!window.matchMedia || (!strip && !document.querySelector('main[data-guide]'))) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const progress = document.createElement('div');
   progress.className = 'reading-progress';
@@ -388,10 +388,12 @@ addEventListener('DOMContentLoaded', () => {
   const clamp = n => Math.min(1, Math.max(0, n));
   function paint() {
     frame = 0;
-    const rect = strip.getBoundingClientRect();
     const range = document.documentElement.scrollHeight - innerHeight;
-    const position = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
-    strip.style.transform = 'translateX(' + (0.5 - position) * 5 + 'vw)';
+    if (strip) {
+      const rect = strip.getBoundingClientRect();
+      const position = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
+      strip.style.transform = 'translateX(' + (0.5 - position) * 5 + 'vw)';
+    }
     progress.style.transform = 'scaleX(' + clamp(scrollY / Math.max(1, range)) + ')';
   }
   function schedule() {
@@ -404,7 +406,7 @@ addEventListener('DOMContentLoaded', () => {
       removeEventListener('resize', schedule);
       cancelAnimationFrame(frame);
       frame = 0;
-      strip.style.transform = '';
+      if (strip) strip.style.transform = '';
       progress.style.transform = '';
       return;
     }
