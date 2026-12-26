@@ -1,0 +1,16 @@
+/* The text message opt-in form. Everything else on the page comes from site.css. */
+.t-form,.t-done{margin-top:24px;max-width:680px}
+.t-form .go,.t-done .go{margin-top:24px}.t-form .go:disabled{opacity:.55;cursor:not-allowed}
+.t-error{display:block;margin-top:6px;color:#a3210f;font-size:16px;font-weight:600;line-height:1.4}.t-error:empty{display:none}
+.field [aria-invalid=true]{border-color:#a3210f}
+.t-consents{margin-top:28px}.t-consents legend{padding:0;font-size:20px;font-weight:700;line-height:1.3}
+.t-consents>p{margin-top:6px;color:var(--quiet)}
+.t-consent{display:grid;grid-template-columns:26px minmax(0,1fr);gap:14px;margin-top:12px;padding:16px;border:2px solid #758b83;border-radius:4px;font-size:16.5px;line-height:1.5;cursor:pointer}
+.t-consent input{width:26px;height:26px;margin:0;accent-color:var(--green)}
+.t-consent b{display:block}.t-consent:has(:checked){border-color:var(--green);background:#eaf3ef}.t-consent:has([aria-invalid=true]){border-color:#a3210f}
+.t-form>.short,.t-note{margin-top:24px}
+.t-done h3{font-size:clamp(25px,6.6vw,34px);outline:0}.t-done>p{margin-top:12px}
+.t-message{margin-top:18px;padding:18px 20px;background:#eaf3ef;border-radius:4px;white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+.t-done .ways a:first-child{background:var(--ink);color:#fff}
+.t-tools{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-top:12px}.t-tools button{min-height:44px;padding:0;border:0;background:none;font-weight:640;text-decoration:underline;text-underline-offset:.2em}
+@media(min-width:680px){.t-done .ways{grid-template-columns:repeat(3,1fr)}}
