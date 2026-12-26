@@ -36,7 +36,7 @@
       const groups = {
         internal:['beilingagency.com'],gemini:['gemini.google.com'],email:['mail.google.com','outlook.live.com','outlook.office.com'],
         google:['google.com','google.ca','google.co.uk'],bing:['bing.com'],facebook:['facebook.com','fb.com'],
-        instagram:['instagram.com'],linkedin:['linkedin.com','lnkd.in'],youtube:['youtube.com','youtu.be'],
+        instagram:['instagram.com'],tiktok:['tiktok.com'],linkedin:['linkedin.com','lnkd.in'],youtube:['youtube.com','youtu.be'],
         'chatgpt.com':['chatgpt.com','chat.openai.com'],'claude.ai':['claude.ai'],
         'perplexity.ai':['perplexity.ai'],copilot:['copilot.microsoft.com']
       };
@@ -51,13 +51,16 @@
         !canonical || canonical.endsWith('/404.html') ||
         typeof fetch !== 'function') return;
     const page = group(location.pathname), source = channel();
-    function count(action) {
+    function count(action, from = source) {
       if (!eligible()) return;
       try {
         fetch('https://icl-agent-api.onrender.com/v1/public/site-count', {
           method:'POST', credentials:'omit', referrerPolicy:'no-referrer', redirect:'error',
           cache:'no-store', keepalive:true, headers:{'Content-Type':'text/plain;charset=UTF-8'},
-          body:page + ':' + action + ':' + source
+          body:page + ':' + action + ':' + from
+        }).then(r => {
+          // Until the counting service knows a newer label, keep the count under "other" instead of losing it.
+          if (r.status === 400 && from.startsWith('tiktok')) count(action,'other');
         }).catch(() => {});
       } catch { /* All controls work independently of the counter. */ }
     }
@@ -94,7 +97,7 @@
     },true);
   }
   // Never pass arbitrary query strings, link fragments or personal data through an analytics URL.
-  const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','partner','newsletter','chatgpt.com','bing','google'];
+  const allowed = ['facebook','instagram','facebook-reel','instagram-reel','text','email','linkedin','youtube','partner','newsletter','chatgpt.com','bing','google','tiktok','tiktok-bio'];
   const safe = () => !location.hash && [...new URLSearchParams(location.search)].every(([k,v]) =>
     k === 'utm_source' && allowed.includes(v.toLowerCase()));
   totals();

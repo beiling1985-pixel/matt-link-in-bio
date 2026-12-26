@@ -6,7 +6,7 @@ const STATES = { ohio: 'Ohio', georgia: 'Georgia', 'north-carolina': 'North Caro
 const slugs = Object.keys(STATES), statePage = s => `states/${s}/index.html`, pages = ['states/index.html', 'estimator/index.html', ...slugs.map(statePage)];
 const js = read('estimator/estimator.js'), context = vm.createContext({});
 vm.runInContext(js + ';globalThis.E=ESTIMATOR', context);
-const E = context.E, home = { goal: 'mortgage', amount: '$200,000', age: '40-49', tobacco: 'no', income: '', years: '3', extra: '', have: '' };
+const E = context.E, home = { goal: 'mortgage', amount: '$200,000', income: '', years: '3', extra: '', have: '' };
 
 test('the hub links to all ten states, and each state links back and has its own page', () => {
   assert.deepEqual(readdirSync(join(root, 'states'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(), [...slugs].sort());
@@ -72,10 +72,9 @@ test('the estimate adds up, and what you have comes off both ends', () => {
   r = E.estimate({ ...home, income: '60,000', extra: '15000', have: '50,000' });
   assert.equal(r.low, 150000); assert.equal(r.high, 345000);
   assert.equal(r.lines.reduce((n, l) => n + l.amount, 0), r.high);
-  r = E.estimate({ goal: 'final', amount: '15000', age: '66-75', tobacco: 'yes', income: 'ignored', extra: '5000' });
+  r = E.estimate({ goal: 'final', amount: '15000', income: 'ignored', extra: '5000' });
   assert.equal(r.low, 15000); assert.equal(r.high, 20000); assert.equal(r.price, '#final');
   r = E.estimate({ ...home, have: '900000' }); assert.equal(r.low, 0); assert.equal(r.high, 0);
-  assert.equal(E.estimate({ ...home, age: '76-85' }).price, '#pay');
 });
 
 test('empty, negative, odd and huge entries get a message, never a number', () => {
@@ -83,16 +82,33 @@ test('empty, negative, odd and huge entries get a message, never a number', () =
     const r = E.estimate({ ...home, amount }); assert.equal(r.ok, false, String(amount)); assert.ok(r.errors.amount); assert.equal(r.high, undefined);
   }
   for (const key of ['income', 'extra', 'have']) for (const bad of ['-1', 'x', '99999999999']) assert.ok(E.estimate({ ...home, [key]: bad }).errors[key], key + bad);
-  assert.ok(E.estimate({ goal: 'final', amount: '100001', age: '50-60', tobacco: 'no' }).errors.amount);
+  assert.ok(E.estimate({ goal: 'final', amount: '100001' }).errors.amount);
   assert.ok(E.estimate({ ...home, income: '50000', years: '99' }).errors.years); assert.ok(E.estimate({ ...home, income: '50000', years: 'x' }).errors.years);
-  assert.ok(E.estimate({ ...home, age: '' }).errors.age); assert.ok(E.estimate({ ...home, age: 'toString' }).errors.age);
-  assert.ok(E.estimate({ ...home, tobacco: '' }).errors.tobacco); assert.ok(E.estimate({}).errors.goal);
+  assert.ok(E.estimate({}).errors.goal);
   assert.equal(E.parse('$1,250,000.50'), 1250001);
+  for (const [typed, n] of [['200k', 200000], ['$187.5K', 187500], ['k', null], ['-5k', null]]) assert.equal(E.parse(typed), n, typed);
 });
 
 test('what the estimator says about age still matches the price tool', () => {
   const c = vm.createContext({}); vm.runInContext(read('price/quote.js') + ';globalThis.P=PRICE', c);
   const years = age => c.P.quote({ age, sex: '', tobacco: 'N', health: 'good', payment: 1600, owed: 200000, years: 30 }).years;
   assert.deepEqual([60, 61, 65, 66].map(years), [30, 25, 25, 0]);
+  const notes = E.estimate(home).notes.join(' '); assert.match(notes, /30 years through age 60, and up to 25 years through age 65/);
+  assert.match(E.estimate({ goal: 'final', amount: '50000' }).notes.join(' '), /From age 76, our price tool stops at \$40,000/);
   assert.equal(c.P.lifeLimit(76, 'good'), 40000); assert.equal(c.P.lifeLimit(75, 'good'), E.LIMITS.final[1]);
+});
+
+test('the estimator asks only what changes the amount, and hands the balance over where no server can see it', () => {
+  assert.doesNotMatch(js, /selectField\('(?:age|tobacco)'/); assert.equal(E.estimate(home).amount, 200000);
+  assert.doesNotMatch(js, /\?owe=/); assert.ok(js.includes("'&owe='")); assert.ok(read('price/page.js').includes("location.hash.slice(1).split('&owe=')"));
+  assert.ok(js.includes('Your numbers stay on this page. Nothing is saved or sent.'));
+});
+
+test('the license line and what happens next are on every state page and article, and match the privacy policy', () => {
+  const guides = readdirSync(join(root, 'articles'), { recursive: true }).filter(f => f.endsWith('index.html')).map(f => 'articles/' + f); assert.equal(guides.length, 11);
+  for (const f of [...slugs.map(statePage), ...guides]) {
+    const html = read(f); assert.match(html, /<\/h1>\n<p class="ba-trust">Licensed in 10 states · NPN 20440165/, f);
+    assert.ok(html.indexOf('<h3>What happens next</h3>') > 0 && html.indexOf('<h3>What happens next</h3>') < html.indexOf('<div class="ways">'), f);
+    assert.ok(html.includes('We don’t sell your number or share it for marketing.'), f); // Insurers do get it for a quote, so never promise it is not shared at all.
+  }
 });

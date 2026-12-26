@@ -115,6 +115,7 @@ test('a complete form confirms, with the same message ready to text, email or co
   assert.ok(n.sendText.href.startsWith('sms:+14704703871?body=')); assert.equal(decodeURIComponent(n.sendText.href.split('body=')[1]), message);
   assert.ok(n.sendEmail.href.startsWith(to + '?subject=')); assert.equal(decodeURIComponent(n.sendEmail.href.split('&body=')[1]), message);
   assert.ok(n.sendText.fire('click').stopped && n.sendEmail.fire('click').stopped, 'the contact chooser would replace the message');
+  assert.match(main, /id="sendText"[^>]*>Open my texting app<\/a>\s*<button[^>]*id="copyOptIn">Copy message</);
   await n.copyOptIn.fire('click').out; assert.deepEqual(v.copied, [message]);
   n.editOptIn.fire('click'); assert.equal(n.optIn.hidden, false); assert.equal(n.optInDone.hidden, true);
 });

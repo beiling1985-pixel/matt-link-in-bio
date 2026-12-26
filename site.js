@@ -3,12 +3,26 @@
   'use strict';
   const $ = q => document.querySelector(q), all = q => [...document.querySelectorAll(q)];
 
-  // Phones keep "Check my price" in reach once the first button scrolls away, and it steps aside at Matt's section.
-  const bar = $('.bar'), first = $('.hero .go, .hero .card, .tool'), matt = $('#exact');
+  // Phones keep the next step in reach once the first button scrolls away, and it steps aside at Matt's section and while someone types.
+  // The home page keeps its own bar. Other pages get Call, Text and My price, except the consent and legal pages, which have none.
+  const home = /^\/(?:index\.html)?$/.test(location.pathname), legal = /^\/(?:text-us|privacy|sms-terms|terms|404)(?:\/|\.html|$)/.test(location.pathname);
+  let bar = $('.bar'), first = $('.hero .go, .hero .card, .tool');
+  const matt = $('#exact');
+  if (!home && !legal) {
+    if (!bar) { bar = document.createElement('div'); bar.inert = true; $('footer')?.before(bar); }
+    const link = (kind, href, words) => { const a = document.createElement('a'); a.className = 'press'; a.dataset.ba = kind; a.dataset.cta = 'bar-' + kind; a.href = href; a.textContent = words; return a; };
+    bar.className = 'bar bar3'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Reach our team');
+    bar.replaceChildren(link('call', 'tel:+14704703871', 'Call'),
+      link('text', $('a[href^="sms:"]')?.getAttribute('href') || 'sms:+14704703871?body=' + encodeURIComponent('Hi Beiling Agency, I have a question about life insurance.'), 'Text'),
+      link('price', new URL('price/', document.currentScript.src).href, 'My price'));
+    first = document.createElement('div'); first.className = 'screen1'; document.body.append(first);   // as tall as the first screen, and invisible
+  }
   if (bar && first && 'IntersectionObserver' in window) {
-    const seen = { first: true, matt: false };
-    const watch = (el, key, opt) => el && new IntersectionObserver(([e]) => { seen[key] = e.isIntersecting; const up = !seen.first && !seen.matt; bar.classList.toggle('up', up); bar.inert = !up; }, opt).observe(el);
+    const seen = { first: true, matt: false, typing: false };
+    const follow = () => { const up = !seen.first && !seen.matt && !seen.typing; bar.classList.toggle('up', up); bar.inert = !up; };
+    const watch = (el, key, opt) => el && new IntersectionObserver(([e]) => { seen[key] = e.isIntersecting; follow(); }, opt).observe(el);
     watch(first, 'first'); watch(matt, 'matt', { rootMargin: '0px 0px -30% 0px' });
+    if (!home) for (const [type, on] of [['focusin', true], ['focusout', false]]) document.addEventListener(type, e => { if (e.target.matches?.('input:not([type=radio],[type=checkbox],[type=range]),select,textarea')) { seen.typing = on; follow(); } });
   }
   const menu = $('#menu'); menu?.addEventListener('click', e => { if (e.target.closest('a')) menu.hidePopover?.(); });
 

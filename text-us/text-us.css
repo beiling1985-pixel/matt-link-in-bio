@@ -14,3 +14,4 @@
 .t-done .ways a:first-child{background:var(--ink);color:#fff}
 .t-tools{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-top:12px}.t-tools button{min-height:44px;padding:0;border:0;background:none;font-weight:640;text-decoration:underline;text-underline-offset:.2em}
 @media(min-width:680px){.t-done .ways{grid-template-columns:repeat(3,1fr)}}
+.t-done .ways button{min-height:58px;padding:10px 22px;border:2px solid var(--ink);border-radius:4px;background:none;color:inherit;font-weight:700}
