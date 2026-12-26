@@ -348,3 +348,79 @@ addEventListener('DOMContentLoaded', () => {
   }
 })();
 
+
+// Keep the text option when there is no confirmed Google destination.
+(() => {
+  const link = document.querySelector('.feedback-link');
+  if (!link || !window.beilingFeedback) return;
+  const { googleReviewUrl, reviews } = window.beilingFeedback;
+  if (/^https:\/\/(?:g\.page\/r\/[\w-]+\/review|search\.google\.com\/local\/writereview\?placeid=[\w-]+|maps\.app\.goo\.gl\/[\w-]+)\/?$/.test(googleReviewUrl)) {
+    link.href = googleReviewUrl;
+    link.rel = 'noreferrer';
+    link.textContent = 'Leave a Google Review';
+  }
+  if (!Array.isArray(reviews)) return;
+  const notes = document.querySelector('.client-notes');
+  for (const review of reviews) {
+    if (review?.verified !== true || ![review.quote, review.by].every(s => typeof s === 'string' && s.trim())) continue;
+    const figure = document.createElement('figure');
+    const quote = document.createElement('blockquote');
+    const by = document.createElement('figcaption');
+    quote.textContent = review.quote;
+    by.textContent = review.by;
+    figure.append(quote, by);
+    notes.append(figure);
+    notes.hidden = false;
+  }
+})();
+
+// Animate on entry only. The resting markup is always readable, even without JS.
+(() => {
+  const strip = document.querySelector('.credentials ul');
+  if (!strip || !window.matchMedia) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const progress = document.createElement('div');
+  progress.className = 'reading-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  document.body.append(progress);
+
+  let frame = 0, observer;
+  const clamp = n => Math.min(1, Math.max(0, n));
+  function paint() {
+    frame = 0;
+    const rect = strip.getBoundingClientRect();
+    const range = document.documentElement.scrollHeight - innerHeight;
+    const position = clamp((innerHeight - rect.top) / (innerHeight + rect.height));
+    strip.style.transform = 'translateX(' + (0.5 - position) * 5 + 'vw)';
+    progress.style.transform = 'scaleX(' + clamp(scrollY / Math.max(1, range)) + ')';
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(paint);
+  }
+  function configure() {
+    if (reduced.matches) {
+      observer?.disconnect();
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      strip.style.transform = '';
+      progress.style.transform = '';
+      return;
+    }
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    schedule();
+    if (!('IntersectionObserver' in window)) return;
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        if (!reduced.matches && entry.boundingClientRect.top > 0) entry.target.classList.add('glide-in');
+      }
+    });
+    document.querySelectorAll('.credentials li, .sec > h2, .a-pick, .steps3 li, #exact h2, .feedback > div:first-child, .feedback h3, .feedback li, .client-notes figure, .s-band h2, .s-four a, .kinds h2, .rows a').forEach(el => observer.observe(el));
+  }
+  reduced.addEventListener?.('change', configure);
+  configure();
+})();
