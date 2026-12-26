@@ -1,0 +1,13 @@
+/* The two quote landing pages. The form itself uses text-us/text-us.css, everything else comes from site.css. */
+.q-box{padding:24px 20px 28px;border:2px solid var(--green);border-radius:4px;background:#eaf3ef}.q-box .steps3 li{border-color:var(--green)}
+.q-box+.sec{margin-top:54px;padding-top:50px;border-top:2px solid #08130f1f}
+#exact{scroll-margin-top:12px}.q-next{margin-top:18px;max-width:60ch}
+@media(min-width:680px){.q-box{padding:clamp(28px,3vw,52px)}}
+/* Final expense: bigger type and darker text for older eyes. */
+.q-big .hero .intro .lead{font-size:21px;line-height:1.45;color:#fff}.q-big .hero .under,.q-big .crumbs{font-size:18px;color:#fff}.q-big .go{min-height:66px;font-size:22px}
+.q-big .a-trust{font-size:18px}.q-big .a-trust b{font-size:20px}.q-big .a-trust span{color:#fff}
+.q-big .doc,.q-big .q-next,.q-big .t-done,.q-big .short{font-size:20px}.q-big .steps3 li{font-size:20px}.q-big .steps3 b{font-size:23px}
+.q-big .field{font-size:20px}.q-big .field input,.q-big .field select{min-height:60px;font-size:20px}.q-big .t-consents legend{font-size:22px}.q-big .t-consents>p,.q-big .t-consent{font-size:19px;color:var(--ink)}
+.q-big .t-consent{grid-template-columns:32px minmax(0,1fr)}.q-big .t-consent input{width:32px;height:32px}.q-big .t-error{font-size:18px}
+.q-big .small{font-size:18px!important;color:var(--ink)}.q-big .ways a{min-height:64px;font-size:20px}.q-big .ask ol,.q-big .ask p{font-size:20px}.q-big .ask .who{font-size:18px}
+.q-big summary{font-size:22px}.q-big details p,.q-big .rows span{font-size:19px;color:#fff}.q-big .rows b{font-size:22px}
