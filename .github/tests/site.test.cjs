@@ -5,6 +5,7 @@ const { join, posix } = require('node:path');
 const { runInNewContext, createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '../..'), path = f => join(root, f), read = f => readFileSync(path(f), 'utf8');
 const HOST = 'https://beilingagency.com/', PHONE = '+14704703871';
+const HOME_LIBRARIES = ['gsap@3.12.7/dist/gsap', 'gsap@3.12.7/dist/ScrollTrigger', 'lenis@1.1.20/dist/lenis'].map(p => `https://cdn.jsdelivr.net/npm/${p}.min.js`);
 const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html',
   ...['states', 'local', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us', 'mortgage-quote', 'final-expense-quote'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
 const isPublic = f => read(f).includes('class="fx"');                       // the shared design
@@ -23,7 +24,8 @@ test('the whole site wears the shared design, with nothing left from the old one
     assert.ok(html.slice(html.indexOf('<footer>')).includes('Matthew Beiling, licensed insurance agent, national producer number 20440165'), f + ' needs his full licensed name; Texas requires it on ads');
     const small = text(html.slice(html.indexOf('<footer>')));                 // the small print that protects him
     for (const line of ['offer of insurance', "isn't connected to your mortgage lender or any government agency", 'Policies have exclusions and limits', 'the policy controls', 'approval']) assert.ok(small.includes(line), f + ' footer is missing: ' + line);
-    assert.doesNotMatch(html, /beiling\.css|homeowners\.(?:css|js)|horizon\.css|agency-fx|learn\.css|fonts\.googleapis|<em>|class="eyebrow"/, f);
+    assert.doesNotMatch(html, /beiling\.css|homeowners\.(?:css|js)|horizon\.css|agency-fx|learn\.css|<em>|class="eyebrow"/, f);
+    if (f !== 'index.html') assert.doesNotMatch(html, /fonts\.googleapis/, f);   // only the home page has its own typefaces
   }
 });
 
@@ -87,13 +89,17 @@ test('texts go to the right number and never carry private details', () => {
 test('only the dedicated submit script may transmit form entries', () => {
   for (const f of pages) {
     const html = read(f), csp = attr(html, /Content-Security-Policy" content="([^"]*)"/); assert.match(csp, /form-action 'none'/, f); assert.match(csp, /object-src 'none'/, f);
-    for (const [, src] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) assert.doesNotMatch(src, /^(https?:)?\/\//, f);
+    // The home page may load three pinned motion libraries, and only with a checksum. Every other script on the site is our own.
+    for (const [tag, src] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"[^>]*>/g)) {
+      if (f === 'index.html' && HOME_LIBRARIES.includes(src)) { assert.match(tag, / integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/, src); continue; }
+      assert.doesNotMatch(src, /^(https?:)?\/\//, f);
+    }
     assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))/, f + ' has an inline script');
   }
   const find = read('find.js');
   assert.doesNotMatch(find, /fetch\(|sendBeacon|XMLHttpRequest|localStorage/);
   assert.deepEqual(find.match(/sessionStorage[^,)]*/g), ["sessionStorage.getItem('ba:attr:v1'", "sessionStorage.setItem('ba:attr:v1'"]);
-  for (const js of ['site.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js', 'text-us/text-us.js', 'quote-request.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
+  for (const js of ['site.js', 'home-motion.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js', 'text-us/text-us.js', 'quote-request.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
   assert.match(read('index.html'), /google-site-verification/);
 });
 

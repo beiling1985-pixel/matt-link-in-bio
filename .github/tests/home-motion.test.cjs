@@ -123,3 +123,120 @@ test('reduced motion stops the observer, pending frame, strip and progress at st
   assert.equal(strip.style.transform, '');
   assert.match(css, /prefers-reduced-motion:reduce\)\{\s*\.credentials ul[^}]*transform:none!important\}\s*\.reading-progress\{display:none/);
 });
+
+// ---- The walk: GSAP, ScrollTrigger and Lenis on the home page ----
+const motion = read('home-motion.js');
+const LIBRARIES = ['gsap@3.12.7/dist/gsap.min.js', 'gsap@3.12.7/dist/ScrollTrigger.min.js', 'lenis@1.1.20/dist/lenis.min.js'].map(p => 'https://cdn.jsdelivr.net/npm/' + p);
+
+// Runs home-motion.js against a stand-in page and records what it asks GSAP and Lenis to do.
+function walkHome({ wide = true, moves = true, libraries = true, reduce = !moves } = {}) {
+  const log = { tweens: [], triggers: [], queries: null, added: [], removed: [], lenis: [], observed: [], ticks: [], window: {} };
+  const element = name => {
+    const classes = new Set();
+    return {
+      name, style: {}, dataset: { stop: name }, children: [], childNodes: [], scrollWidth: 5000, clientWidth: 1440, textContent: name, classes,
+      classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
+      setAttribute() {}, hasAttribute: () => false, addEventListener() {}, removeEventListener() {}, append() {}, remove() {}, replaceChildren() {}, focus() {},
+      matches: () => false, closest: () => null, getBoundingClientRect: () => ({ top: 2000, bottom: 2900, left: 0, right: 100 }),
+      querySelector: q => find(q), querySelectorAll: q => q === '[data-stop]' ? [find('one'), find('two')] : []
+    };
+  };
+  const known = {}, find = q => known[q] ??= element(q);
+  find('.h-walk').nextElementSibling = element('after');
+  const tween = kind => (target, ...vars) => { log.tweens.push({ kind, target, vars: vars.at(-1) }); return { eventCallback() {}, scrollTrigger: {} }; };
+  const page = {
+    document: { querySelector: q => q === '.reading-progress' ? null : find(q), querySelectorAll: q => q.startsWith('.h-cred li') ? [find('block')] : [], createElement: element, body: element('body'), documentElement: element('html'), addEventListener() {}, removeEventListener() {} },
+    location: { hash: '' }, history: { pushState() {} }, innerHeight: 900, innerWidth: 1440, setTimeout, clearTimeout,
+    requestAnimationFrame() {}, scrollTo() {}, scrollBy() {}, addEventListener: (k, cb) => log.window[k] = cb,
+    matchMedia: () => ({ matches: reduce }), MutationObserver: class { observe() {} disconnect() {} },
+    IntersectionObserver: class { constructor(cb) { log.enter = cb; } observe(el) { log.observed.push(el); } unobserve() {} }
+  };
+  if (libraries) {
+    page.ScrollTrigger = { update: () => {}, sort() {}, refresh() {}, batch(targets) { log.batch = targets; } };
+    page.gsap = {
+      registerPlugin: p => assert.equal(p, page.ScrollTrigger), to: tween('to'), from: tween('from'), fromTo: tween('fromTo'), set() {}, getProperty: () => 0, utils: { clamp: () => 0 },
+      ticker: { add: f => log.added.push(f), remove: f => log.removed.push(f), lagSmoothing: n => log.lag = n },
+      matchMedia: () => ({ add(queries, fn) { log.queries = queries; log.cleanup = fn({ conditions: { wide: wide && moves, moves } }); }, revert() { log.reverted = true; log.cleanup?.(); } })
+    };
+    page.Lenis = class { constructor(o) { this.o = o; log.lenis.push(this); } on(k, f) { this[k] = f; } raf(t) { this.time = t; } stop() {} start() {} destroy() { this.gone = true; } };
+  }
+  page.window = page;
+  runInNewContext(motion, page);
+  return new Promise(done => setImmediate(() => done({ log, page, find })));
+}
+
+test('the CSP adds only the motion CDN and keeps every other limit', () => {
+  const csp = Object.fromEntries(html.match(/Content-Security-Policy" content="([^"]*)"/)[1].split(';').map(p => p.trim().split(/\s+/)).map(([k, ...v]) => [k, v]));
+  assert.deepEqual(csp['script-src'], ["'self'", 'https://cdn.jsdelivr.net', 'https://www.clarity.ms', 'https://*.clarity.ms']);
+  assert.deepEqual(csp['connect-src'], ['https://*.clarity.ms', 'https://icl-agent-api.onrender.com/v1/public/price-check', 'https://icl-agent-api.onrender.com/v1/public/site-count']);
+  for (const k of ['object-src', 'form-action', 'base-uri']) assert.deepEqual(csp[k], ["'none'"], k);
+  for (const k of ['default-src', 'style-src', 'font-src']) assert.equal(csp[k], undefined, k + ' would need to allow Google Fonts');
+});
+
+test('motion libraries are pinned, checksummed, deferred and loaded after the page\'s own scripts', () => {
+  const scripts = [...html.matchAll(/<script ([^>]*)src="([^"]+)"([^>]*)>/g)].map(m => ({ src: m[2], tag: m[0] })), order = scripts.map(s => s.src);
+  assert.deepEqual(order.filter(s => /^https:/.test(s)), LIBRARIES);
+  for (const s of scripts) assert.match(s.tag, /\bdefer\b/, s.src);
+  for (const src of LIBRARIES) assert.match(scripts.find(s => s.src === src).tag, /integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/);
+  assert.ok(order.indexOf('site.js?v=6') < order.indexOf(LIBRARIES[0]));
+  assert.equal(order.at(-1), 'home-motion.js?v=6');
+});
+
+test('home assets carry ?v=6 and the typefaces load from Google Fonts', () => {
+  for (const asset of ['href="site.css?v=6"', 'href="home.css?v=6"', 'src="site.js?v=6"', 'src="home-motion.js?v=6"']) assert.equal(html.split(asset).length, 2, asset);
+  assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*DM\+Sans[^"]*Fraunces[^"]*display=swap">/);
+  assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/);
+});
+
+test('the showcase markup has seven named stops and nothing hidden', () => {
+  const walk = html.match(/<section class="h-walk"[^]*?<\/section>/)[0];
+  assert.deepEqual([...walk.matchAll(/data-stop="([^"]+)"/g)].map(m => m[1]), ['Keep the house', 'My funeral and final bills', 'My family’s income', 'A policy I already have',
+    'Answer a few questions', 'See your price right away', 'Get the exact price when you’re ready']);
+  assert.match(walk, /class="h-stage"[^]*class="h-track"[^]*class="h-gauge" aria-hidden="true"[^]*<b>1<\/b> of 7/);
+  assert.doesNotMatch(walk, /is-walking|\sstyle=|\shidden[\s>]|glide-wait/);
+});
+
+test('wide screens pin the showcase and scrub it sideways', async () => {
+  const { log, find } = await walkHome(), across = log.tweens.find(t => t.target === find('.h-track') && t.vars.scrollTrigger?.pin);
+  assert.match(log.queries.wide, /\(min-width: 960px\).*\(prefers-reduced-motion: no-preference\)/);
+  const st = across.vars.scrollTrigger;
+  assert.deepEqual([st.pin, st.scrub, st.invalidateOnRefresh, across.vars.ease], [true, 1, true, 'none']);
+  assert.equal(across.vars.x(), -(5000 - 1440));
+  assert.equal(st.end(), '+=3560');
+  assert.ok(find('.h-walk').classes.has('is-walking'));
+  assert.match(read('home.css').split('@media(min-width:960px){')[1], /\.is-walking/);
+  assert.doesNotMatch(read('home.css').split('@media(min-width:960px){')[0], /\.is-walking/);
+  log.cleanup();
+  assert.ok(!find('.h-walk').classes.has('is-walking'));
+});
+
+test('Lenis runs on the GSAP clock and is taken down with it', async () => {
+  const { log, page } = await walkHome(), [lenis] = log.lenis;
+  assert.equal(lenis.scroll, page.ScrollTrigger.update);
+  log.added[0](1.5);
+  assert.equal(lenis.time, 1500);
+  assert.equal(log.lag, 0);
+  log.window.beforeprint();
+  assert.equal(log.reverted, true);
+  assert.equal(lenis.gone, true);
+  assert.deepEqual(log.removed, log.added);
+});
+
+test('phones keep the motion but never pin, and reduced motion gets none of it', async () => {
+  const phone = await walkHome({ wide: false });
+  assert.equal(phone.log.tweens.some(t => t.vars.scrollTrigger?.pin), false);
+  assert.ok(!phone.find('.h-walk').classes.has('is-walking'));
+  assert.equal(phone.log.lenis.length, 1);
+  const calm = await walkHome({ moves: false });
+  assert.deepEqual([calm.log.tweens.length, calm.log.lenis.length, calm.log.batch], [0, 0, undefined]);
+});
+
+test('without the libraries, blocks fade in with an observer, or stay put when motion is unwelcome', async () => {
+  const { log, find } = await walkHome({ libraries: false }), block = find('block');
+  assert.deepEqual(log.observed, [block]);
+  log.enter([{ target: block, isIntersecting: false, boundingClientRect: { top: 2000 } }]);
+  assert.ok(block.classes.has('glide-wait'));
+  log.enter([{ target: block, isIntersecting: true, boundingClientRect: { top: 500 } }]);
+  assert.ok(block.classes.has('glide-in'));
+  assert.equal((await walkHome({ libraries: false, reduce: true })).log.observed.length, 0);
+});

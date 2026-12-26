@@ -98,6 +98,21 @@ test('every internal link on the hub and articles opens a real file', () => {
   }
 });
 
-test('home coverage cards, contact options and price comparisons match origin/main', t => {
-  require('./home-guard.cjs')(t, /<div class="board a-first">[^]*?<\/table><\/section>\s*<\/div>/g);
+test('home keeps its four coverage paths, three steps, contact options and price comparisons', () => {
+  const { part, words, links } = require('./home-guard.cjs');
+  const walk = part(/<section class="h-walk"[^]*?<\/section>/g), text = words(walk);
+  assert.deepEqual(links(walk), ['mortgage-protection.html', 'final-expense.html', 'family-life-insurance.html', 'policy-review.html', 'price/']);
+  for (const line of ['Mortgage protection gives your family money for the payments, or enough to pay off the loan.',
+    '$10,000 runs about $32–$54 a month at 60, in good health with no tobacco.', '$250,000 for 20 years runs about $45–$70 a month at 35, in good health with no tobacco.',
+    'for free, even if you bought it somewhere else.', 'Nobody calls you, because we never ask for your number.', "It's free, and you don't have to buy anything."]) assert.ok(text.includes(line), line);
+  const contact = part(/<section class="h-letter" id="exact">[^]*?<\/section>/g);
+  assert.match(contact, /data-cta="text" href="sms:\+14704703871\?body=/);
+  assert.match(contact, /data-cta="call" href="tel:\+14704703871"/);
+  assert.match(contact, /data-cta="book" rel="noreferrer" href="https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\//);
+  assert.match(words(contact), /Matt Beiling, licensed insurance agent based in Medina, Ohio\..*NPN 20440165\./);
+  const costs = part(/<section class="h-cost"[^]*?<\/section>/g);
+  assert.equal(costs.match(/<th scope="row">\d+<\/th>/g).length, 5);
+  assert.match(words(costs), /Reviewed December 2026\..*Your price depends on your exact age, health, tobacco use, state and insurer\./);
+  const pair = words(part(/<table class="pair"[^]*?<\/table>/g));
+  for (const line of ['15 to 30 years, then it ends', 'Usually available, at a higher price', 'Hard to get', 'Critical period coverage, a whole life policy']) assert.ok(pair.includes(line), line);
 });

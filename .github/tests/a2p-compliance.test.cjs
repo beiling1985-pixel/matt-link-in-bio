@@ -55,6 +55,18 @@ test('both sitemaps list both pages once, in the same order', () => {
   for (const p of ['privacy/', 'sms-terms/']) assert.equal(xml.filter(u => u === HOST + p).length, 1, p);
 });
 
-test('home sticky price bar, disclosures and footer match origin/main', t => {
-  require('./home-guard.cjs')(t, /<div class="bar"[^]*$/g);
+test('home keeps its sticky price bar, required disclosures and policy links', () => {
+  const { html, part, words } = require('./home-guard.cjs');
+  assert.match(html, /<div class="bar" inert><a class="go press" href="price\/">Check my price<\/a><\/div>\s*<footer>/);
+  const footer = part(/<footer>[^]*<\/footer>/g);
+  has(words(footer), [
+    'Matthew Beiling, licensed insurance agent, national producer number 20440165.',
+    'General information, not legal, tax or medical advice, and not an offer of insurance.',
+    "Beiling Agency isn't connected to your mortgage lender or any government agency.",
+    'Prices are estimates, not quotes. Coverage, prices and eligibility depend on the insurer, product, state, age and health, and require approval.',
+    'Policies have exclusions and limits, and some pay less in the first two years. If this site and your policy disagree, the policy controls.',
+    'If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.'
+  ]);
+  for (const href of ['privacy/', 'sms-terms/', 'text-us/', 'privacy.html', 'terms.html', 'license.html', 'free-resources.html', 'matt-beiling.html', 'mailto:beiling' + '1985@gmail.com'])
+    assert.ok(footer.includes(`href="${href}"`), href);
 });

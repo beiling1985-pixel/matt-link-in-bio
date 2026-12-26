@@ -1,16 +1,16 @@
-// Compare the existing flow in sections so adding a trust panel doesn't
-// invalidate unrelated article, disclosure and navigation checks.
-const { spawnSync } = require('node:child_process');
+// Shared reading of the home page for the tests that guard its links, disclosures and facts.
+// They check what the page must always say and link to, so its design can change without them.
 const { readFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
-const cwd = require('node:path').join(__dirname, '../..');
-const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8' });
+const html = readFileSync(require('node:path').join(__dirname, '../../index.html'), 'utf8');
 
-module.exports = (t, pattern) => {
-  if (git('rev-parse', '--verify', '--quiet', 'origin/main').status !== 0) return t.skip('origin/main is not available in this checkout');
-  const main = git('show', 'origin/main:index.html');
-  assert.equal(main.status, 0, main.stderr);
-  const current = readFileSync(cwd + '/index.html', 'utf8');
-  assert.match(current, pattern);
-  assert.deepEqual(current.match(pattern), main.stdout.match(pattern));
+// The one block of the page that matches.
+const part = pattern => {
+  const found = html.match(pattern) || [];
+  assert.equal(found.length, 1, 'index.html should have exactly one ' + pattern);
+  return found[0];
 };
+const words = s => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/[‘’]/g, "'").replace(/\s+/g, ' ').replace(/ ([.,?])/g, '$1').trim();
+const links = s => [...s.matchAll(/<a\b[^>]*?\shref="([^"]+)"/g)].map(m => m[1]);
+
+module.exports = { html, part, words, links };
