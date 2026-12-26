@@ -83,6 +83,8 @@ https://beilingagency.com/local/cleveland-oh/
 https://beilingagency.com/local/akron-oh/
 https://beilingagency.com/local/columbus-oh/
 https://beilingagency.com/local/cincinnati-oh/
+https://beilingagency.com/local/stark-county-oh/
+https://beilingagency.com/local/hamilton-county-oh/
 https://beilingagency.com/local/atlanta-ga/
 https://beilingagency.com/local/savannah-ga/
 https://beilingagency.com/local/charlotte-nc/
@@ -91,6 +93,7 @@ https://beilingagency.com/local/charleston-sc/
 https://beilingagency.com/local/columbia-sc/
 https://beilingagency.com/local/nashville-tn/
 https://beilingagency.com/local/knoxville-tn/
+https://beilingagency.com/local/rutherford-county-tn/
 https://beilingagency.com/local/louisville-ky/
 https://beilingagency.com/local/lexington-ky/
 https://beilingagency.com/local/indianapolis-in/

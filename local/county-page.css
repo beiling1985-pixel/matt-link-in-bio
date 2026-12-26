@@ -1,0 +1,110 @@
+/* The dedicated county pages only (local/*-county-*). Loads after site.css.
+   Same paper, ink and serif as the home page, but the typeface is served from our own fonts folder. */
+@font-face{font-family:Fraunces;font-display:swap;font-weight:100 900;src:url('../fonts/fraunces.woff2') format('woff2')}
+:root{--paper:#f6f2ea;--sheet:#fbf9f4;--stone:#e8e1d2;--ink:#13241f;--soft-ink:#46564e;--quiet:var(--soft-ink);--emerald:#0b5a45;--brass:#b5863d;--glow:#e3bd78;--lamp:#e3bd78;
+ --rule:rgba(19,36,31,.16);--rule-ink:rgba(19,36,31,.6);--rule-night:rgba(246,242,234,.18);
+ --serif:Fraunces,Georgia,"Times New Roman",serif;
+ --pad:max(clamp(20px,5vw,88px),calc((100vw - 1440px)/2));--air:clamp(64px,8vw,128px)}
+html{background:var(--ink)}
+body{background:var(--paper);color:var(--ink)}
+::selection{background:var(--emerald);color:#fff}
+:focus-visible{outline:2px solid var(--emerald);outline-offset:4px}
+:is(.ask,footer,.bar) :focus-visible{outline-color:var(--glow)}
+h1,h2,h3{font-family:var(--serif);font-stretch:100%;font-weight:400;letter-spacing:-.022em}
+main h2{font-size:clamp(33px,3.7vw,58px);line-height:1.06}
+/* Mona's tabular zeros are slashed, which reads as a strike-through in prices, so columns use the serif's. */
+.site .tel,dl{font-variant-numeric:lining-nums}
+.cty-ledger td.n,.cty-owe td.n{font-family:var(--serif);font-size:20px;font-variant-numeric:tabular-nums lining-nums}
+main p a,.cty-say a:not(.go){color:var(--emerald);font-weight:600;text-decoration-thickness:1px;text-underline-offset:.24em}
+
+/* Header and buttons */
+.site{padding:max(12px,env(safe-area-inset-top)) var(--pad) 12px;border-bottom:1px solid var(--rule)}
+.brand{font:500 21px/1 var(--serif);letter-spacing:-.02em}
+.top .tel{text-decoration:none}
+.burger,#menu .shut{border:1px solid var(--rule-ink);border-radius:2px;background:none}
+#menu{background:var(--paper);color:var(--ink)}#menu a:not(.go){border-color:var(--rule)}
+.go,.ways a{border-radius:2px}
+.go,.cty-hero .go{width:auto;max-width:max-content;margin:0;padding-inline:30px;background:var(--ink);color:var(--sheet);font-size:18px}
+.cty-plain{display:inline-flex;align-items:center;min-height:60px;padding:12px 26px;border:1px solid var(--rule-ink);border-radius:2px;font-weight:650;text-decoration:none}
+
+/* Opening: the headline, and the county's figures on one ruled sheet */
+.cty-hero{display:grid;gap:44px;padding:calc(max(12px,env(safe-area-inset-top)) + 84px) var(--pad) var(--air)}
+.crumbs{color:var(--soft-ink)}
+.cty-hero h1{margin:10px 0 0;padding:0;font-size:clamp(41px,5.5vw,86px);line-height:1;font-weight:380;letter-spacing:-.03em}
+.cty-hero .ba-trust{margin-top:20px;color:var(--soft-ink);font-size:16px}
+.cty-hero .lead{margin-top:14px;max-width:34em;font-size:clamp(18.5px,1.4vw,21px);line-height:1.5}
+.cty-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.cty-hero .under{margin-top:14px;font-size:16px;color:var(--soft-ink)}
+.cty-sheet{align-self:end;padding:clamp(22px,2.6vw,40px);background:var(--sheet);border:1px solid var(--rule);border-top:3px solid var(--ink)}
+.cty-sheet h2{font-size:clamp(23px,1.8vw,28px);line-height:1.15}
+.cty-sheet dl{margin:18px 0 0}
+.cty-sheet dl>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px;padding:13px 0;border-top:1px solid var(--rule)}
+.cty-sheet dt{color:var(--soft-ink);font-size:16px}
+.cty-sheet dd{margin:0;font-weight:620;font-size:17px}
+.cty-sheet .cty-big{display:block;padding:14px 0 16px}
+.cty-big dd{font:380 clamp(58px,6.2vw,96px)/1 var(--serif);letter-spacing:-.04em;color:var(--emerald)}
+.cty-sheet p,.cty-note{font-size:15px;line-height:1.55;color:var(--soft-ink)}.cty-sheet p{padding-top:14px;border-top:1px solid var(--rule)}
+
+/* Reading sections */
+.cty-sec{display:grid;gap:28px;padding:var(--air) var(--pad);border-top:1px solid var(--rule)}
+.cty-sheeted{background:var(--sheet)}.cty-stone{background:var(--stone)}
+.cty-say{max-width:64ch;font-size:18px;line-height:1.62}.cty-say>*+*{margin-top:16px}
+.cty-say ul{padding-left:1.1em}.cty-say li+li{margin-top:8px}.cty-say li::marker{color:var(--brass)}
+.cty-note{margin-top:18px;max-width:74ch}.cty-note+.cty-note{margin-top:8px}
+
+/* The price ledger. Every row prints its number, so the drawing on the right is only a second way to read it. */
+.cty-ledger caption,.cty-owe caption{padding-bottom:14px;font-size:16px;color:var(--soft-ink)}
+.cty-ledger th,.cty-ledger td,.cty-owe th,.cty-owe td{padding:17px 16px 17px 0;border-top:1px solid var(--rule);text-align:left;font-weight:450;vertical-align:middle;line-height:1.25}
+.cty-ledger thead th,.cty-owe thead th{padding-block:0 10px;border:0;font-size:15px;font-weight:620;color:var(--soft-ink);vertical-align:bottom}
+.cty-ledger tbody tr:last-child>*,.cty-owe tbody tr:last-child>*{border-bottom:1px solid var(--rule)}
+.cty-ledger tbody th b{display:block;font:400 clamp(21px,1.9vw,28px)/1.1 var(--serif);letter-spacing:-.01em}
+.cty-ledger tbody th span{display:block;margin-top:4px;font-size:15px;color:var(--soft-ink)}
+.cty-ledger .n,.cty-owe .n{text-align:right;white-space:nowrap}.cty-ledger td.n:nth-child(3),.cty-owe td.n:last-child{font-weight:650}
+.cty-ledger .cty-plot{position:relative;width:46%;padding:0}
+.cty-ledger thead .cty-plot span{position:absolute;bottom:10px;transform:translateX(-50%);font-weight:500;font-size:14px;white-space:nowrap}
+.cty-ledger thead .cty-plot span:first-child{transform:none}.cty-ledger thead .cty-plot span:last-child{transform:translateX(-100%)}
+.cty-band,.cty-mid,.cty-dot{position:absolute}
+.cty-band{top:0;bottom:0;background:rgba(11,90,69,.1)}
+.cty-mid{top:0;bottom:0;width:0;border-left:1.5px dashed var(--soft-ink)}
+.cty-dot{top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--emerald);box-shadow:0 0 0 2px var(--sheet)}
+.cty-key{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:16px;font-size:15px;color:var(--soft-ink)}
+.cty-key span{display:inline-flex;align-items:center;gap:9px}.cty-key i{position:static;flex:none;display:block}
+.cty-key .cty-band{width:24px;height:16px}.cty-key .cty-mid{height:16px}.cty-key .cty-dot{margin:0}
+
+/* Matt, then questions and nearby pages */
+.ask{background:var(--ink);color:var(--paper)}.ask p,.ask .who{color:#cfd6cd}.ask p a{color:var(--glow)}
+.ask h3{font-size:25px}.ask>div{padding-inline:var(--pad)}
+.ways a{border:1px solid var(--rule-night)}.ways a:first-child{background:var(--paper);color:var(--ink)}
+.kinds{padding:var(--air) var(--pad);background:var(--paper)}
+.kinds h2:not(:first-child){margin-top:var(--air)}
+.faq,details{border-color:var(--rule)}.faq{max-width:none}
+summary{min-height:70px;padding:16px 0;font:400 clamp(21px,1.6vw,25px)/1.25 var(--serif);letter-spacing:-.012em}
+summary::after{width:15px;height:15px;background-size:100% 1.5px,1.5px 100%}
+details p{padding-bottom:24px;color:var(--soft-ink)}
+.kinds .rows,.kinds .rows a{border-color:var(--rule)}.kinds .rows span{color:var(--soft-ink)}
+.rows b{font:400 clamp(22px,1.8vw,28px)/1.15 var(--serif);text-decoration-color:var(--brass);text-decoration-thickness:1px}
+footer{padding-inline:var(--pad);background:var(--ink)}
+.cty-reach{font-size:17px}
+.bar{background:var(--ink)}
+.fx :is(.analytics-choice,.analytics-change){background:var(--paper);color:var(--soft-ink);border-color:var(--rule)}
+.fx .analytics-choice button,.fx .analytics-change{color:var(--ink)}
+
+@media(max-width:679px){
+ .cty-ledger th,.cty-ledger td{padding-right:10px}.cty-ledger th:nth-child(3),.cty-ledger td:nth-child(3){padding-right:0}
+ /* Too narrow to draw a scale; every number is already in the row. */
+ .cty-ledger .cty-plot,.cty-key{display:none}
+ .cty-hero .cty-acts>a{flex:1 1 100%;justify-content:center;max-width:none}
+}
+@media(min-width:680px){.rows a{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}}
+@media(min-width:960px){
+ .site{padding-block:16px}
+ .cty-hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:6vw;padding-top:132px}
+ .cty-sec{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px 7vw}
+ .cty-wide{grid-column:1/-1;margin-top:12px}
+}
+@media(min-width:1000px){#menu{background:none}}
+@media(hover:hover) and (pointer:fine){
+ .go:not(:disabled):hover{background:var(--emerald);color:#fff}.cty-plain:hover{background:rgba(19,36,31,.07)}
+ .ways a:hover{background:var(--glow);color:var(--ink)}summary:hover,.kinds .rows a:hover b{color:var(--emerald)}
+}
+@media print{.cty-hero{display:block;padding:0}.cty-acts,.under{display:none}.cty-sec{display:block;padding:16px 0}.cty-sheet{margin-top:16px}}
