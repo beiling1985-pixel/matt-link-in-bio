@@ -84,13 +84,16 @@ test('texts go to the right number and never carry private details', () => {
   }
 });
 
-test('nothing on a page can phone home, and entries stay put', () => {
+test('only the dedicated submit script may transmit form entries', () => {
   for (const f of pages) {
     const html = read(f), csp = attr(html, /Content-Security-Policy" content="([^"]*)"/); assert.match(csp, /form-action 'none'/, f); assert.match(csp, /object-src 'none'/, f);
     for (const [, src] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) assert.doesNotMatch(src, /^(https?:)?\/\//, f);
     assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))/, f + ' has an inline script');
   }
-  for (const js of ['site.js', 'find.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js', 'text-us/text-us.js', 'quote-request.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
+  const find = read('find.js');
+  assert.doesNotMatch(find, /fetch\(|sendBeacon|XMLHttpRequest|localStorage/);
+  assert.deepEqual(find.match(/sessionStorage[^,)]*/g), ["sessionStorage.getItem('ba:attr:v1'", "sessionStorage.setItem('ba:attr:v1'"]);
+  for (const js of ['site.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js', 'text-us/text-us.js', 'quote-request.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
   assert.match(read('index.html'), /google-site-verification/);
 });
 

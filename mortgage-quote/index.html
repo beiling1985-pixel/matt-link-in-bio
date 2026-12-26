@@ -2,7 +2,7 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.clarity.ms https://*.clarity.ms; connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check https://icl-agent-api.onrender.com/v1/public/site-count; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' https://www.clarity.ms https://*.clarity.ms; connect-src https://*.clarity.ms https://icl-agent-api.onrender.com/v1/public/price-check https://icl-agent-api.onrender.com/v1/public/web-quote-intake https://icl-agent-api.onrender.com/v1/public/site-count; object-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mortgage Protection Quote for Homeowners | Beiling Agency</title>
 <meta name="description" content="Request a mortgage protection quote from Matt Beiling, a licensed independent life insurance broker. One broker, several insurers, no spam calls. 10 states.">
@@ -34,6 +34,7 @@
 <script defer src="../agency-privacy.js?v=4"></script>
 <script defer src="../site.js?v=3"></script>
 <script defer src="../text-us/text-us.js"></script>
+<script defer src="../quote-submit.js"></script>
 <script defer src="../quote-request.js"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"InsuranceAgency","@id":"https://beilingagency.com/#agency","name":"Beiling Agency","url":"https://beilingagency.com/","telephone":"+14704703871","logo":"https://beilingagency.com/agency.svg","image":"https://beilingagency.com/price/share.jpg","description":"Life insurance agency based in Medina, Ohio, for homeowners in Ohio, Georgia, North Carolina, South Carolina, Tennessee, Kentucky, Indiana, Michigan, Wisconsin and Texas. Mortgage protection, final expense, term and whole life insurance, living benefits and free policy reviews.","address":{"@type":"PostalAddress","addressLocality":"Medina","addressRegion":"OH","addressCountry":"US"},"areaServed":[{"@type":"State","name":"Ohio"},{"@type":"State","name":"Georgia"},{"@type":"State","name":"North Carolina"},{"@type":"State","name":"South Carolina"},{"@type":"State","name":"Tennessee"},{"@type":"State","name":"Kentucky"},{"@type":"State","name":"Indiana"},{"@type":"State","name":"Michigan"},{"@type":"State","name":"Wisconsin"},{"@type":"State","name":"Texas"}],"employee":{"@id":"https://beilingagency.com/matt-beiling.html#matt"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","name":"National Producer Number of Matt Beiling, licensed agent","value":"20440165"},"contactPoint":{"@type":"ContactPoint","telephone":"+14704703871","contactType":"Life insurance inquiries","url":"https://beilingagency.com/matt-beiling.html"},"knowsAbout":["Mortgage protection insurance","Critical period coverage","Final expense insurance","Term life insurance","Whole life insurance","Living benefits life insurance","Life insurance policy reviews"]},{"@type":"Person","@id":"https://beilingagency.com/matt-beiling.html#matt","name":"Matt Beiling","url":"https://beilingagency.com/matt-beiling.html","image":"https://beilingagency.com/matt-original.jpg","jobTitle":"Licensed life insurance agent","worksFor":{"@id":"https://beilingagency.com/#agency"},"hasCredential":{"@type":"EducationalOccupationalCredential","credentialCategory":"license","name":"Insurance producer license","url":"https://beilingagency.com/license.html"},"identifier":{"@type":"PropertyValue","propertyID":"NPN","value":"20440165"}},{"@type":"WebSite","@id":"https://beilingagency.com/#site","url":"https://beilingagency.com/","name":"Beiling Agency","publisher":{"@id":"https://beilingagency.com/#agency"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://beilingagency.com/mortgage-quote/#page","url":"https://beilingagency.com/mortgage-quote/","name":"Mortgage Protection Quote for Homeowners | Beiling Agency","description":"Request a mortgage protection quote from Matt Beiling, a licensed independent life insurance broker. One broker, several insurers, no spam calls. 10 states.","inLanguage":"en-US","isPartOf":{"@id":"https://beilingagency.com/#site"},"about":{"@id":"https://beilingagency.com/#agency"},"publisher":{"@id":"https://beilingagency.com/#agency"},"dateModified":"2026-12-26","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://beilingagency.com/"},{"@type":"ListItem","position":2,"name":"Mortgage protection quote","item":"https://beilingagency.com/mortgage-quote/"}]}},{"@type":"FAQPage","@id":"https://beilingagency.com/mortgage-quote/#faq","mainEntity":[{"@type":"Question","name":"Are you with my mortgage company?","acceptedAnswer":{"@type":"Answer","text":"No. Beiling Agency is independent and isn’t affiliated with your mortgage lender or any government agency."}},{"@type":"Question","name":"How many people will call me?","acceptedAnswer":{"@type":"Answer","text":"One licensed broker, Matt Beiling, handles your request. We don’t sell your information to other agents."}},{"@type":"Question","name":"Do I need a medical exam?","acceptedAnswer":{"@type":"Answer","text":"Many policies don’t need one, but most ask health questions. It depends on your age, your health, the insurer and how much coverage you want."}},{"@type":"Question","name":"What does a quote cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing. You can compare the options and decide not to buy."}}]}]}</script>
 </head>
@@ -56,9 +57,10 @@
 <section class="q-box" id="next"><h2>What Happens Next — Zero Spam Calls</h2>
 <ol class="steps3"><li><b>Request your custom range</b>Tell us your state, your age range and about how much you owe.</li><li><b>One licensed broker shops top carriers for you</b>Matt compares options from several insurers. We don’t sell your information.</li><li><b>Compare options in 10 minutes with zero pressure</b>Go over them on a short call. Pick one, or don’t.</li></ol></section>
 <section class="sec full" id="exact"><h2>Request your mortgage protection quote</h2>
-<p class="q-next">Fill this out, then send us the message it prepares by text or email.</p>
+<p class="q-next" id="deliveryIntro">Fill this out, then send us the message it prepares by text or email.</p>
 <noscript><p class="short t-note">This form needs JavaScript. You can ask for a quote by calling or texting <a href="tel:+14704703871">470-470-3871</a>, or by emailing <a href="mailto:beiling1985@gmail.com">beiling1985@gmail.com</a>.</p></noscript>
 <form id="quoteForm" class="t-form" data-quote="mortgage" novalidate data-clarity-mask="true">
+<input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" hidden>
 <label class="field" for="qrName">Name<input type="text" id="qrName" name="name" autocomplete="name" required maxlength="80" aria-describedby="nameError"></label>
 <span class="t-error" id="nameError" aria-live="polite"></span>
 <label class="field" for="qrPhone">Mobile phone<input type="tel" id="qrPhone" name="phone" autocomplete="tel" inputmode="tel" required maxlength="20" aria-describedby="phoneError"></label>
@@ -78,9 +80,17 @@
 <button type="submit" id="quoteButton" class="go press" disabled>Continue</button>
 <p class="small t-note">This is a request for a life insurance quote, and a licensed agent may contact you about it. Consent to receive texts is not a condition of any purchase. Message frequency varies. Message and data rates may apply. Please don’t add health or account details.</p>
 </form>
+<div id="quoteSent" class="t-done" data-clarity-mask="true" hidden>
+<h3 id="sentTitle" tabindex="-1"></h3>
+<p id="sentInfo"></p>
+<div class="ways"><a class="press" id="sentCall" href="tel:+14704703871">Call our team</a>
+<a class="press" rel="noreferrer" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true">Pick a time instead</a></div>
+<p>Prefer texting? <a id="sentText" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20just%20sent%20the%20quote%20form.">Text our team</a></p>
+</div>
 <div id="quoteDone" class="t-done" data-clarity-mask="true" hidden>
 <h3 id="quoteTitle" tabindex="-1">Your quote request is ready to send</h3>
-<p>One step left. Nothing has been sent yet. Send us this message and Matt can start on your quote.</p>
+<p id="deliveryHelp" hidden>Our form couldn't reach Matt just now. Tap <strong>Send by text</strong> so your request gets to him. It's already written for you.</p>
+<p id="manualHelp">One step left. Nothing has been sent yet. Send us this message and Matt can start on your quote.</p>
 <p id="quoteMessage" class="t-message"></p>
 <div class="ways">
 <a class="press" id="sendText" data-cta="quote-text" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%27d%20like%20a%20mortgage%20protection%20quote.">Send by text</a>

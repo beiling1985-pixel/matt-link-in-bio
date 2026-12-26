@@ -1,5 +1,4 @@
-// Checks a quote form and writes the message the visitor sends us. These pages have no server: nothing is saved or sent from here.
-// Load text-us/text-us.js first. The phone rules and licensed states come from there, so all three forms agree.
+// Load text-us/text-us.js first. The phone rules and licensed states come from there, so all four forms agree.
 const QUOTE_REQUEST = (() => {
 'use strict';
 const KINDS = {
@@ -27,7 +26,16 @@ function check(kind, input) {
     'I agree to appointment reminder, policy service and quote follow-up texts: ' + yes(input.service) + '\n' +
     'I agree to optional coverage tips and check-in texts: ' + yes(input.marketing) };
 }
-return { KINDS, check };
+function checkPrice(input) {
+  const { errors, name, number } = TEXT_OPT_IN.contact(input);
+  if (Object.keys(errors).length) return { ok: false, errors };
+  const { goal } = input.price_context;
+  return { ok: true, message: 'Hi Beiling Agency, this is ' + name + '. I used your price tool. Can you get me an exact price for ' + goal + '?\n' +
+    'Mobile: ' + number + '\nState: ' + TEXT_OPT_IN.STATES[input.state] + '\n' +
+    'I agree to appointment reminder, policy service and quote follow-up texts: ' + (input.service ? 'YES' : 'NO') + '\n' +
+    'I agree to optional coverage tips and check-in texts: ' + (input.marketing ? 'YES' : 'NO') };
+}
+return { KINDS, check, checkPrice };
 })();
 
 if (typeof document !== 'undefined') (() => {
@@ -37,7 +45,8 @@ if (typeof document !== 'undefined') (() => {
   const kind = form.dataset.quote, send = $('sendText'), mail = $('sendEmail'), say = $('copyStatus');
   const smsTo = send.href.split('?')[0], mailTo = mail.href.split('?')[0];
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const field = { name: $('qrName'), phone: $('qrPhone'), state: $('qrState'), amount: $('qrAmount'), age: $('qrAge') };
+  const field = { name: $('qrName'), phone: $('qrPhone'), state: $('qrState') };
+  if (kind !== 'price') Object.assign(field, { amount: $('qrAmount'), age: $('qrAge') });
 
   function mark(key, text) {
     $(key + 'Error').textContent = text || '';
@@ -45,20 +54,28 @@ if (typeof document !== 'undefined') (() => {
   }
   for (const key of Object.keys(field)) field[key].addEventListener('input', () => mark(key));
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     const input = { service: $('qrService').checked, marketing: $('qrMarketing').checked };
     for (const key of Object.keys(field)) input[key] = field[key].value;
-    const result = QUOTE_REQUEST.check(kind, input);
+    if (kind === 'price') Object.assign(input, form.priceSelection);
+    const result = kind === 'price' ? QUOTE_REQUEST.checkPrice(input) : QUOTE_REQUEST.check(kind, input);
     for (const key of Object.keys(field)) mark(key, result.errors?.[key]);
     if (!result.ok) return field[Object.keys(field).find(key => result.errors[key])].focus();
-    const body = encodeURIComponent(result.message);
-    $('quoteMessage').textContent = result.message;
+    if (typeof QUOTE_SUBMIT !== 'undefined' && QUOTE_SUBMIT.enabled) {
+      if (await QUOTE_SUBMIT.submit(kind, input, form, $('quoteButton'), field, mark, apple)) return;
+    }
+    showFallback(result.message);
+  });
+
+  function showFallback(message) {
+    const body = encodeURIComponent(message);
+    $('quoteMessage').textContent = message;
     send.href = smsTo + (apple ? '&' : '?') + 'body=' + body;
-    mail.href = mailTo + '?subject=' + encodeURIComponent(QUOTE_REQUEST.KINDS[kind].subject) + '&body=' + body;
+    mail.href = mailTo + '?subject=' + encodeURIComponent(kind === 'price' ? 'Exact price request' : QUOTE_REQUEST.KINDS[kind].subject) + '&body=' + body;
     say.textContent = '';
     form.hidden = true; done.hidden = false; $('quoteTitle').focus();
-  });
+  }
   // These links already carry the visitor's own message, so the site's contact chooser must not replace it.
   for (const link of [send, mail]) link.addEventListener('click', event => event.stopPropagation());
   $('copyQuote').addEventListener('click', async () => {

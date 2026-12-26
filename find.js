@@ -1,9 +1,26 @@
+// First-touch attribution for a form the visitor chooses to send. Stays in this tab; nothing is sent from here.
+(() => {
+  try {
+    if (sessionStorage.getItem('ba:attr:v1')) return;
+    const p = new URLSearchParams(location.search);
+    const clean = v => { v = (v || '').trim().toLowerCase().slice(0, 100); return /^[a-z0-9._~ -]+$/.test(v) ? v : null; };
+    let ref = null;
+    try { const r = new URL(document.referrer); if (r.origin !== location.origin) ref = r.origin + r.pathname; } catch { /* no referrer */ }
+    sessionStorage.setItem('ba:attr:v1', JSON.stringify({
+      utm_source: clean(p.get('utm_source')), utm_medium: clean(p.get('utm_medium')), utm_campaign: clean(p.get('utm_campaign')),
+      utm_content: clean(p.get('utm_content')), utm_term: clean(p.get('utm_term')),
+      landing_path: location.pathname.slice(0, 200), referrer: ref ? ref.slice(0, 200) : null,
+      first_seen_at: new Date().toISOString()
+    }));
+  } catch { /* private mode: the form still works without it */ }
+})();
+
 (() => {
   'use strict';
   // A shared link can identify its distribution channel, never a visitor.
   const labels = new Map([
     ['text','a text'], ['email','an email'], ['facebook-reel','Facebook Reels'], ['instagram-reel','Instagram Reels'], ['facebook', 'Facebook'], ['instagram', 'Instagram'], ['linkedin', 'LinkedIn'],
-    ['youtube', 'YouTube'], ['partner', 'a referral'], ['newsletter', 'a newsletter'],
+    ['tiktok','TikTok'], ['tiktok-bio','TikTok'], ['youtube', 'YouTube'], ['partner', 'a referral'], ['newsletter', 'a newsletter'],
     ['chatgpt.com', 'ChatGPT'], ['bing', 'Bing'], ['google', 'Google']
   ]);
   const source = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();

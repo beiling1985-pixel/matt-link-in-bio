@@ -99,7 +99,7 @@ test('entries stay on the page', () => {
   const policy = page.match(/Content-Security-Policy" content="([^"]*)"/)[1];
   assert.match(policy, /script-src 'self';/);
   const api = 'https://icl-agent-api.onrender.com/v1/public/';
-  assert.equal(policy.match(/connect-src ([^;]+);/)[1], api+'price-check '+api+'site-count');
+  assert.equal(policy.match(/connect-src ([^;]+);/)[1], api+'price-check '+api+'web-quote-intake '+api+'site-count');
   assert.match(page, /<body[^>]*data-recording="off"/);
   assert.doesNotMatch(ui, /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage|location\.(href|search)\s*=/);
   assert.match(read('agency-privacy.js'), /dataset\.recording === 'off'/);

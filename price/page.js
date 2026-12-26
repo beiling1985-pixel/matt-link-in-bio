@@ -1,5 +1,5 @@
 // The mortgage price page: one question at a time, then the lights come on with a price.
-// Answers stay in this tab and are never sent anywhere.
+// Health, sex and tobacco answers stay in this tab.
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)];
@@ -53,6 +53,7 @@
 
   function question(dir) {
     const id = now(), a = ASK[id], last = edit || at === path.length - 1;
+    $('priceRequest').hidden = true;
     tool.dataset.view = 'ask'; tool.dataset.step = edit || extra ? 'more' : at ? 'on' : 'first';
     $('q').textContent = a.q; $('far').textContent = '';
     $('hint').textContent = id === 'payment' && refused ? whyNot() + ' One more question.' : a.hint || '';
@@ -145,7 +146,7 @@
     payment: () => money(me.payment) + ' payment', owed: () => money(me.owed) + ' owed', years: () => me.years === '15' ? '15 years or less' : me.years + ' years left', term: () => 'For ' + me.term + ' years', age: () => 'Age ' + me.age,
     sex: () => me.sex === 'F' ? 'Woman' : 'Man', tobacco: () => me.tobacco === 'T' ? 'Tobacco' : 'No tobacco', health: () => ({ good: 'Good health', some: 'Okay health', major: 'Major condition' })[me.health] };
   const PENCIL = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.3 1.7a1.6 1.6 0 0 1 2.3 0l.7.7a1.6 1.6 0 0 1 0 2.3l-8.6 8.6-3.9.9.9-3.9z" fill="currentColor"/></svg>';
-  const drafts = all('a[href^="sms:"]').map(a => [a, a.getAttribute('href').split('?')[0], new URL(a.href).searchParams.get('body')]);
+  const drafts = all('a[href^="sms:"]').filter(a => !a.closest('#priceRequest')).map(a => [a, a.getAttribute('href').split('?')[0], new URL(a.href).searchParams.get('body')]);
 
   function show(first) {
     tool.dataset.view = 'show';
@@ -178,6 +179,12 @@
     $('chips').innerHTML = NEEDS[mode].concat('age', 'sex', 'tobacco', 'health').map(id => '<button type="button" class="chip press" data-id="' + id + '" aria-label="Change: ' + CHIP[id]() + '">' + CHIP[id]() + PENCIL + '</button>').join('');
     house.light(mode, x, i, columns, first);
     const want = WANT[x.id] || WANT[mode];
+    // Only the displayed selection and age may accompany a request.
+    $('quoteForm').priceSelection = {
+      amount: x.name, age: p.age,
+      price_context: { goal: want, range: span(x.range), ...(years ? { years } : {}) }
+    };
+    $('priceRequest').hidden = typeof QUOTE_REQUEST === 'undefined' || typeof TEXT_OPT_IN === 'undefined';
     $('else').innerHTML = (home ? [['final', 'Funeral and final bills'], ['family', 'Money for my family']] : [['pay', 'House payments'], ['loan', 'The mortgage']]).map(([m, name]) => '<button type="button" class="chip press" data-mode="' + m + '">' + name + '</button>').join('');
     for (const [a, line, body] of drafts) a.setAttribute('href', line + '?body=' + encodeURIComponent(body.replace('an exact price?', 'an exact price for ' + want + '?')));
     $('want').textContent = 'Get the exact price for ' + want.replace('my ', 'your ').replace('I can', 'you can');

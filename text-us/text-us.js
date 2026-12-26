@@ -1,4 +1,3 @@
-// Checks the opt-in form and writes the message the visitor sends us. This page has no server: nothing is saved or sent from here.
 const TEXT_OPT_IN = (() => {
 'use strict';
 const STATES = { OH: 'Ohio', GA: 'Georgia', NC: 'North Carolina', SC: 'South Carolina', TN: 'Tennessee', KY: 'Kentucky', IN: 'Indiana', MI: 'Michigan', WI: 'Wisconsin', TX: 'Texas' };
@@ -12,11 +11,16 @@ function phone(value) {
   return m ? m.slice(1).join('-') : null;
 }
 
-function check(input) {
+function contact(input) {
   const errors = {}, name = String(input.name ?? '').replace(/\s+/g, ' ').trim(), number = phone(input.phone);
   if (!/\p{L}/u.test(name) || name.length > 80) errors.name = 'Enter your name.';
   if (!number) errors.phone = 'Enter a 10-digit US mobile number, like 330-555-0100.';
   if (!Object.hasOwn(STATES, input.state)) errors.state = 'Choose your state.';
+  return { errors, name, number };
+}
+
+function check(input) {
+  const { errors, name, number } = contact(input);
   if (!INTERESTS.includes(input.interest)) errors.interest = 'Choose what you’d like to talk about.';
   // Each consent stands alone, so neither box is ever forced. With neither, there is nothing to opt in to.
   if (input.service !== true && input.marketing !== true) errors.consent = 'Check at least one box to get texts from us. If you’d rather not, you can call us instead.';
@@ -27,7 +31,7 @@ function check(input) {
     'I agree to appointment reminder, policy service and quote follow-up texts: ' + yes(input.service) + '\n' +
     'I agree to optional coverage tips and check-in texts: ' + yes(input.marketing) };
 }
-return { STATES, INTERESTS, phone, check };
+return { STATES, INTERESTS, phone, contact, check };
 })();
 
 if (typeof document !== 'undefined') (() => {
@@ -46,18 +50,26 @@ if (typeof document !== 'undefined') (() => {
   }
   for (const key of Object.keys(field)) for (const el of key === 'consent' ? boxes : [field[key]]) el.addEventListener('input', () => mark(key));
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    const result = TEXT_OPT_IN.check({ name: field.name.value, phone: field.phone.value, state: field.state.value, interest: field.interest.value, service: boxes[0].checked, marketing: boxes[1].checked });
+    const input = { name: field.name.value, phone: field.phone.value, state: field.state.value, interest: field.interest.value, service: boxes[0].checked, marketing: boxes[1].checked };
+    const result = TEXT_OPT_IN.check(input);
     for (const key of Object.keys(field)) mark(key, result.errors?.[key]);
     if (!result.ok) return field[Object.keys(field).find(key => result.errors[key])].focus();
-    const body = encodeURIComponent(result.message);
-    $('optInMessage').textContent = result.message;
+    if (typeof QUOTE_SUBMIT !== 'undefined' && QUOTE_SUBMIT.enabled) {
+      if (await QUOTE_SUBMIT.submit('text_us', input, form, $('optInButton'), field, mark, apple)) return;
+    }
+    showFallback(result.message);
+  });
+
+  function showFallback(message) {
+    const body = encodeURIComponent(message);
+    $('optInMessage').textContent = message;
     send.href = smsTo + (apple ? '&' : '?') + 'body=' + body;
     mail.href = mailTo + '?subject=' + encodeURIComponent('Text message opt-in') + '&body=' + body;
     say.textContent = '';
     form.hidden = true; done.hidden = false; $('optInTitle').focus();
-  });
+  }
   // These links already carry the visitor's own message, so the site's contact chooser must not replace it.
   for (const link of [send, mail]) link.addEventListener('click', event => event.stopPropagation());
   $('copyOptIn').addEventListener('click', async () => {
