@@ -48,7 +48,7 @@ const slugs = Object.keys(STATES);
 
 test('the hub links to all ten articles, and each one links back', () => {
   assert.ok(existsSync(join(root, HUB)));
-  assert.deepEqual(readdirSync(join(root, 'articles'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(), slugs.map(slugOf).sort());
+  assert.deepEqual(readdirSync(join(root, 'articles'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).filter(d => d.endsWith(slugOf(''))).sort(), slugs.map(slugOf).sort()); // comparison-articles.test.cjs guards the rest
   const hub = read(HUB), listed = graph(hub).find(n => n['@type'] === 'ItemList').itemListElement.map(i => i.url);
   assert.deepEqual(listed, slugs.map(s => `${HOST}articles/${slugOf(s)}/`));
   for (const s of slugs) {
