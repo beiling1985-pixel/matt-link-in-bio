@@ -6,7 +6,7 @@ const { runInNewContext, createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '../..'), path = f => join(root, f), read = f => readFileSync(path(f), 'utf8');
 const HOST = 'https://beilingagency.com/', PHONE = '+14704703871';
 const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html',
-  ...['states', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
+  ...['states', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us', 'mortgage-quote', 'final-expense-quote'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
 const isPublic = f => read(f).includes('class="fx"');                       // the shared design
 const pages = files.filter(isPublic), indexed = pages.filter(f => !/name="robots" content="noindex/.test(read(f)));
 const urlOf = f => HOST + f.replace(/(^|\/)index\.html$/, '$1');
@@ -90,7 +90,7 @@ test('nothing on a page can phone home, and entries stay put', () => {
     for (const [, src] of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) assert.doesNotMatch(src, /^(https?:)?\/\//, f);
     assert.doesNotMatch(html, /<script(?![^>]*(src=|ld\+json))/, f + ' has an inline script');
   }
-  for (const js of ['site.js', 'find.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js', 'text-us/text-us.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
+  for (const js of ['site.js', 'find.js', 'family-kit.js', 'family-cover.js', 'home-payment-planner.js', 'price/page.js', 'price/house.js', 'estimator/estimator.js', 'text-us/text-us.js', 'quote-request.js']) assert.doesNotMatch(read(js), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/, js);
   assert.match(read('index.html'), /google-site-verification/);
 });
 
