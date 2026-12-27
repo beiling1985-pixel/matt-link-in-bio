@@ -27,7 +27,7 @@ for (const f of [...learn, ...states, ...counties]) test(f + ': price link, part
   for (const t of ['Review', 'AggregateRating', 'Rating']) assert.ok(!found.includes(t), t);
   assert.doesNotMatch(html, /aggregateRating|reviewRating|reviewCount|ratingValue/i);
 
-  // A tag on this page reaches the price tool. Other links, and a page without a tag, stay as they were.
+  // A tag follows the price, guide and local journey. Other links and untagged visits stay unchanged.
   const visit = search => {
     const page = 'https://beilingagency.com/' + f, anchors = [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(m => {
       let href = new URL(m[1].replace(/&amp;/g, '&'), page).href;
@@ -37,7 +37,7 @@ for (const f of [...learn, ...states, ...counties]) test(f + ': price link, part
     return anchors;
   };
   for (const a of visit('?ref=canton-ask')) {
-    if (a.origin !== 'https://beilingagency.com' || a.pathname !== '/price/') { assert.equal(a.href, a.was); continue; }
+    if (a.origin !== 'https://beilingagency.com' || !/^\/(?:price|learn|local)(?:\/|$)/.test(a.pathname)) { assert.equal(a.href, a.was); continue; }
     assert.equal(new URL(a.href).searchParams.get('ref'), 'canton-ask');
     assert.equal(new URL(a.href).hash, new URL(a.was).hash);
   }
