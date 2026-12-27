@@ -1,4 +1,4 @@
-// Guards the three dedicated county pages. Run: node --test .github/tests/dedicated-county-pages.test.cjs
+// Guards the dedicated county pages. Run: node --test .github/tests/dedicated-county-pages.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
 const { readFileSync, existsSync } = require('node:fs');
 const { join, posix } = require('node:path');
@@ -16,6 +16,15 @@ const counties = [
     first: 'November 30, 2026', last: 'December 16, 2026', zips: [['45212', 14, 260000], ['45236', 11, 305000], ['45209', 9, 432000]] },
   { slug: 'rutherford-county-tn', county: 'Rutherford County', state: 'Tennessee', city: 'nashville-tn', sales: 154, median: 407500, p25: 319900, p75: 546700,
     first: 'November 27, 2026', last: 'December 18, 2026', zips: [['37128', 30, 423000], ['37129', 28, 482000], ['37167', 26, 352000]] },
+  { slug: 'licking-county-oh', county: 'Licking County', state: 'Ohio', city: 'columbus-oh', sales: 108, median: 317400, p25: 230000, p75: 416300,
+    first: 'November 30, 2026', last: 'December 23, 2026', zips: [['43055', 41, 233000], ['43062', 19, 370000], ['43023', 12, 433000]] },
+  { slug: 'montgomery-county-oh', county: 'Montgomery County', state: 'Ohio', city: 'cincinnati-oh', sales: 79, median: 245000, p25: 180100, p75: 385000,
+    first: 'November 30, 2026', last: 'December 18, 2026', zips: [['45458', 9, 465000], ['45424', 8, 260000], ['45429', 8, 337000]] },
+  { slug: 'lucas-county-oh', county: 'Lucas County', state: 'Ohio', city: 'detroit-mi', sales: 117, median: 189000, p25: 124000, p75: 265000,
+    first: 'November 30, 2026', last: 'December 14, 2026', zips: [['43613', 14, 175000], ['43560', 13, 352000], ['43615', 11, 230000]] },
+  // The source covers the City of Cleveland only, so the figures are labeled for the city and drawn on a lower scale.
+  { slug: 'cleveland-cuyahoga-county-oh', county: 'Cuyahoga County', group: 'City of Cleveland', area: 'city', scale: [50000, 250000], state: 'Ohio', city: 'cleveland-oh', sales: 126, median: 155000, p25: 91800, p75: 202500,
+    first: 'November 30, 2026', last: 'December 18, 2026', zips: [['44111', 23, 160000], ['44102', 16, 176000], ['44109', 16, 174000]] },
 ];
 
 for (const c of counties) {
@@ -52,7 +61,7 @@ for (const c of counties) {
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
     assert.equal(meta('og:url'), url);
     const title = html.match(/<title>(.*?)<\/title>/)[1];
-    assert.ok(title.includes(c.county));
+    assert.ok(title.includes(c.group ?? c.county));
     for (const k of ['og', 'twitter']) {
       assert.equal(meta(k + ':title'), title);
       assert.equal(meta(k + ':description'), meta('description'));
@@ -76,9 +85,12 @@ for (const c of counties) {
       `Sales reviewed ${c.sales} home sales to individual buyers`, `Closing dates ${c.first} to ${c.last}`]) assert.ok(sheet.includes(figure), figure);
     const ledger = main.match(/<table class="cty-ledger">.*?<\/table>/s)[0];
     const rows = [...ledger.matchAll(/<tr><th scope="row"><b>(.*?)<\/b>.*?<td class="n">(.*?)<\/td><td class="n">(.*?)<\/td>/g)].map(m => m.slice(1));
-    assert.deepEqual(rows, [[c.county, String(c.sales), usd(c.median)], ...c.zips.map(([zip, n, price]) => [zip, String(n), usd(price)])]);
-    // The drawing uses the same numbers, on a $100,000 to $600,000 scale.
-    const at = n => ((n - 100000) / 5000).toFixed(2) + '%';
+    assert.deepEqual(rows, [[c.group ?? c.county, String(c.sales), usd(c.median)], ...c.zips.map(([zip, n, price]) => [zip, String(n), usd(price)])]);
+    // The drawing uses the same numbers, on a $100,000 to $600,000 scale unless the page sets its own.
+    const [low, high] = c.scale ?? [100000, 600000], at = n => ((n - low) / (high - low) * 100).toFixed(2) + '%';
+    const ticks = [...ledger.matchAll(/<span style="left:([\d.]+)%?">\$(\d+)K<\/span>/g)].map(m => [Number(m[1]), Number(m[2]) * 1000]);
+    assert.equal(ticks.length, 3);
+    for (const [left, value] of ticks) assert.equal(left, (value - low) / (high - low) * 100, 'axis label ' + value);
     assert.deepEqual([...ledger.matchAll(/class="cty-dot" style="left:([^"]+)"/g)].map(m => m[1]), [c.median, ...c.zips.map(z => z[2])].map(at));
     for (const [, l, r] of ledger.matchAll(/class="cty-band" style="left:([\d.]+%);right:([\d.]+%)"/g)) assert.deepEqual([l, r], [at(c.p25), (100 - parseFloat(at(c.p75))).toFixed(2) + '%']);
     // The loan examples are plain arithmetic on the median.
@@ -92,7 +104,7 @@ for (const c of counties) {
     assert.ok(main.includes(DISCLAIMER));
     const copy = words(main);
     assert.ok(copy.includes(`Counts are filtered sales of $50,000 or more matched to individual buyers, with closing dates from ${c.first} to ${c.last}.`));
-    assert.ok(copy.includes('not every sale in the county'));
+    assert.ok(copy.includes('not every sale in the ' + (c.area ?? 'county')));
     assert.doesNotMatch(html, /all closings/i);
   });
 
@@ -115,6 +127,22 @@ for (const c of counties) {
     assert.ok(read(state + 'index.html').includes(`href="../../local/${c.slug}/"`));
     const city = read(`local/${c.city}/index.html`);
     assert.ok(city.includes(`href="../${c.slug}/"`));
-    assert.ok(!city.match(/<section class="sec county-snapshot".*?<\/section>/s)[0].includes(c.slug), 'the link sits outside the snapshot');
+    assert.ok(!(city.match(/<section class="sec county-snapshot".*?<\/section>/s)?.[0] ?? '').includes(c.slug), 'the link sits outside the snapshot');
   });
 }
+
+test('the Cleveland page says its figures are for the city only', () => {
+  const html = read('local/cleveland-cuyahoga-county-oh/index.html'), copy = words(html.match(/<main\b.*<\/main>/s)[0]);
+  assert.ok(html.match(/name="description" content="([^"]*)"/)[1].includes('City of Cleveland only'));
+  assert.ok(words(html.match(/<div class="cty-sheet">.*?<\/div>\n<\/section>/s)[0]).includes('City of Cleveland only, not all of Cuyahoga County.'));
+  assert.ok(copy.includes('Our source for Cuyahoga County covers the City of Cleveland only.'));
+  assert.doesNotMatch(copy, /County median|county sales|every sale in the county|home sales in Cuyahoga County/i);
+});
+
+test('the new Ohio pages keep term for the full loan and whole life for one to three years of payments', () => {
+  for (const slug of ['licking-county-oh', 'montgomery-county-oh', 'lucas-county-oh', 'cleveland-cuyahoga-county-oh']) {
+    const amount = words(read(`local/${slug}/index.html`).match(/<section class="cty-sec cty-stone" id="amount">.*?<\/section>/s)[0]);
+    assert.match(amount, /Term life can (?:be set to |be sized to )?pay off the full mortgage/, slug);
+    assert.match(amount, /whole life (?:policy )?(?:that covers|can cover) one to three years of (?:house )?payments/i, slug);
+  }
+});
