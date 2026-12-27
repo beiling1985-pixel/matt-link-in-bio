@@ -1,0 +1,4 @@
+/* Loaded only by the price tool and guides; the homepage keeps its own styles. */
+.feet a,.guide-link{align-items:center;min-height:44px;line-height:1.5}
+.feet a{display:flex}.guide-link{display:inline-flex}
+@media(max-width:679px){.feet a{font-size:16px}.guide-link{padding-block:8px}}

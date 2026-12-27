@@ -131,7 +131,7 @@ test('a partner tag is cleaned, never holds contact details, and follows links t
   for (const bad of ['?ref=a%40b.co', '?ref=330-555-0100', '?ref=%3C%3E', '']) assert.equal(R.read(bad), '');
   assert.ok(R.clean('x'.repeat(90)).length <= 40);
   const link = (origin, pathname) => ({ origin, pathname, href: origin + pathname }), links = [link('https://beilingagency.com', '/price/'), link('https://beilingagency.com', '/learn/'), link('https://example.com', '/price/')];
-  load({ search: '?ref=canton-ask', links }); assert.deepEqual(links.map(l => l.href), ['https://beilingagency.com/price/?ref=canton-ask', 'https://beilingagency.com/learn/', 'https://example.com/price/']);
+  load({ search: '?ref=canton-ask', links }); assert.deepEqual(links.map(l => l.href), ['https://beilingagency.com/price/?ref=canton-ask', 'https://beilingagency.com/learn/?ref=canton-ask', 'https://example.com/price/']);
 });
 
 test('the letter page offers the price tool in its opening, before the sample letter and the article', () => {
