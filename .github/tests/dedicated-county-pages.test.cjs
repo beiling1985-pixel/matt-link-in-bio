@@ -1,4 +1,4 @@
-// Guards the three dedicated county pages. Run: node --test .github/tests/dedicated-county-pages.test.cjs
+// Guards the dedicated county pages. Run: node --test .github/tests/dedicated-county-pages.test.cjs
 const test = require('node:test'), assert = require('node:assert/strict');
 const { readFileSync, existsSync } = require('node:fs');
 const { join, posix } = require('node:path');
@@ -16,6 +16,16 @@ const counties = [
     first: 'November 30, 2026', last: 'December 16, 2026', zips: [['45212', 14, 260000], ['45236', 11, 305000], ['45209', 9, 432000]] },
   { slug: 'rutherford-county-tn', county: 'Rutherford County', state: 'Tennessee', city: 'nashville-tn', sales: 154, median: 407500, p25: 319900, p75: 546700,
     first: 'November 27, 2026', last: 'December 18, 2026', zips: [['37128', 30, 423000], ['37129', 28, 482000], ['37167', 26, 352000]] },
+  { slug: 'licking-county-oh', county: 'Licking County', state: 'Ohio', city: 'columbus-oh', sales: 108, median: 317400, p25: 230000, p75: 416300,
+    first: 'November 30, 2026', last: 'December 23, 2026', zips: [['43055', 41, 233000], ['43062', 19, 370000], ['43023', 12, 433000]] },
+  { slug: 'montgomery-county-oh', county: 'Montgomery County', state: 'Ohio', city: 'cincinnati-oh', sales: 79, median: 245000, p25: 180100, p75: 385000,
+    first: 'November 30, 2026', last: 'December 18, 2026', zips: [['45458', 9, 465000], ['45424', 8, 260000], ['45429', 8, 337000]] },
+  { slug: 'lucas-county-oh', county: 'Lucas County', state: 'Ohio', sales: 117, median: 189000, p25: 124000, p75: 265000,
+    first: 'November 30, 2026', last: 'December 14, 2026', zips: [['43613', 14, 175000], ['43560', 13, 352000], ['43615', 11, 230000]] },
+  // The source covers the City of Cleveland only, so the figures are labeled that way, and the lower prices need a lower drawing scale.
+  { slug: 'cuyahoga-county-oh', county: 'Cuyahoga County', label: 'Cleveland', scope: 'city', scale: [50000, 300000], state: 'Ohio', city: 'cleveland-oh',
+    sales: 126, median: 155000, p25: 91800, p75: 202500,
+    first: 'November 30, 2026', last: 'December 18, 2026', zips: [['44111', 23, 160000], ['44102', 16, 176000], ['44109', 16, 174000]] },
 ];
 
 for (const c of counties) {
@@ -76,9 +86,9 @@ for (const c of counties) {
       `Sales reviewed ${c.sales} home sales to individual buyers`, `Closing dates ${c.first} to ${c.last}`]) assert.ok(sheet.includes(figure), figure);
     const ledger = main.match(/<table class="cty-ledger">.*?<\/table>/s)[0];
     const rows = [...ledger.matchAll(/<tr><th scope="row"><b>(.*?)<\/b>.*?<td class="n">(.*?)<\/td><td class="n">(.*?)<\/td>/g)].map(m => m.slice(1));
-    assert.deepEqual(rows, [[c.county, String(c.sales), usd(c.median)], ...c.zips.map(([zip, n, price]) => [zip, String(n), usd(price)])]);
-    // The drawing uses the same numbers, on a $100,000 to $600,000 scale.
-    const at = n => ((n - 100000) / 5000).toFixed(2) + '%';
+    assert.deepEqual(rows, [[c.label ?? c.county, String(c.sales), usd(c.median)], ...c.zips.map(([zip, n, price]) => [zip, String(n), usd(price)])]);
+    // The drawing uses the same numbers, on a $100,000 to $600,000 scale unless the page sets its own.
+    const [low, high] = c.scale ?? [100000, 600000], at = n => ((n - low) / (high - low) * 100).toFixed(2) + '%';
     assert.deepEqual([...ledger.matchAll(/class="cty-dot" style="left:([^"]+)"/g)].map(m => m[1]), [c.median, ...c.zips.map(z => z[2])].map(at));
     for (const [, l, r] of ledger.matchAll(/class="cty-band" style="left:([\d.]+%);right:([\d.]+%)"/g)) assert.deepEqual([l, r], [at(c.p25), (100 - parseFloat(at(c.p75))).toFixed(2) + '%']);
     // The loan examples are plain arithmetic on the median.
@@ -92,7 +102,7 @@ for (const c of counties) {
     assert.ok(main.includes(DISCLAIMER));
     const copy = words(main);
     assert.ok(copy.includes(`Counts are filtered sales of $50,000 or more matched to individual buyers, with closing dates from ${c.first} to ${c.last}.`));
-    assert.ok(copy.includes('not every sale in the county'));
+    assert.ok(copy.includes(`not every sale in the ${c.scope ?? 'county'}`));
     assert.doesNotMatch(html, /all closings/i);
   });
 
@@ -106,15 +116,29 @@ for (const c of counties) {
   });
 
   test(c.slug + ': quote links, footer disclosures and cross-links', () => {
-    for (const to of ['price/', 'mortgage-quote/', state, `local/${c.city}/`]) assert.ok(main.includes(`href="../../${to}"`), to);
+    for (const to of ['price/', 'mortgage-quote/', state, ...(c.city ? [`local/${c.city}/`] : [])]) assert.ok(main.includes(`href="../../${to}"`), to);
     const small = words(footer);
     for (const line of ['Matthew Beiling, licensed insurance agent, national producer number 20440165', '(470) 470-3871', 'beiling1985@gmail.com',
       'Licensed in OH, GA, NC, SC, TN, KY, IN, MI, WI and TX.', 'not an offer of insurance', "isn't connected to your mortgage lender or any government agency"]) assert.ok(small.includes(line), line);
     assert.equal(read('sitemap.xml').split(`<loc>${url}</loc>`).length, 2);
     assert.equal(read('sitemap.txt').split('\n').filter(l => l === url).length, 1);
     assert.ok(read(state + 'index.html').includes(`href="../../local/${c.slug}/"`));
+    if (!c.city) return;   // no city page to link back from
     const city = read(`local/${c.city}/index.html`);
     assert.ok(city.includes(`href="../${c.slug}/"`));
-    assert.ok(!city.match(/<section class="sec county-snapshot".*?<\/section>/s)[0].includes(c.slug), 'the link sits outside the snapshot');
+    assert.ok(!city.match(/<section class="sec county-snapshot".*?<\/section>/s)?.[0].includes(c.slug), 'the link sits outside the snapshot');
   });
 }
+
+test('the Cleveland figures are never presented as the whole county', () => {
+  const html = read('local/cuyahoga-county-oh/index.html');
+  for (const line of ['City of Cleveland only', 'Nothing here describes home prices in the rest of Cuyahoga County.']) assert.ok(html.includes(line), line);
+});
+
+test('the Ohio county pages added later tie payments to whole life and payoff to term', () => {
+  for (const slug of ['licking', 'montgomery', 'lucas', 'cuyahoga']) {
+    const copy = words(read(`local/${slug}-county-oh/index.html`).match(/<section class="cty-sec cty-stone".*?<\/section>/s)[0]);
+    assert.match(copy, /few years of (?:house )?payments[^.]*\.?[^.]*whole life/i, slug);
+    assert.match(copy, /full (?:mortgage )?payoff[^.]*\.?[^.]*term life/i, slug);
+  }
+});
