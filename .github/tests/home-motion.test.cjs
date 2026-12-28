@@ -182,8 +182,8 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
   assert.equal(order.at(-1), 'home-motion.js?v=6');
 });
 
-test('home assets carry ?v=6 and the typefaces load from Google Fonts', () => {
-  for (const asset of ['href="site.css?v=6"', 'href="home.css?v=6"', 'src="site.js?v=6"', 'src="home-motion.js?v=6"']) assert.equal(html.split(asset).length, 2, asset);
+test('home assets have current cache keys and the typefaces load from Google Fonts', () => {
+  for (const asset of ['href="site.css?v=6"', 'href="home.css?v=7"', 'src="site.js?v=6"', 'src="home-motion.js?v=6"']) assert.equal(html.split(asset).length, 2, asset);
   assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*DM\+Sans[^"]*Fraunces[^"]*display=swap">/);
   assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/);
 });
