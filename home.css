@@ -57,10 +57,11 @@ figcaption{padding:10px var(--pad) 0;font-size:15px;line-height:1.4;color:var(--
 .h-cred li{display:grid;gap:2px 24px;padding:16px 0 17px;border-top:1px solid var(--rule);line-height:1.4}
 .h-cred li b{font-weight:600}.h-cred li span{color:var(--soft-ink)}
 
-/* The walk. This is the resting layout: phones, reduced motion and no script all read it top to bottom. */
+/* The walk uses native horizontal scrolling on narrow screens. */
 .h-walk{background:var(--night);color:var(--paper)}
 .h-stage{position:relative}
 .h-track{display:grid;gap:56px;padding:var(--air) var(--pad)}
+.h-cards{display:contents}
 .h-walk h2,.h-states h2{font-weight:400;font-variation-settings:"opsz" 60;letter-spacing:-.028em}
 .h-walk h2{font-size:clamp(42px,6.6vw,112px);line-height:.99;max-width:7.6em}
 .h-path{display:grid;gap:20px;align-content:start;text-decoration:none}
@@ -171,6 +172,28 @@ dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-fam
 }
 @media(min-width:680px){.bar{display:none}footer{padding-bottom:72px}.board .pair tr{padding:20px 0}.board .pair thead th{font-size:clamp(27px,2.4vw,42px)}.pair{font-size:19px}.board .pair tbody th{font-size:17px}}
 @media(min-width:1000px){#menu{background:none;box-shadow:none}#menu .go{display:none}#menu a:not(.go){min-height:44px;font:500 16.5px/1.2 var(--sans);letter-spacing:0}#menu a:not(.go):hover{text-decoration-color:var(--brass);text-decoration-thickness:1px}}
+
+@media(width < 960px){
+ .h-cards{
+  display:grid;
+  grid-column:1/-1;
+  grid-auto-flow:column;
+  grid-auto-columns:min(82%,380px);
+  gap:18px;
+  min-width:0;
+  margin-inline:calc(-1 * var(--pad));
+  padding:8px var(--pad) 14px;
+  overflow-x:auto;
+  scroll-padding-inline:var(--pad);
+  scrollbar-color:var(--glow) var(--night);
+ }
+ .h-cards .h-path{grid-column:auto;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+}
+@media(width < 960px) and (prefers-reduced-motion:no-preference){
+ .h-cards{scroll-snap-type:x proximity}
+ .h-cards .h-path{scroll-snap-align:start}
+ .h-hero h1{animation:h-in .8s var(--out) backwards}
+}
 
 @media(min-width:960px){
  .site{padding-block:16px}
