@@ -134,7 +134,7 @@ main .costs td{font:500 clamp(14px,1.32vw,20px)/1.3 var(--sans);font-variant-num
 .h-ten{list-style:none;padding:0;margin-top:34px;border-bottom:1px solid var(--rule-night)}
 .h-ten li{border-top:1px solid var(--rule-night)}
 .h-ten a{display:inline-block;padding:11px 0 12px;font:360 clamp(31px,3.7vw,62px)/1.08 var(--serif);letter-spacing:-.028em;text-decoration:none;background-position:0 86%}
-.h-else a{color:var(--glow)}.h-else{display:flex;flex-wrap:wrap;gap:4px 1.4em}
+.h-else a{display:inline-flex;align-items:center;min-height:44px;color:var(--glow)}.h-else{display:flex;flex-wrap:wrap;gap:4px 1.4em}
 
 /* Questions and where to go next */
 .h-ask,.h-next{display:grid;gap:30px;padding:var(--air) var(--pad)}
@@ -149,7 +149,8 @@ details p{padding:0 34px 26px 0;color:var(--soft-ink);max-width:60ch}
 /* Footer and shared pieces */
 footer{padding:clamp(52px,6vw,96px) var(--pad) 128px;background:var(--night);color:#b9c3ba;border:0;gap:44px}
 .feet b{margin-bottom:9px;font:400 20px/1.2 var(--serif);color:var(--paper)}.feet a{color:#cfd6cd;text-decoration:none}
-.bar{padding-inline:20px;border-color:var(--rule-night);background:var(--night)}.bar .go{display:flex}
+.bar{padding-inline:20px;border-color:var(--rule-night);background:var(--night)}
+@media(max-width:679px){html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom))}}
 .reading-progress{height:2px;background:var(--brass);box-shadow:none}
 .fx :is(.analytics-choice,.analytics-change){max-width:none;margin:0;padding:18px var(--pad);border:0;border-top:1px solid var(--rule);border-radius:0;background:var(--paper);color:var(--soft-ink);font:400 15px/1.5 var(--sans)}
 .fx .analytics-choice button,.fx .analytics-change{color:var(--ink)}.fx .analytics-choice button{border-radius:2px;font-family:inherit}
@@ -184,6 +185,7 @@ dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-fam
   margin-inline:calc(-1 * var(--pad));
   padding:8px var(--pad) 14px;
   overflow-x:auto;
+  overscroll-behavior-x:contain;
   scroll-padding-inline:var(--pad);
   scrollbar-color:var(--glow) var(--night);
  }
