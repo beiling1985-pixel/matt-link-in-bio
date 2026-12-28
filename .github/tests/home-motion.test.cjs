@@ -179,11 +179,11 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
   for (const s of scripts) assert.match(s.tag, /\bdefer\b/, s.src);
   for (const src of LIBRARIES) assert.match(scripts.find(s => s.src === src).tag, /integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/);
   assert.ok(order.indexOf('site.js?v=6') < order.indexOf(LIBRARIES[0]));
-  assert.equal(order.at(-1), 'home-motion.js?v=6');
+  assert.equal(order.at(-1), 'home-motion.js?v=7');
 });
 
 test('home assets have current cache keys and the typefaces load from Google Fonts', () => {
-  for (const asset of ['href="site.css?v=6"', 'href="home.css?v=7"', 'src="site.js?v=6"', 'src="home-motion.js?v=6"']) assert.equal(html.split(asset).length, 2, asset);
+  for (const asset of ['href="site.css?v=7"', 'href="home.css?v=8"', 'src="site.js?v=6"', 'src="home-motion.js?v=7"']) assert.equal(html.split(asset).length, 2, asset);
   assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*DM\+Sans[^"]*Fraunces[^"]*display=swap">/);
   assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/);
 });
@@ -222,11 +222,11 @@ test('Lenis runs on the GSAP clock and is taken down with it', async () => {
   assert.deepEqual(log.removed, log.added);
 });
 
-test('phones keep the motion but never pin, and reduced motion gets none of it', async () => {
+test('phones scroll natively without pinning, and reduced motion gets none of it', async () => {
   const phone = await walkHome({ wide: false });
   assert.equal(phone.log.tweens.some(t => t.vars.scrollTrigger?.pin), false);
   assert.ok(!phone.find('.h-walk').classes.has('is-walking'));
-  assert.equal(phone.log.lenis.length, 1);
+  assert.equal(phone.log.lenis.length, 0);
   const calm = await walkHome({ moves: false });
   assert.deepEqual([calm.log.tweens.length, calm.log.lenis.length, calm.log.batch], [0, 0, undefined]);
 });

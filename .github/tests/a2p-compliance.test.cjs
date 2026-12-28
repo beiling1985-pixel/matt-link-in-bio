@@ -57,7 +57,10 @@ test('both sitemaps list both pages once, in the same order', () => {
 
 test('home keeps its sticky price bar, required disclosures and policy links', () => {
   const { html, part, words } = require('./home-guard.cjs');
-  assert.match(html, /<div class="bar" inert><a class="go press" href="price\/">Check my price<\/a><\/div>\s*<footer>/);
+  const bar = part(/<div class="bar bar3 up" role="group" aria-label="Reach our team">[^]*?<\/div>\s*<footer>/g);
+  assert.match(bar, /data-cta="bar-call" href="tel:\+14704703871">Call<\/a>/);
+  assert.match(bar, /data-cta="bar-text" href="sms:\+14704703871\?body=[^"]+">Text<\/a>/);
+  assert.match(bar, /data-cta="bar-price" href="price\/">My price<\/a>/);
   const footer = part(/<footer>[^]*<\/footer>/g);
   has(words(footer), [
     'Matthew Beiling, licensed insurance agent, national producer number 20440165.',
