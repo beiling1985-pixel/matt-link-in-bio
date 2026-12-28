@@ -1,3 +1,5 @@
 exclude:
   - seo
   - test
+  - AGENTS.md
+  - CLAUDE.md
