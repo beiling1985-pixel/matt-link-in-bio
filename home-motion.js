@@ -22,8 +22,8 @@
       wide: '(min-width: 960px) and (min-height: 540px) and (prefers-reduced-motion: no-preference)'
     }, ctx => {
       if (!ctx.conditions.moves) return;
-      const undo = [smooth()];
-      if (ctx.conditions.wide) undo.push(walk());
+      // Keep native scrolling on narrow screens, including the swipeable cards.
+      const undo = ctx.conditions.wide ? [smooth(), walk()] : [];
       undo.push(reveal(ctx.conditions.wide));
       drift(ctx.conditions.wide);
       ScrollTrigger.sort();
