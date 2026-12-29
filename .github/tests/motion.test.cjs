@@ -16,13 +16,13 @@ test('every main page loads the shared motion files from the right place, deferr
   assert.ok(pages.length > 40);
   for (const page of pages) {
     const html = read(page), pre = html.match(/href="((?:\.\.\/)*)contact\.css"/)[1];
-    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=2">`).length, 2, page);
-    assert.equal(html.split(`<script defer src="${pre}motion.js?v=2"></script>`).length, 2, page);
+    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=3">`).length, 2, page);
+    assert.equal(html.split(`<script defer src="${pre}motion.js?v=3"></script>`).length, 2, page);
     const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]), local = scripts.filter(s => !/^https:/.test(s));
-    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=2', 'home-motion.js stays last');
-    else assert.equal(local.at(-1), pre + 'motion.js?v=2', page);
+    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=3', 'home-motion.js stays last');
+    else assert.equal(local.at(-1), pre + 'motion.js?v=3', page);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(sheets.at(-1), pre + 'motion.css?v=2', page + ' loads motion.css after its own styles');
+    assert.equal(sheets.at(-1), pre + 'motion.css?v=3', page + ' loads motion.css after its own styles');
   }
   for (const f of ['motion.css', 'motion.js']) assert.ok(fs.existsSync(path.join(ROOT, f)));
 });

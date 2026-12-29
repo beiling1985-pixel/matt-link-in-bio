@@ -119,5 +119,5 @@ test('home header and hero keep every price path and the call links', () => {
   const hero = part(/<div class="hero h-hero">[^]*?(?=<section)/g);
   assert.deepEqual(links(hero), ['price/', 'tel:+14704703871', 'price/#pay', 'price/#loan', 'price/#other']);
   assert.match(words(hero), /^Mortgage protection to help your family keep the house If you die, it pays your family\./);
-  assert.match(words(hero), /Takes about a minute\. No phone number or email\./);
+  assert.match(words(hero), /Get my price in 30 seconds Call 470-470-3871 A few taps\. No phone number or email\./);
 });

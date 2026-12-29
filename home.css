@@ -156,11 +156,34 @@ footer{padding:clamp(52px,6vw,96px) var(--pad) 128px;background:var(--night);col
 .fx .analytics-choice button,.fx .analytics-change{color:var(--ink)}.fx .analytics-choice button{border-radius:2px;font-family:inherit}
 dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-family:var(--serif);font-weight:400;font-stretch:100%;letter-spacing:-.024em}
 
-@media(max-width:359px){.site{gap:8px}.brand{gap:7px;font-size:17px}.brand svg{width:26px;height:26px}.site .tel{font-size:15px}.burger{padding-inline:10px;font-size:15px}main .costs td{font-size:13px}.board .costs th,.board .costs td{padding-right:5px}.board thead th{font-size:13.5px}.costs tbody th{font-size:23px}.go,.h-ring,.ways a,.feedback-link{padding-inline:18px}.h-eg strong{font-size:56px}}
+/* Conversion path: one dominant price button in the hero, the problem in three short lines, a quiet price option in
+   Matt's letter and a last call to action after the questions. Every link here is at least 44px tall. */
+.fx .h-hero .h-who{margin-top:4px;font-size:15px;color:var(--soft-ink)}
+.h-hero .h-cta{min-height:64px;font-size:19px}
+/* The shared attention cue (motion.css) waits until each button's own entrance here has finished. */
+.fx main .go{--mo-cue-d:1.2s}.fx .h-hero .h-cta{--mo-cue-d:1.7s}.fx .h-close .go{--mo-cue-d:1.8s}
+.h-why{display:grid;gap:30px;padding:var(--air) var(--pad)}
+.h-why h2{max-width:10em}
+.h-why-list{list-style:none;padding:0;border-bottom:1px solid var(--rule)}
+.h-why-list li{position:relative;display:grid;gap:5px;padding:19px 0 20px 34px;border-top:1px solid var(--rule)}
+.h-why-list li::before{content:"";position:absolute;left:0;top:35px;width:20px;height:1px;background:var(--brass)}
+.h-why-list b{font:400 clamp(23px,2vw,32px)/1.18 var(--serif);letter-spacing:-.016em;text-wrap:balance}
+.h-why-list span{font-size:17px;line-height:1.5;color:var(--soft-ink)}
+.h-why-list a,.h-first a{display:inline-flex;align-items:center;min-height:44px;color:var(--emerald);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
+.h-down{display:inline-flex;align-items:center;gap:.5em;justify-self:start;min-height:48px;font-weight:600;color:var(--emerald);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.24em}
+.h-down::after{content:"\2193";text-decoration:none}
+.h-first{margin-top:22px;font-size:17px;color:var(--soft-ink)}
+.h-close{display:grid;gap:26px;justify-items:start;padding:var(--air) var(--pad);background:var(--sheet);border-top:1px solid var(--rule)}
+.h-close h2{max-width:10em}
+.h-close-list{list-style:none;padding:0;display:grid;gap:10px;font-size:19px;font-weight:500}
+.h-close-list li::before{content:"\2014\00a0";color:var(--brass-ink)}
+.h-close-acts{display:grid;gap:10px;width:100%}
+
+@media(max-width:359px){.site{gap:8px}.brand{gap:7px;font-size:17px}.brand svg{width:26px;height:26px}.site .tel{font-size:15px}.burger{padding-inline:10px;font-size:15px}main .costs td{font-size:13px}.board .costs th,.board .costs td{padding-right:5px}.board thead th{font-size:13.5px}.costs tbody th{font-size:23px}.go,.h-ring,.ways a,.feedback-link{padding-inline:18px}.h-eg strong{font-size:56px}.go{white-space:normal}.h-hero .h-cta{font-size:18px}}
 
 @media(min-width:600px){
  .board .costs tbody th{width:3.4em}
- .h-acts,.ways{display:flex;flex-wrap:wrap;gap:12px}
+ .h-acts,.ways,.h-close-acts{display:flex;flex-wrap:wrap;gap:12px}
  .h-cred li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .h-ten{columns:2;column-gap:6vw;border:0}.h-ten li{break-inside:avoid}
  .h-sheet figure{width:176px}
@@ -222,6 +245,8 @@ dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-fam
  .h-photo{grid-area:2/2/span 2/3;margin:0 calc(-1*var(--pad)) 0 0}.h-frame{aspect-ratio:auto;height:clamp(440px,66svh,780px)}figcaption{padding-inline:0}
  .h-for{margin-bottom:31px}.h-for a{padding:11px 0 12px}.h-for b{font-size:24px;justify-self:start}
  .h-cred{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6vw}
+ .h-why{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 6vw;align-items:start}.h-down{grid-column:2}
+ .h-close{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:30px 6vw;align-items:end}.h-close-acts{grid-column:1/-1}
  /* Resting desktop layout of the walk */
  .h-track{grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(70px,7vw,120px) 3vw}
  .h-open,.h-how,.h-steps,.h-end{grid-column:1/-1}
