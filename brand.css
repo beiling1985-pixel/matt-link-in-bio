@@ -47,7 +47,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 .fam .f-nav-trigger{gap:6px;letter-spacing:inherit}
 .fam .f-nav-trigger .f-icon{width:16px;stroke-width:2.1;transition:transform .25s}
 .fam .f-nav-trigger[aria-expanded=true] .f-icon{transform:rotate(180deg)}
-.fam #primary>a,.fam .f-nav-trigger{padding-block:12px}
+.fam #primary>a,.fam .f-nav-trigger{padding-block:12px;min-width:44px}
 .fam #primary>a:hover,.fam .f-nav-trigger:hover{color:#836033}
 .fam .f-dropdown{position:relative}
 .fam #options{position:absolute;top:calc(100% + 6px);left:-24px;width:282px;background:var(--paper);border:1px solid var(--rule);box-shadow:0 15px 40px #0d282022;padding:9px;border-radius:16px}
