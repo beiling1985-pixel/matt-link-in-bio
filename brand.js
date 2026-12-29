@@ -58,6 +58,7 @@
       menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
       nav.classList.toggle('f-open', open);
       if (!open) setOptions(false);
+      else trigger.focus({ preventScroll: true });
     };
     menu.addEventListener('click', () => setNav(!nav.classList.contains('f-open')));
     trigger.addEventListener('click', () => setOptions(dropdown.hidden));

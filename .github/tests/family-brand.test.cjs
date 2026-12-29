@@ -150,3 +150,9 @@ test('each visible booking or Talk to Matt action uses the approved contact dest
     }
   }
 });
+
+test('FAQ result count is present before scripts run and matches the page', () => {
+  const html = read('faqs/index.html');
+  const count = (html.match(/<details\b/g) || []).length;
+  assert.ok(count > 0 && html.includes('class="f-match-count" aria-live="polite">' + count + ' questions</div>'));
+});
