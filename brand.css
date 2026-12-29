@@ -40,6 +40,7 @@ html{scroll-behavior:smooth;scroll-padding-top:16px}
 
 .fam .f-head{position:relative;z-index:5;background:var(--paper)}
 .fam .f-bar,.fam .f-right,.fam .f-brand,.fam #primary,.fam .f-nav-trigger{display:flex;align-items:center}
+.fam .f-right{gap:24px}
 .fam .f-bar{height:clamp(80px,6.55vw,104px);justify-content:space-between;gap:22px}
 .fam .f-brand{font-size:clamp(1.65rem,2.21vw,2.26rem);white-space:nowrap;letter-spacing:-.057em;gap:12px}
 .fam .f-brand img{width:clamp(36px,2.95vw,47px);height:auto}
