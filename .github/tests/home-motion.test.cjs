@@ -203,7 +203,7 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
 });
 
 test('home assets have current cache keys and the typefaces are self-hosted', () => {
-  for (const asset of ['href="site.css?v=9"', 'href="home.css?v=13"', 'href="brand.css?v=3"', 'src="site.js?v=7"', 'src="brand.js?v=2"', 'src="home-motion.js?v=12"']) assert.equal(html.split(asset).length, 2, asset);
+  for (const asset of ['href="site.css?v=9"', 'href="home.css?v=13"', 'href="brand.css?v=4"', 'src="site.js?v=7"', 'src="brand.js?v=2"', 'src="home-motion.js?v=12"']) assert.equal(html.split(asset).length, 2, asset);
   // Fraunces and DM Sans come from our own assets/ folder (with their OFL licences), so no Google Fonts request.
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   for (const font of ['Fraunces_400Regular.woff', 'Fraunces_400Regular_Italic.woff', 'DMSans_400Regular.woff']) assert.match(html, new RegExp('<link rel="preload" href="assets/' + font + '" as="font" type="font/woff" crossorigin>'));
