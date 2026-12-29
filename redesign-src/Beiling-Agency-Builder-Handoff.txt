@@ -1,0 +1,272 @@
+BEILING AGENCY  /  WEBSITE BUILDER HANDOFF
+Version 3  |  December 28, 2026  |  Private preview
+Prepared for Matt Beiling, Medina, Ohio
+
+START HERE
+Continue the existing Beiling Agency private website preview for Matt Beiling in Medina, Ohio. Start with version 3 and check for newer work before editing. Preserve the family-first homepage, still-photo slideshow, five existing videos and dedicated mortgage sales page. The business goal is a booked 15-minute phone call that leads to a held appointment and a policy sale.
+For the next build, make the path from a homeowner’s comparison to a scheduled conversation reliable. Prove it with test records in a private environment. Keep the public domain, live calendar, Close and outbound messaging unchanged until Matt authorizes a rollout.
+
+PRIVATE WORKING SITE
+https://beiling-agency-concept.mtb1985.chatgpt.site/
+Sites project ID   appgprj_6b332964be508191a97d4adff2f5e579
+Source revision   97d33204cd41adaf85053c9087b92e6681f23637
+Public website   https://beilingagency.com/
+Use the existing Sites project under Matt’s account. The preview requires access. Check the latest version and work from the current source. The revision above identifies this handoff. Do not overwrite later changes. This document does not authorize a public release or new sharing permissions.
+
+WHAT MATT WANTS TO KEEP
+• A high-end family life insurance brand with a direct path to a 15-minute conversation with Matt. The homepage introduces the family and what they have built. The mortgage page does the deeper selling.
+• Lead with “Protect the life you’ve built.” Preserve “Explore my options” and “Talk to Matt.” Keep three visible coverage choices beneath the photos. Keep policy review available from Coverage, the homepage planner and the footer.
+• Keep the three-photo slideshow. Follow the coverage choices with the family video. The initial idea of a full-screen video and mortgage-led homepage was superseded by this layout. Keep “The house payment doesn’t stop if you do.” on the mortgage page.
+• Reuse Matt’s existing Drive videos. Do not generate, replace or commission a video. HeyGen and Higgsfield were mentioned only as future possibilities. The family introduction and portrait belong to Matt’s story. Avoid presenting stock-style lifestyle illustrations as clients or testimonials.
+• Let visitors get a useful estimate without giving contact details. Keep the comparison connected to the specific topic of the call. Keep recruiting separate from this consumer journey.
+
+CURRENT STATUS
+Nine pages, five existing MP4s with captions, three price comparisons, a goal planner, policy checkup, two printable worksheets and 26 searchable FAQs. No live scheduler, lead capture, CRM sync or follow-up is connected here. Current sample times do not represent Matt’s actual availability.
+The public site is separate. This handoff includes private links and source identifiers. Keep it within the authorized project team.
+
+THE FOUR REFERENCES USED
+Use the design principles and preserve Beiling’s own wording, photos and visual identity. The historical figures below belong to the linked reports. Each metric describes a different event. None is a sales forecast or claim about Beiling Agency.
+
+1. Awasi  /  The opening image
+https://www.awasi.com/
+Start with the feeling of coming home. Let the family photos move while the headline and both actions stay in place. Put the family video just below the coverage choices.
+Netty Awards reported 35% more direct bookings after the redesign.
+https://nettyawards.com/big-partners-wins-big-setting-a-new-standard-in-luxury-hospitality-web-design/
+
+2. WatchHouse  /  Photography and motion
+https://watchhouse.com/
+Use warm photography, confident type and space around a single decision. Keep the crossfade subtle and the coverage choices easy to scan on a phone.
+blubolt reported 45% higher ecommerce conversion rate.
+https://blubolt.com/case-study/watchhouse/
+Guided selection example   https://watchhouse.com/pages/subscription-builder
+
+3. Zoe Financial  /  Trust and scheduling
+https://findanadvisor.com/
+Introduce Matt and explain the first call before requesting personal details. Let a visitor compare options privately or go straight to choosing a time.
+WANDR  |  Self-scheduling rose from 8% to 22%.
+https://www.wandr.studio/case-studies/zoe-financial
+
+4. Banner Life  /  Interactive coverage
+https://www.bannerlife.com/life-insurance/term-quote
+Let visitors change an amount and see how the result changes. Show the assumptions beside the number. Carry the selected goal into the call.
+Progress  |  An earlier Legal & General America redesign saw nearly 27% higher sales conversion year over year.
+https://www.progress.com/customers/legal-general-america-taps-progress-sitefinity-to-make-buying-insurance-easier-and-sees-a-27-increase-in-sales-conversion-rate
+
+THE OTHER SEVEN SITES FROM THE ORIGINAL LIST
+These are optional examples to revisit for individual tests. The four references above set the design direction.
+
+5. Seneca  /  Mobile layout
+https://thinkseneca.com/
+Test a shorter first screen with one clear next action.
+Adchitects reported 103% higher ecommerce conversion rate.
+https://adchitects.co/case-studies/seneca-shopify-ecommerce-redesign
+
+6. Umault  /  Video placement
+https://www.umault.com/
+Test the existing short clips next to a specific family question.
+Refokus  |  One Awwwards lead became a $90,000 project.
+https://www.refokus.com/news/when-an-award-winning-website-pays-for-itself-twice
+
+7. Chrome Industries  /  Mobile usability
+https://chromeindustries.com/
+Check tap targets, image weight and the path from phone to booking.
+BASIC/DEPT reported 62% more mobile revenue.
+https://www.basicagency.com/case-studies/chrome-industries-ecommerce-web-design
+
+8. Armadillo  /  Consultation
+https://us.armadillorugs.com/pages/design-consultation
+Show who takes the call, its length and what to bring.
+Evan Bohringer  |  Awwwards ecommerce Site of the Year nominations in 2021 and 2022.
+https://evanbohringer.com/armadillo
+
+9. Reassured  /  Guided questions
+https://compare.reassured.co.uk/lifeinsurance1
+If intake grows, test a single question per step with visible progress.
+Wingify reported 31.23% higher form completion rate.
+https://wingify.com/success-stories/reassured/
+
+10. Coastal Insurance Solutions  /  Paid traffic
+https://coastalinsurancesolution.com/
+Test a short two-step request on a dedicated campaign page.
+SiteTuners reported 78.5% higher paid landing-page conversion rate.
+https://sitetuners.com/resources/case-studies/coastal-insurance-solutions-ppc-landing-page-test-78-5-increase-of-conversions/
+
+11. Fidelity Life  /  Button copy
+https://fidelitylife.com/life-insurance/final-expense-insurance/
+Test “Continue” on an intermediate step. Keep the final booking action explicit.
+OuterBox reported 53.8% higher progression to the next step.
+https://www.outerboxdesign.com/work/case-studies/life-insurance-quote-form-updates/
+
+ONE ADDITIONAL RESEARCH EXAMPLE
+This was outside the original list of eleven.
+
+mishmash  /  Extra research
+https://mishmash.pt/
+Study the visual priority of buttons and the number of steps to a decision.
+Significa  |  Additional design example outside the original eleven.
+https://significa.co/projects/mishmash
+
+PAGE DIRECTORY AND COPY
+For general visitors use the homepage. For a homeowner campaign, lead with the mortgage page. Match income, final expense and existing-policy messages to the corresponding page.
+
+1. Homepage
+https://beiling-agency-concept.mtb1985.chatgpt.site/
+“Protect the life you’ve built.”
+Three photo slides, three coverage links, family introduction, calculator, call process, Matt and FAQs. “Explore my options” starts planning. “Talk to Matt” opens the sample scheduler.
+
+2. Mortgage protection
+https://beiling-agency-concept.mtb1985.chatgpt.site/mortgage-protection/
+“The house payment doesn’t stop if you do.”
+The primary sales page for homeowner traffic. Compare a few years of payments with paying down a share of the loan. Watch “Keep the house” and bring the numbers to Matt.
+
+3. Income protection
+https://beiling-agency-concept.mtb1985.chatgpt.site/income-protection/
+“If your paycheck stopped, what then?”
+Estimate how long a death benefit could cover a household shortfall. Include childcare or replacement care. Explain the difference from job loss or disability coverage.
+
+4. Final expenses
+https://beiling-agency-concept.mtb1985.chatgpt.site/final-expenses/
+“Who would pay the funeral bill?”
+Choose a burial or cremation service, edit local costs and see the balance or shortfall. Explain that early benefit limits and claim timing can vary.
+
+5. Policy review
+https://beiling-agency-concept.mtb1985.chatgpt.site/policy-review/
+“Your life changed. Did your policy?”
+Five checks light five house windows. Unchecked items become a printable question list. Offer a review of an existing policy without an upload or change of coverage.
+
+6. How it works
+https://beiling-agency-concept.mtb1985.chatgpt.site/how-it-works/
+“One call. Your questions.”
+Explain the first call, application and effective date. Choosing a topic changes the preparation checklist, calculator link and sample call topic.
+
+7. Free tools
+https://beiling-agency-concept.mtb1985.chatgpt.site/tools/
+“Run the numbers yourself.”
+Link the three calculators and policy checkup. Include printable beneficiary and family emergency worksheets. Keep personal details off the page.
+
+8. Meet Matt
+https://beiling-agency-concept.mtb1985.chatgpt.site/meet-matt/
+“A dad first. Your agent, too.”
+Use Matt’s portrait and family introduction. Explain how he compares what a family already has with what it can afford. Offer a 15-minute call.
+
+9. FAQs
+https://beiling-agency-concept.mtb1985.chatgpt.site/faqs/
+“What’s on your mind?”
+Search 26 questions across seven topics. Include workplace coverage, PMI, claims, beneficiaries, living benefits and next steps. Link answers back to the relevant tools.
+
+INTERACTIVE TOOLS AND ACCEPTANCE CHECKS
+Homepage   https://beiling-agency-concept.mtb1985.chatgpt.site/#explore
+Mortgage   https://beiling-agency-concept.mtb1985.chatgpt.site/mortgage-protection/#compare
+Income   https://beiling-agency-concept.mtb1985.chatgpt.site/income-protection/#compare
+Final expenses   https://beiling-agency-concept.mtb1985.chatgpt.site/final-expenses/#compare
+Policy review   https://beiling-agency-concept.mtb1985.chatgpt.site/policy-review/#compare
+Call preparation   https://beiling-agency-concept.mtb1985.chatgpt.site/how-it-works/#prepare
+Family worksheets   https://beiling-agency-concept.mtb1985.chatgpt.site/tools/#family-file
+
+Home planner
+Choose family income. Enter $3,500 a month for five years with $50,000 already available.
+The remaining goal is $160,000. The next page shows 60 months using $210,000 total. Count savings once.
+
+Mortgage protection
+Start with $1,600 a month for two years. Switch to a $200,000 loan and choose 50%.
+Show a $38,400 goal for payments and a $100,000 goal for the loan. The examples use whole life and 20-year term life respectively.
+
+Family income
+Start fresh. Use a $250,000 benefit, $3,500 monthly need and age 35.
+Show 71 full months and an illustrative $45 to $70 a month for 20-year term life. The term is the coverage period.
+
+Final expenses
+Use $15,000 of coverage at age 60 and $8,300 of costs. Then try $10,000 at age 65 with $6,280 of costs.
+Show $6,700 left and $46 to $79 a month in the first example. Show $3,720 left and $40 to $67 a month in the second.
+
+Policy review
+Check the end date, beneficiaries, benefit, premium changes and life changes. Reset the list.
+Each check lights one window and removes a question. All five show completion. Reset restores all five questions.
+
+Booking preview
+Choose a benefit, a sample day and time. Review the topic and Eastern time, then confirm the sample call.
+Show a clear simulation notice and completion screen. Create no appointment, contact, lead or outbound message.
+
+PRICING AND COVERAGE LIMITS
+Estimates assume good health and no tobacco use. The model is dated December 22, 2026 and stops showing ranges on July 1, 2027 at 00:00 UTC. Confirm the inputs before launch. Keep the “Ask Matt” fallback for expired or unsupported ranges.
+The model uses whole life for one, two or three years of mortgage payments, and 20-year term life for 50%, 75% or 100% of a loan balance. A partial principal payment may leave monthly payments unchanged. Make clear that the modeled life insurance death benefit differs from PMI and does not cover unemployment.
+Family income uses 20-year term examples of $100,000, $250,000 and $500,000. Keep the household monthly gap separate from a mortgage payoff to avoid double-counting. The result is months of spending from a lump sum, not an income guarantee.
+Final expenses uses whole life examples of $10,000, $15,000 and $25,000. The $8,300 and $6,280 presets are historical 2023 national medians for funeral services with viewing and burial or cremation. They are not current local quotes. Check service costs, cemetery expenses, graded benefits and exclusions.
+Cost reference   https://content.nfda.org/news/media-center/nfda-news-releases/id/8134/2023-nfda-general-price-list-study-shows-inflation-increasing-faster-than-the-cost-of-a-funeral
+Consumer reference   https://content.naic.org/consumer/life-insurance.htm
+
+VISUAL SYSTEM
+Use Fraunces regular and italic for headlines and DM Sans regular and bold for text and controls. Use the existing shield crest, warm natural photography and generous spacing. Keep the mobile layout easy to tap.
+Pine #103D35   |   Ink #102F2A   |   Ivory #F8F6EF   |   Paper #FFFEFA   |   Champagne #EFD5AD
+Rotate family.webp, home.webp and legacy.webp every 14 seconds. Keep the headline and actions stationary, with pause, slide selection and reduced-motion behavior. Use review.webp for the policy checkup. Keep matt.webp and family-film.webp for Matt’s real portrait and family story.
+
+EXISTING GOOGLE DRIVE VIDEOS
+The page labels round to the nearest second. Keep playback user-initiated, with visible controls, English captions and a way to close the player. These links use the original Drive permissions.
+
+Home and Meet Matt  |  0:33  |  intro.mp4
+Beiling Agency - Intro v2 - Family Photo.mp4
+https://drive.google.com/file/d/1_p3iXZGv8z6hO_EGwde9UNcA5cIHzGIQ/view?usp=drivesdk
+Place below the photo slideshow and coverage links.
+
+Mortgage protection  |  0:28  |  keep.mp4
+Agency video - Keep the house - Brad.mp4
+https://drive.google.com/file/d/1nmY_LQy4QHPRdRVMQdU1mkVWBx-jmqa0/view?usp=drivesdk
+Link the player to the mortgage comparison.
+
+Income protection  |  0:17  |  paycheck.mp4
+Agency 8 Insure the paycheck - Jack.mp4
+https://drive.google.com/file/d/1bpZCFc0OEZfGj83gdwsxFNuBgwyNpGQi/view?usp=drivesdk
+Return to the income benefit comparison.
+
+Final expenses  |  0:29  |  funeral.mp4
+Agency video - Funeral bill - Amie.mp4
+https://drive.google.com/file/d/1iytLXAZ3kC8LNgsQQoOjiw60lWCJALAk/view?usp=drivesdk
+Return to the final expense calculator.
+
+Policy review  |  0:16  |  checkdate.mp4
+Agency 13 Check the end date - Brad.mp4
+https://drive.google.com/file/d/167eXEeK01WK_S_ydtOPy5xPY4QHHt0jj/view?usp=drivesdk
+Return to the five-question checkup.
+
+SOURCE MAP
+
+Source
+The static site is in the existing Sites project. The hosting file .openai/hosting.json serves dist/. Each route has an index.html. There is no build step. Serve dist/ at the web root over HTTP so the absolute links work.
+
+Shared behavior
+dist/main.js controls navigation, slideshow, video dialogs, planner and sample booking. dist/sections.js handles the additional calculators, policy checklist, worksheets, call preparation and FAQs. Shared styles are in dist/main.css and dist/sections.css.
+
+Pricing
+dist/mortgage-protection/quote.js contains the shared price model. dist/mortgage-protection/mortgage.js runs the payment and balance comparison. The planner passes its goal once via session storage for up to 60 seconds, keeping amounts out of URLs.
+
+Media
+dist/assets/ contains the illustrations, Matt’s portrait, family still, crest, fonts, licenses and videos. Each clip has matching .mp4, .webp and .vtt files. Keep the originals, poster images and English captions together.
+
+VERIFICATION ALREADY DONE
+All nine page files and 112 distinct local links, assets and anchors were checked. All five MP4s matched the Drive originals byte for byte. Mobile layouts were reviewed at 360, 375 and 390 pixels. Desktop checks covered the planner handoff, examples, videos, checklist, FAQ search, topic-specific call prep and sample booking. This does not establish production or sales performance.
+
+RECOMMENDED NEXT BUILD  /  PRIVATE TEST ONLY
+Focus on one measurable path first. A homeowner compares options, selects a time, receives a confirmed appointment, and has one matching record in Close. Validate the calendar and CRM in an isolated test before any live connection. Reuse existing integrations where available.
+
+1. Preserve the visitor’s choice
+Carry the topic and selected benefit into the appointment summary. Keep the calculator open without a contact form. Collect only the contact and scheduling details needed when someone chooses to book.
+
+2. Connect real availability in a test environment
+Use Matt’s designated calendar and Eastern time. Recheck availability before confirming. Give a clear alternative if a slot is taken. Retrying the same booking must create only one event.
+
+3. Pass a confirmed booking to Close
+Match the existing contact before creating a new lead. Record the source page, campaign, coverage goal, time zone, appointment ID and permission status. A failed sync should be visible and safe to retry.
+
+4. Limit follow-up to authorized contacts
+Chloe handles authorized appointment follow-up only. Respect contact preferences, opt-outs and existing reminders. Test a cancellation, reschedule and duplicate submission without sending messages to real prospects.
+
+5. Measure sales outcomes
+Track visits, calculator completions, booking starts, confirmed calls, held calls, applications and issued policies by source. Compare booked calls per visitor and issued policies per held call before changing the design.
+
+BEFORE RELEASE
+• Review the estimate model, insurer and state availability, exclusions, credentials and the price or service claims spoken in each clip. Confirm required disclosures and the contact consent wording before public use.
+• Test small phones and desktop, keyboard navigation, reduced motion, captions, print layouts, zero or out-of-range inputs, back navigation, expired estimates and conflicting slots.
+• Keep the current site available for rollback. Obtain Matt’s approval before switching domains, turning on tracking, writing live records or sending customer messages.
+
+WHAT TO RETURN TO MATT
+Give Matt the private preview link, what changed, what was verified on a phone and desktop, and any decision that still needs his input. Identify mock behavior explicitly. For the booking path, show test evidence of a single calendar event and a single matching Close record, or identify exactly what remains disconnected.
