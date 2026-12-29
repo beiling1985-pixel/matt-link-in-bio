@@ -157,7 +157,11 @@ function walkHome({ wide = true, moves = true, libraries = true, reduce = !moves
   };
   const known = {}, find = q => known[q] ??= element(q);
   find('.h-walk').nextElementSibling = element('after');
-  const tween = kind => (target, ...vars) => { log.tweens.push({ kind, target, vars: vars.at(-1) }); return { eventCallback() {}, kill() {}, scrollTrigger: { kill() {} } }; };
+  // Tweens and timelines remember whether they were paused, played, rewound or finished.
+  const handle = extra => Object.assign({ state: 'running', eventCallback() {}, kill() {}, scrollTrigger: { kill() {} },
+    pause(at) { this.state = at === 0 ? 'rewound' : 'paused'; return this; }, play() { this.state = 'playing'; return this; },
+    progress(p) { if (p === undefined) return this.state === 'done' ? 1 : 0; if (p === 1) this.state = 'done'; return this; } }, extra);
+  const tween = kind => (target, ...vars) => { const h = handle({ kind, target, vars: vars.at(-1) }); log.tweens.push(h); return h; };
   const page = {
     document: { querySelector: q => q === '.reading-progress' ? null : find(q), querySelectorAll: q => (known.all?.(q)) ?? (q.includes('.h-cred li') ? [find('block')] : []), createElement: element, body: element('body'), documentElement: element('html'), addEventListener() {}, removeEventListener() {} },
     location: { hash: '' }, history: { pushState() {} }, innerHeight: 900, innerWidth: 1440, setTimeout, clearTimeout,
@@ -167,9 +171,9 @@ function walkHome({ wide = true, moves = true, libraries = true, reduce = !moves
     IntersectionObserver: class { constructor(cb) { log.enter = cb; } observe(el) { log.observed.push(el); } unobserve() {} }
   };
   if (libraries) {
-    page.ScrollTrigger = { update: () => {}, sort() {}, refresh() {}, batch(targets, vars) { log.batch = targets; log.batchVars = vars; } };
+    page.ScrollTrigger = { update: () => {}, sort() {}, refresh() {}, create: vars => (log.triggers.push(vars), vars), batch(targets, vars) { (log.batches ??= []).push([targets, vars]); log.batch = targets; log.batchVars = vars; } };
     page.gsap = {
-      registerPlugin: p => assert.equal(p, page.ScrollTrigger), timeline: vars => { const tl = { vars, steps: [], from(target, v) { tl.steps.push({ target, vars: v }); log.tweens.push({ kind: 'tl', target, vars: v }); return tl; }, kill() {} }; return tl; }, to: tween('to'), from: tween('from'), fromTo: tween('fromTo'), set() {}, getProperty: () => 0, utils: { clamp: () => 0 },
+      registerPlugin: p => assert.equal(p, page.ScrollTrigger), timeline: vars => { const tl = handle({ vars, steps: [] }); tl.from = tl.to = (target, v) => { tl.steps.push({ target, vars: v }); log.tweens.push({ kind: 'tl', target, vars: v, tl }); return tl; }; log.timelines = (log.timelines || []).concat(tl); return tl; }, to: tween('to'), from: tween('from'), fromTo: tween('fromTo'), set() {}, getProperty: () => 0, utils: { clamp: () => 0 },
       ticker: { add: f => log.added.push(f), remove: f => log.removed.push(f), lagSmoothing: n => log.lag = n },
       matchMedia: () => ({ add(queries, fn) { log.queries = queries; log.cleanup = fn({ conditions: { wide: wide && moves, moves } }); }, revert() { log.reverted = true; log.cleanup?.(); } })
     };
@@ -195,11 +199,11 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
   for (const s of scripts) assert.match(s.tag, /\bdefer\b/, s.src);
   for (const src of LIBRARIES) assert.match(scripts.find(s => s.src === src).tag, /integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/);
   assert.ok(order.indexOf('site.js?v=7') < order.indexOf(LIBRARIES[0]));
-  assert.equal(order.at(-1), 'home-motion.js?v=11');
+  assert.equal(order.at(-1), 'home-motion.js?v=12');
 });
 
 test('home assets have current cache keys and the typefaces are self-hosted', () => {
-  for (const asset of ['href="site.css?v=9"', 'href="home.css?v=12"', 'href="brand.css?v=3"', 'src="site.js?v=7"', 'src="brand.js?v=2"', 'src="home-motion.js?v=11"']) assert.equal(html.split(asset).length, 2, asset);
+  for (const asset of ['href="site.css?v=9"', 'href="home.css?v=13"', 'href="brand.css?v=3"', 'src="site.js?v=7"', 'src="brand.js?v=2"', 'src="home-motion.js?v=12"']) assert.equal(html.split(asset).length, 2, asset);
   // Fraunces and DM Sans come from our own assets/ folder (with their OFL licences), so no Google Fonts request.
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   for (const font of ['Fraunces_400Regular.woff', 'Fraunces_400Regular_Italic.woff', 'DMSans_400Regular.woff']) assert.match(html, new RegExp('<link rel="preload" href="assets/' + font + '" as="font" type="font/woff" crossorigin>'));
@@ -247,7 +251,9 @@ test('phones scroll natively without pinning, and reduced motion gets a lite fad
   assert.equal(phone.log.lenis.length, 0);
   const calm = await walkHome({ moves: false });
   assert.deepEqual([calm.log.tweens.length, calm.log.lenis.length], [0, 0]);
-  assert.deepEqual([calm.log.batch.length, calm.log.batch[0]], [1, calm.find('block')], 'only blocks still below the screen wait');
+  assert.deepEqual([calm.log.batch.length, calm.log.batch[0]], [1, calm.find('block')]);
+  const [hide] = calm.log.batches;
+  assert.deepEqual([hide[1].start, hide[1].end, typeof hide[1].onLeaveBack], ['top bottom', 'bottom top', 'function'], 'reduced motion fades again too, re-armed only off the screen');
   calm.log.batchVars.onEnter(calm.log.batch);
   const fade = calm.log.tweens.at(-1).vars;
   assert.equal(fade.opacity, 1);
@@ -280,8 +286,17 @@ test('phones swipe the coverage cards natively, with a gauge that follows the fr
   assert.equal(find('gauge i').style.transform, 'scaleX(1.0000)');
   assert.ok(gauge.classes.has('is-used'));
   assert.match(find('second card.a-art').style.transform, /^translate3d\(-?[\d.]+%,0,0\) scale\(1\.2\)$/);
-  const flyIn = log.tweens.find(t => t.kind === 'tl' && t.target[0] === cards[0]);
-  assert.ok(flyIn && flyIn.vars.rotation && flyIn.vars.opacity === 0, 'cards fly in tilted from the side');
+  // The entrance opens each picture out of a rounded inset and brightens the words, but never slides a card sideways
+  // (which would widen the snapping row on iOS) and never starts from nothing, so the dark section is never empty.
+  const open = log.tweens.find(t => t.kind === 'tl' && t.target[0] === find('first card.h-plate'));
+  assert.ok(open && /^inset\(9% 7% 9% 7% round 22px\)$/.test(open.vars.clipPath), 'pictures open out of a rounded frame');
+  const words = log.tweens.find(t => t.kind === 'tl' && t.target[0] === find('first card.h-words'));
+  assert.ok(words && words.vars.opacity > 0, 'the words start dimmed, not invisible');
+  assert.ok(log.tweens.filter(t => t.tl === open.tl).every(t => t.vars.x === undefined && t.vars.xPercent === undefined && t.vars.rotation === undefined), 'nothing moves sideways inside the row');
+  const rewind = log.triggers.find(t => t.trigger === row && t.onLeaveBack);
+  assert.deepEqual([rewind.start, rewind.end], ['top bottom', 'bottom top'], 'it rewinds only once the row is fully off the screen');
+  rewind.onLeaveBack(); assert.equal(open.tl.state, 'rewound');
+  log.triggers.find(t => t.trigger === row && t.onEnterBack).onEnterBack(); assert.equal(open.tl.state, 'playing', 'and plays again scrolling back up');
   log.cleanup();
   assert.ok(!row.classes.has('is-swiping') && !gauge.classes.has('is-used'));
   assert.equal(find('gauge .h-swipe-name').textContent, 'first card');
@@ -294,6 +309,8 @@ test('the swipe gauge is reserved in the markup, decorative, and shown only on p
   const phone = home.split('@media(width < 960px) and (prefers-reduced-motion:no-preference){')[1].split('\n}\n')[0];
   assert.match(phone, /\.h-swipe\{[^}]*display:grid/);
   assert.match(phone, /\.h-cards\{scroll-snap-type:x mandatory/);
+  assert.match(home.split('@media(width < 960px){')[1].split('\n}\n')[0], /overflow-x:auto;[^}]*overflow-y:hidden;/, 'the row only ever scrolls sideways');
+  assert.match(home, /\.is-swiping \.h-path:not\(\.is-front\) \.h-words\{opacity:\.72\}/, 'side cards stay above 4.5:1');
   assert.doesNotMatch(home, /is-stacked|position:sticky[^}]*\}\s*\.is-stacked/, 'How it works no longer stacks sticky cards');
 });
 
@@ -316,20 +333,51 @@ test('desktop draws a brass line across the steps as the wall walks past, and ea
   assert.equal(line.vars.scrollTrigger.scrub, true);
 });
 
-test('dark chapters rise over the page as a curtain and fold back, and phones never pin the steps', async () => {
+test('desktop dark chapters rise over the page as a curtain and fold back, scrubbed both ways', async () => {
   const sections = [];
-  const { log, find } = await walkHome({ wide: false, setup: (f, known) => {
+  const { log, find } = await walkHome({ setup: (f, known) => {
     known.all = q => q === '.h-walk, .h-states' ? (sections.push(f('.h-walk'), f('.h-states')), sections) : undefined;
   } });
   const opens = log.tweens.filter(t => t.vars.clipPath === 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)' && t.vars.y === 0);
-  const folds = log.tweens.filter(t => /round 0px 0px 28px 28px\)$/.test(t.vars.clipPath || ''));
+  const folds = log.tweens.filter(t => /round 0px 0px 44px 44px\)$/.test(t.vars.clipPath || ''));
   assert.equal(opens.length, 2); assert.equal(folds.length, 2);
-  assert.ok([...opens, ...folds].every(t => t.vars.scrollTrigger.scrub && !t.vars.scrollTrigger.pin));
+  assert.ok([...opens, ...folds].every(t => t.vars.scrollTrigger.scrub));
   assert.ok(sections.every(s => s.classes.has('has-backdrop')));
+  log.cleanup();
+  assert.ok(sections.every(s => !s.classes.has('has-backdrop')));
+});
+
+test('phones keep the dark chapters solid and round only their corners, so the section is never a blank box', async () => {
+  const sections = [], caps = [];
+  const { log, find } = await walkHome({ wide: false, setup: (f, known, page) => {
+    known.all = q => q === '.h-walk, .h-states' ? (sections.push(f('.h-walk'), f('.h-states')), sections) : undefined;
+    const make = page.document.createElement;
+    page.document.createElement = name => { const el = make(name); caps.push(el); return el; };
+  } });
+  assert.ok(sections.every(s => s.classes.has('has-caps') && !s.classes.has('has-backdrop')), 'no tall clipped backdrop on phones');
+  const capTweens = log.tweens.filter(t => Array.isArray(t.target) && t.target.length === 2 && t.target.every(c => /^h-cap h-cap-/.test(c.className)));
+  assert.equal(capTweens.length, 4);
+  assert.ok(capTweens.every(t => t.vars.scrollTrigger.scrub && !t.vars.scrollTrigger.pin && t.vars.clipPath === undefined && t.vars.y === undefined), 'only transform moves, scrubbed with the scroll, so it reverses');
+  assert.deepEqual(capTweens.map(t => t.vars.scale), [0, 1, 0, 1], 'top corners square off as it rises, bottom corners round as it leaves');
   assert.equal(log.tweens.some(t => t.vars.scrollTrigger?.pin), false);
   assert.ok(find('.h-close').classes.has('has-wash'), 'the closing block warms with a colour wash');
+  const home = read('home.css');
+  assert.match(home, /\.h-cap\{position:absolute;z-index:1;width:30px;height:30px;will-change:transform\}/);
   log.cleanup();
-  assert.ok(sections.every(s => !s.classes.has('has-backdrop')) && !find('.h-close').classes.has('has-wash'));
+  assert.ok(sections.every(s => !s.classes.has('has-caps')) && !find('.h-close').classes.has('has-wash'));
+});
+
+test('every home entrance replays in both directions and is only rewound off the screen', async () => {
+  const { log, find } = await walkHome({ wide: false });
+  const plays = log.triggers.filter(t => t.onEnter && t.onEnterBack), rewinds = log.triggers.filter(t => t.onLeave && t.onLeaveBack);
+  assert.ok(plays.length > 3 && plays.length === rewinds.length, 'each entrance has a play trigger and a rewind trigger');
+  assert.ok(rewinds.every(t => t.start === 'top bottom' && t.end === 'bottom top'), 'rewound only when fully off the screen, above or below');
+  assert.doesNotMatch(motion, /once: true/, 'nothing is fire-once any more');
+  // A heading keeps its words as its accessible name while it is split for the rise.
+  assert.match(motion, /head\.setAttribute\('aria-label', text\)/);
+  assert.match(motion, /clip\.setAttribute\('aria-hidden', 'true'\)/);
+  // Desktop: pieces on the walk replay too, rewinding only once they are off the stage.
+  assert.match(motion, /ScrollTrigger\.create\(\{ \.\.\.along\(trigger, 'left right', 'right left'\), onLeave: \(\) => tween\.pause\(0\), onLeaveBack: \(\) => tween\.pause\(0\) \}\)/);
 });
 
 test('home motion never touches the header, the contact bar, dialogs or anything on /price/', () => {
@@ -342,7 +390,7 @@ test('home motion never touches the header, the contact bar, dialogs or anything
 
 test('without the libraries, blocks fade in with an observer, or stay put when motion is unwelcome', async () => {
   const { log, find } = await walkHome({ libraries: false }), block = find('block');
-  assert.deepEqual(log.observed, [block]);
+  assert.deepEqual(log.observed, [block, block], 'one observer shows blocks, the other re-arms them once off the screen');
   log.enter([{ target: block, isIntersecting: false, boundingClientRect: { top: 2000 } }]);
   assert.ok(block.classes.has('glide-wait'));
   log.enter([{ target: block, isIntersecting: true, boundingClientRect: { top: 500 } }]);

@@ -104,6 +104,26 @@ test('the brass line follows the scroll, lights each step as it arrives, and lea
   assert.ok(rail.gone && !list.cls.has('mo-timeline') && steps.every(s => !s.cls.has('mo-later')), 'paper gets the resting timeline');
 });
 
+test('scrolling back up, steps that left the screen light up and slide in again, and visible steps stay lit', () => {
+  const { steps, listeners, frames, observed, list } = runTimeline();
+  const watch = observed.find(o => o.el === list);
+  watch.cb([{ target: list, isIntersecting: true }]); frames.shift()();
+  steps[1].top = 400; listeners.scroll(); frames.shift()();
+  assert.ok(steps[1].cls.has('mo-lit'));
+  // Back up a little: step 2 is still on screen (below the line), so it stays exactly as it is.
+  steps[1].top = 700; listeners.scroll(); frames.shift()();
+  assert.ok(steps[1].cls.has('mo-lit'), 'nothing on screen is hidden again');
+  // Further up: step 2 is now completely below the screen, so it waits for the line again.
+  steps[1].top = 900; listeners.scroll(); frames.shift()();
+  assert.ok(!steps[1].cls.has('mo-lit') && steps[1].cls.has('mo-later'));
+  steps[1].top = 400; listeners.scroll(); frames.shift()();
+  assert.ok(steps[1].cls.has('mo-lit'), 'and it plays again on the way back down');
+  // The whole list scrolls off the screen: every step re-arms, including the first one, which started visible.
+  watch.cb([{ target: list, isIntersecting: false }]);
+  assert.ok(steps.every(s => s.cls.has('mo-later') && !s.cls.has('mo-lit')));
+  assert.match(motionJs, /else if \(REPLAY && \(top > innerHeight \|\| bottom < 0\)\) rearm\(step\)/);
+});
+
 test('reduced motion and the desktop walk leave the timeline at rest', () => {
   assert.ok(!runTimeline({ reduce: true }).list.cls.has('mo-timeline'));
   assert.ok(!runTimeline({ wide: true, inWalk: true }).list.cls.has('mo-timeline'), 'home-motion.js walks it sideways instead');

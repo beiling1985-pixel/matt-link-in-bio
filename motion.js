@@ -1,7 +1,8 @@
 // Shared motion layer (pairs with motion.css): varied scroll reveals, media entrances, section seams, parallax, a
 // desktop-only cursor spotlight, a tap ripple and press-tilt on touch screens, scroll-drawn step timelines, calculator
 // figures that roll to each new value and a fallback page transition. No libraries. The page
-// is complete without this file: content is hidden only here and only while it is still below the screen. Reduced
+// is complete without this file: content is hidden only here and only while it is off the screen. Entrances replay
+// whenever a block is scrolled back to, in either direction (never on /price/). Reduced
 // motion gets a lite version (plain fades, no movement). The home page keeps its own GSAP choreography in
 // home-motion.js, so it only gets the cursor, tap and page-transition layers from here.
 (() => {
@@ -25,6 +26,8 @@
   const TILT = '.h-path, .rows a, .f-paths a, .f-tool, .f-tool-list > a, .h-for a';
   const CUE = 'main a.go[href*="price/"]';
   const usable = el => !el.closest(SKIP);
+  // Entrances replay whenever a block is scrolled back to, in either direction. /price/ (#tool) stays still and instant.
+  const REPLAY = !doc.querySelector('#tool');
 
   if (!home && 'IntersectionObserver' in window) { reveal(); if (!calm.matches) { seams(); parallax(); } }
   if ('IntersectionObserver' in window) { family(); timeline(); }
@@ -35,8 +38,8 @@
   roll();
 
   // (10) Timelines (How it works on the home page and the steps on every family page): a brass line draws down the
-  // rail with the scroll itself, each node lights as the line reaches it, and steps that were still below the screen
-  // come in from alternating sides while their picture opens from a mask. Native scrolling: nothing is pinned. On wide
+  // rail with the scroll itself (so it also undraws scrolling back up), each node lights as the line reaches it, and
+  // steps that were off the screen come in from alternating sides while their picture opens from a mask. Native scrolling: nothing is pinned. On wide
   // screens the home page walks its steps sideways instead (home-motion.js), so its list is left alone there.
   function timeline() {
     const lists = all('[data-mo="timeline"]').filter(usable);
@@ -52,12 +55,24 @@
       for (const t of live) {
         const box = t.list.getBoundingClientRect();
         t.fill.style.transform = 'scaleY(' + Math.max(0, Math.min(1, (line - box.top) / Math.max(1, box.height))).toFixed(4) + ')';
-        for (const step of t.steps) if (step.getBoundingClientRect().top + 28 < line) step.classList.add('mo-lit');
+        for (const step of t.steps) {
+          const { top, bottom = top + 1 } = step.getBoundingClientRect();
+          if (top + 28 < line && bottom > 0) step.classList.add('mo-lit');
+          // A step that has left the screen completely, above or below, waits again, so it lights up and slides in
+          // once more the next time the line reaches it, scrolling down or back up. Visible steps are never re-hidden.
+          else if (REPLAY && (top > innerHeight || bottom < 0)) rearm(step);
+        }
       }
     };
+    const rearm = step => { step.classList.add('mo-later'); step.classList.remove('mo-lit'); };
     const tick = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const watch = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) { const t = made.get(target); if (t) isIntersecting ? live.add(t) : live.delete(t); }
+      for (const { target, isIntersecting } of entries) {
+        const t = made.get(target);
+        if (!t) continue;
+        if (isIntersecting) live.add(t);
+        else { live.delete(t); if (REPLAY) t.steps.forEach(rearm); }   // the whole list is off the screen
+      }
       tick();
     });
     const build = list => {
@@ -125,7 +140,61 @@
     buttons.forEach(el => seen.observe(el));
   }
 
-  // (4) + (6): blocks rise, cards settle and pictures open from a soft crop, a few at a time, once each.
+  // Entrances in both directions, shared by reveal() and family(). A block waits only while it is still off the screen,
+  // comes in as it arrives (several at a time, in reading order), and cleans up once it has landed. Then, unless this
+  // is /price/, it re-arms the moment it has left the screen completely, above or below, so it comes in again the
+  // next time it is scrolled to, going down or back up. Its hidden state is only ever applied off screen, so nothing
+  // you can see is ever hidden again, and nothing moves the layout. Focus and printing show everything at once.
+  function entrances({ margin, gap, cap, long, kind }) {
+    const waiting = new Set(), blocks = new Set();
+    let batch = [], frame = 0;
+    const land = el => {
+      el.classList.remove('mo-wait', 'mo-in', ...kind(el));
+      el.style.removeProperty('--mo-d');
+    };
+    const wait = el => {
+      el.moRun = (el.moRun || 0) + 1;
+      el.classList.remove('mo-in');
+      el.classList.add('mo-wait', ...kind(el));
+      waiting.add(el);
+    };
+    const show = (el, delay) => {
+      if (!waiting.has(el) || el.classList.contains('mo-in')) return;
+      waiting.delete(el);
+      if (!REPLAY) seen.unobserve(el);
+      el.style.setProperty('--mo-d', delay + 'ms');
+      el.classList.add('mo-in');
+      const run = el.moRun;
+      setTimeout(() => { if (el.moRun === run && !waiting.has(el)) land(el); }, delay + long(el));
+    };
+    const flush = () => {
+      frame = 0;
+      batch.filter(el => waiting.has(el)).sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).forEach((el, i) => show(el, Math.min(i, cap) * gap));
+      batch = [];
+    };
+    const seen = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) if (isIntersecting) batch.push(target);
+      if (batch.length && !frame) frame = requestAnimationFrame(flush);
+    }, { rootMargin: '0px 0px ' + margin + ' 0px' });
+    // Fully off the screen (no margin at all): the only place a block is ever put back to waiting.
+    const gone = REPLAY && new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) if (!isIntersecting && !waiting.has(target)) wait(target);
+    });
+    const add = (el, hidden) => {
+      blocks.add(el);
+      if (hidden) { wait(el); seen.observe(el); }
+      else if (REPLAY) seen.observe(el);
+      if (gone) gone.observe(el);
+    };
+    doc.addEventListener('focusin', e => { const el = e.target.closest?.('.mo-wait'); if (el && blocks.has(el)) show(el, 0); });
+    addEventListener('beforeprint', () => {
+      seen.disconnect(); gone && gone.disconnect();
+      [...waiting].forEach(el => { waiting.delete(el); land(el); });
+    });
+    return add;
+  }
+
+  // (4) + (6): blocks rise, cards settle and pictures open from a soft crop, a few at a time.
   function reveal() {
     const kinds = new Map();
     for (const [q, kind] of [[MEDIA, 'mo-media'], [CARDS, 'mo-card'], [HEADS, 'mo-head'], [BLOCKS, '']]) {
@@ -133,51 +202,22 @@
     }
     let side = 0;
     const nested = el => { for (let p = el.parentElement; p; p = p.parentElement) if (kinds.has(p)) return true; return false; };
-    const edge = innerHeight * .95, waiting = new Set();
-    let batch = [], frame = 0;
-    const finish = el => {
-      waiting.delete(el);
-      el.classList.remove('mo-wait', 'mo-in', 'mo-media', 'mo-card', 'mo-head', 'mo-r');
-      el.style.removeProperty('--mo-d');
-    };
-    const show = (el, delay) => {
-      if (!waiting.has(el) || el.classList.contains('mo-in')) return;
-      seen.unobserve(el);
-      el.style.setProperty('--mo-d', delay + 'ms');
-      el.classList.add('mo-in');
-      setTimeout(() => finish(el), delay + 1100);
-    };
-    const flush = () => {
-      frame = 0;
-      batch.sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).forEach((el, i) => show(el, Math.min(i, 6) * 70));
-      batch = [];
-    };
-    const seen = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) if (isIntersecting) batch.push(target);
-      if (batch.length && !frame) frame = requestAnimationFrame(flush);
-    }, { rootMargin: '0px 0px -8% 0px' });
-
+    const edge = innerHeight * .95, turn = new Set();
+    const add = entrances({ margin: '-8%', gap: 70, cap: 6, long: () => 1100, kind: el => [kinds.get(el), turn.has(el) && 'mo-r'].filter(Boolean) });
     for (const [el, kind] of kinds) {
-      // Anything already on screen (or not laid out) is left exactly as it is.
-      if (nested(el) || el.getBoundingClientRect().top < edge) continue;
-      el.classList.add('mo-wait');
-      if (kind) el.classList.add(kind);
+      if (nested(el)) continue;
       // Cards take turns coming in from the left and from the right.
-      if (kind === 'mo-card' && side++ % 2) el.classList.add('mo-r');
-      waiting.add(el);
-      seen.observe(el);
+      if (kind === 'mo-card' && side++ % 2) turn.add(el);
+      // Anything already on screen (or not laid out) is left exactly as it is until it has scrolled away.
+      add(el, el.getBoundingClientRect().top >= edge);
     }
-    // Keyboard users never land on something invisible, and paper gets everything at once.
-    doc.addEventListener('focusin', e => { const el = e.target.closest?.('.mo-wait'); if (el) show(el, 0); });
-    const release = () => { seen.disconnect(); [...waiting].forEach(finish); };
-    addEventListener('beforeprint', release);
   }
 
   // (9) Family pages: each block names its own entrance in data-mo, so a page never repeats one move. draw (kicker
   // lines and dividers wipe on), lines (headline lines rise out of a mask one by one), up, float (rises and settles from
   // a slight turn), wipe and blind (pictures uncover like a curtain), open (dark sections open out from an inset card),
-  // stagger (children arrive in turn), left and right. Same rules as reveal(): only things still below the screen ever
-  // start hidden, once each, and focus or printing shows everything at once.
+  // stagger (children arrive in turn), left and right. Same rules as reveal(): only things off the screen ever wait,
+  // they come in again whenever they are scrolled back to, and focus or printing shows everything at once.
   // frame (a film still opens out of an inset frame and settles back from a zoom, then its play badge rises), trace
   // (a row of links arrives in turn while each icon draws itself) and aperture (Matt's portrait opens like a lens).
   // The page opening (the first section) is choreographed by brand.css on load, so it is never touched here.
@@ -185,29 +225,8 @@
     const KINDS = ['draw', 'lines', 'up', 'float', 'wipe', 'open', 'stagger', 'blind', 'left', 'right', 'frame', 'trace', 'aperture'];
     const list = all('[data-mo]').filter(el => usable(el) && KINDS.includes(el.dataset.mo) && !el.closest('main > section:first-child'));
     if (!list.length) return;
-    const edge = innerHeight * .95, waiting = new Set();
-    const finish = el => {
-      waiting.delete(el);
-      el.classList.remove('mo-wait', 'mo-in', 'mo-' + el.dataset.mo);
-      el.style.removeProperty('--mo-d');
-    };
-    const show = (el, delay) => {
-      if (!waiting.has(el) || el.classList.contains('mo-in')) return;
-      seen.unobserve(el);
-      el.style.setProperty('--mo-d', delay + 'ms');
-      el.classList.add('mo-in');
-      setTimeout(() => finish(el), delay + (el.moLong || 0) + 1300);
-    };
-    let batch = [], frame = 0;
-    const flush = () => {
-      frame = 0;
-      batch.sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).forEach((el, i) => show(el, Math.min(i, 5) * 90));
-      batch = [];
-    };
-    const seen = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) if (isIntersecting) batch.push(target);
-      if (batch.length && !frame) frame = requestAnimationFrame(flush);
-    }, { rootMargin: '0px 0px -10% 0px' });
+    const edge = innerHeight * .95;
+    const add = entrances({ margin: '-10%', gap: 90, cap: 5, long: el => (el.moLong || 0) + 1300, kind: el => ['mo-' + el.dataset.mo] });
     // Splits a headline at its <br>s into masked lines. The words and their order never change.
     const split = el => {
       const lines = [[]];
@@ -220,18 +239,16 @@
       el.moLong = lines.length * 110;
     };
     for (const el of list) {
-      if (el.getBoundingClientRect().top < edge) continue;
+      const hidden = el.getBoundingClientRect().top >= edge;
+      // A block already on screen is left exactly as it is; it is only prepared when it can come back later.
+      if (!hidden && !REPLAY) continue;
       const kind = el.dataset.mo;
       if (kind === 'lines') split(el);
       if (kind === 'stagger') { [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8))); el.moLong = Math.min(el.children.length, 9) * 80; }
       if (kind === 'trace') { [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8))); el.moLong = Math.min(el.children.length, 9) * 130 + 700; }
       if (kind === 'frame') el.moLong = 900;
-      el.classList.add('mo-wait', 'mo-' + kind);
-      waiting.add(el);
-      seen.observe(el);
+      add(el, hidden);
     }
-    doc.addEventListener('focusin', e => { const el = e.target.closest?.('.mo-wait[data-mo]'); if (el) show(el, 0); });
-    addEventListener('beforeprint', () => { seen.disconnect(); [...waiting].forEach(finish); });
   }
 
   // (1): a fine seam opens across the top of each section after the first as it arrives.

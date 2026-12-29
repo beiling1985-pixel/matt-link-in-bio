@@ -17,13 +17,13 @@ test('every main page loads the shared motion files from the right place, deferr
   assert.ok(pages.length > 40);
   for (const page of pages) {
     const html = read(page), pre = html.match(/href="((?:\.\.\/)*)contact\.css"/)[1];
-    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=5">`).length, 2, page);
-    assert.equal(html.split(`<script defer src="${pre}motion.js?v=5"></script>`).length, 2, page);
+    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=6">`).length, 2, page);
+    assert.equal(html.split(`<script defer src="${pre}motion.js?v=6"></script>`).length, 2, page);
     const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]), local = scripts.filter(s => !/^https:/.test(s));
-    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=5', 'home-motion.js stays last');
-    else assert.equal(local.at(-1), pre + 'motion.js?v=5', page);
+    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=6', 'home-motion.js stays last');
+    else assert.equal(local.at(-1), pre + 'motion.js?v=6', page);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(sheets.at(-1), pre + 'motion.css?v=5', page + ' loads motion.css after its own styles');
+    assert.equal(sheets.at(-1), pre + 'motion.css?v=6', page + ' loads motion.css after its own styles');
   }
   for (const f of ['motion.css', 'motion.js']) assert.ok(fs.existsSync(path.join(ROOT, f)));
 });
@@ -113,20 +113,58 @@ function run({ reduce = false, fine = true, home = false, found = {}, native = f
 }
 const query = name => js.match(new RegExp(`const ${name} = '([^']+)'`))[1];
 
-test('only blocks still below the screen wait, and they arrive in order, a few at a time, once', () => {
+test('only blocks still below the screen wait, and they arrive in order, a few at a time', () => {
   const near = element('near', 300), far = element('far', 1400), farther = element('farther', 1500);
   const { log } = run({ found: { [query('BLOCKS')]: [near, far, farther] } });
   assert.ok(!near.classes.has('mo-wait'));
   assert.ok(far.classes.has('mo-wait') && farther.classes.has('mo-wait'));
-  const seen = log.observers[0];
-  assert.deepEqual([...seen.seen], [far, farther]);
+  const [seen, gone] = log.observers;
+  assert.deepEqual([...seen.seen], [near, far, farther]);
+  assert.equal(gone.opts, undefined, 'a block only waits again once it is completely off the screen (no margin)');
   seen.cb([{ target: farther, isIntersecting: true }, { target: far, isIntersecting: true }]);
   log.frames.shift()();
   assert.ok(far.classes.has('mo-in') && farther.classes.has('mo-in'));
   assert.deepEqual([far.props['--mo-d'], farther.props['--mo-d']], ['0ms', '70ms']);
-  assert.equal(seen.seen.size, 0, 'each block is observed until it has been shown, then never again');
   log.timers.forEach(([f]) => f());
   assert.ok(!far.classes.has('mo-wait') && !far.classes.has('mo-in') && far.props['--mo-d'] === undefined, 'classes are cleaned up after the entrance');
+});
+
+test('entrances replay in both directions: a block re-arms only once it has left the screen, and nothing visible is hidden', () => {
+  const near = element('near', 300), card = element('card', 1400);
+  const { log } = run({ found: { [query('CARDS')]: [card], [query('BLOCKS')]: [near] } });
+  const [seen, gone] = log.observers;
+  seen.cb([{ target: card, isIntersecting: true }]); log.frames.shift()();
+  log.timers.splice(0).forEach(([f]) => f());
+  assert.ok(!card.classes.has('mo-wait') && !card.classes.has('mo-card'), 'landed: back to the resting page');
+  // Still on screen (or only leaving the entrance margin): nothing changes.
+  seen.cb([{ target: card, isIntersecting: false }]);
+  gone.cb([{ target: card, isIntersecting: true }]);
+  assert.ok(!card.classes.has('mo-wait'));
+  // Scrolled completely away (up or down): it waits again, with its own kind of entrance.
+  gone.cb([{ target: card, isIntersecting: false }, { target: near, isIntersecting: false }]);
+  assert.ok(card.classes.has('mo-wait') && card.classes.has('mo-card') && !card.classes.has('mo-in'));
+  assert.ok(near.classes.has('mo-wait'), 'a block that was on screen at the start comes in again when scrolled back to');
+  seen.cb([{ target: near, isIntersecting: true }, { target: card, isIntersecting: true }]); log.frames.shift()();
+  assert.ok(near.classes.has('mo-in') && card.classes.has('mo-in'), 'and plays again on the way back');
+  // A stale clean-up from an earlier run never strips a block that has re-armed since.
+  gone.cb([{ target: card, isIntersecting: false }]);
+  log.timers.splice(0).forEach(([f]) => f());
+  assert.ok(card.classes.has('mo-wait'));
+});
+
+test('/price/ keeps its entrances fire-once and never re-arms anything', () => {
+  const far = element('far', 1400);
+  const log = { observers: [] };
+  const page = {
+    innerHeight: 800, innerWidth: 390, matchMedia: q => ({ matches: false, addEventListener() {} }),
+    document: { querySelector: q => (q === '#tool' ? {} : null), documentElement: element('root'), querySelectorAll: q => (q === query('BLOCKS') ? [far] : []), addEventListener() {} },
+    getComputedStyle: () => ({ backgroundImage: 'none' }), addEventListener() {}, removeEventListener() {}, requestAnimationFrame: f => f(), cancelAnimationFrame() {}, setTimeout() {}, clearTimeout() {},
+    IntersectionObserver: class { constructor(cb, opts) { this.cb = cb; log.observers.push(this); } observe() {} unobserve() {} disconnect() {} }
+  };
+  page.window = page;
+  runInNewContext(js, page);
+  assert.equal(log.observers.length, 2, 'one entrance observer plus seams, and no re-arming observer');
+  assert.match(js, /const REPLAY = !doc\.querySelector\('#tool'\)/);
 });
 
 test('pictures open from a crop, cards settle, and a block nested inside another is left to its parent', () => {
@@ -158,7 +196,7 @@ test('reduced motion gets lite fades without seams or parallax, and the home pag
     const { log } = run({ ...opts, found: { [query('BLOCKS')]: [far], [query('SECTIONS')]: [element('first', 0), sec], [query('PARALLAX')]: [img] } });
     assert.ok(!sec.classes.has('mo-seam') && !img.classes.has('mo-px'));
     assert.equal(far.classes.has('mo-wait'), Boolean(opts.reduce), 'only reduced motion (not home) waits to fade in');
-    assert.equal(log.observers.length, opts.reduce ? 1 : 0);
+    assert.equal(log.observers.length, opts.reduce ? 2 : 0);
     assert.equal(log.listeners.scroll, undefined);
   }
 });
@@ -266,7 +304,7 @@ test('family pages vary their entrances, and only blocks below the screen wait f
   assert.ok(!near.classes.has('mo-wait'), 'already on screen: left exactly as it is');
   assert.ok(far.classes.has('mo-wait') && far.classes.has('mo-float') && list.classes.has('mo-stagger'));
   assert.deepEqual(list.children.map(c => c.props['--i']), [0, 1]);
-  const seen = log.observers.at(-1);
+  const seen = log.observers.at(-2);
   seen.cb([{ target: far, isIntersecting: true }]); log.frames.shift()();
   assert.ok(far.classes.has('mo-in'));
   log.timers.forEach(([f]) => f());
