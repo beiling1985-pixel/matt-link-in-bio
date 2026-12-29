@@ -15,9 +15,11 @@
     const own = document.body.dataset, booking = $('a[href^="https://calendar.google.com/calendar/appointments/"]');
     const third = own.barPrice === 'book' && booking ? link('book', booking.href, own.barLabel || 'Book a call')
       : link('price', new URL(/^price\/[\w#-]*$/.test(own.barPrice || '') ? own.barPrice : 'price/', document.currentScript.src).href, own.barLabel || 'My price');
+    // Quote pages put hidden receipt and draft links before the general contact link.
+    const text = $('#quoteForm') ? $('a[data-cta="text"][href^="sms:"]') : $('a[href^="sms:"]');
     bar.className = 'bar bar3'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Reach our team');
     bar.replaceChildren(link('call', 'tel:+14704703871', 'Call'),
-      link('text', $('a[href^="sms:"]')?.getAttribute('href') || 'sms:+14704703871?body=' + encodeURIComponent('Hi Beiling Agency, I have a question about life insurance.'), 'Text'),
+      link('text', text?.getAttribute('href') || 'sms:+14704703871?body=' + encodeURIComponent('Hi Beiling Agency, I have a question about life insurance.'), 'Text'),
       third);
     first = document.createElement('div'); first.className = 'screen1'; document.body.append(first);   // as tall as the first screen, and invisible
   }

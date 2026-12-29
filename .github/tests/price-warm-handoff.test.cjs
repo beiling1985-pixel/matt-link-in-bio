@@ -145,3 +145,12 @@ test('guardrails: website form still off, license and ten states still on the pa
   for (const s of ['NPN 20440165', 'Ohio', 'Georgia', 'North Carolina', 'South Carolina', 'Tennessee', 'Kentucky', 'Indiana', 'Michigan', 'Wisconsin', 'Texas']) assert.ok(page.includes(s), s);
   assert.equal(H.STATES.length, 10); assert.doesNotMatch(panel, /★|\bstars?\b|testimonial|reviews\b/i);
 });
+
+test('shared payment coverage keeps the actual number of months when a cap lands on a whole year', () => {
+  for (const [pick, months] of [[1, 12], [2, 24], [2, 25]]) {
+    const shown = { ...PAY2, pick, months };
+    const shared = H.open(new URL(H.link('https://beilingagency.com/price/', shown)).hash);
+    assert.equal(shared.months, months);
+    assert.equal(H.label(shared), H.label(shown));
+  }
+});
