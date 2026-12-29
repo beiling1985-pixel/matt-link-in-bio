@@ -210,6 +210,9 @@ dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-fam
   margin-inline:calc(-1 * var(--pad));
   padding:8px var(--pad) 14px;
   overflow-x:auto;
+  /* overflow-x:auto quietly turns overflow-y to auto too, so a card's press tilt or entrance could make the row
+     scroll up and down inside itself and fight the page scroll on iOS. Only sideways here. */
+  overflow-y:hidden;
   overscroll-behavior-x:contain;
   scroll-padding-inline:var(--pad);
   scrollbar-color:var(--glow) var(--night);
@@ -231,7 +234,8 @@ dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-fam
  .h-swipe-rail{grid-column:1/-1;height:1px;background:var(--rule-night)}.h-swipe-rail i{display:block;height:3px;margin-top:-1px;background:var(--glow);transform:scaleX(0);transform-origin:0 50%}
  @keyframes h-nudge{0%,100%{translate:0 0}45%{translate:8px 0}}
  .is-swiping .h-plate{transform-origin:50% 60%;will-change:transform}.is-swiping .a-art{will-change:transform}
- .is-swiping .h-words{transition:opacity .45s ease}.is-swiping .h-path:not(.is-front) .h-words{opacity:.55}
+ /* The cards beside the front one dim a little, but their words stay above 4.5:1 on the dark green */
+ .is-swiping .h-words{transition:opacity .45s ease}.is-swiping .h-path:not(.is-front) .h-words{opacity:.72}
 }
 
 @media(min-width:960px){
@@ -316,6 +320,14 @@ dialog.ba-contact,.ba-contact h2{font-family:var(--sans)}.ba-contact h2{font-fam
  .has-backdrop{position:relative;isolation:isolate;background:transparent!important}
  .h-backdrop{position:absolute;inset:0;z-index:-1;background:var(--night);transform-origin:50% 50%;will-change:transform}
  .h-states .h-backdrop{background:var(--forest)}
+ /* Phones: the dark chapter keeps its own solid colour; four small caps in the neighbouring colour round its corners
+    and shrink away (transform only) as it reaches the top, then grow back at the bottom as it leaves. */
+ .has-caps{position:relative}
+ .h-cap{position:absolute;z-index:1;width:30px;height:30px;will-change:transform}
+ .h-cap-tl{top:-1px;left:0;transform-origin:0 0;background:radial-gradient(circle at 100% 100%,transparent 29.5px,currentColor 30px)}
+ .h-cap-tr{top:-1px;right:0;transform-origin:100% 0;background:radial-gradient(circle at 0 100%,transparent 29.5px,currentColor 30px)}
+ .h-cap-bl{bottom:-1px;left:0;transform-origin:0 100%;background:radial-gradient(circle at 100% 0,transparent 29.5px,currentColor 30px)}
+ .h-cap-br{bottom:-1px;right:0;transform-origin:100% 100%;background:radial-gradient(circle at 0 0,transparent 29.5px,currentColor 30px)}
  /* The closing price block warms to champagne as it arrives (home-motion.js fades this layer in) */
  .has-wash{position:relative;isolation:isolate}
  .h-wash{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#f8efdf,#f2e1c3);will-change:opacity}
