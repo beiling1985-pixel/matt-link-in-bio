@@ -21,12 +21,32 @@
   const GLOW = '.go, .press, .ba-btn, .choice, .tap, .rows a, .a-pick, .quote-options a, .h-path, .h-for a';
   const TAP = '.go, .press, .ba-btn, .rows a, .quote-options a, .h-path, .h-for a, .h-ten a, .ways a';
   const PULL = '.go, .ba-btn';
+  const CUE = 'main a.go[href*="price/"]';
   const usable = el => !el.closest(SKIP);
 
   if (!home && 'IntersectionObserver' in window) { reveal(); if (!calm.matches) { seams(); parallax(); } }
   cursor();
   touch();
   leave();
+  cue();
+
+  // (8) Attention cue: the first time each "get my price" button is well on screen, after its own entrance, one brass
+  // sheen crosses it and it lifts a hair. Once per button per page view: no loops, no pulsing. Reduced motion skips it.
+  function cue() {
+    if (calm.matches || !('IntersectionObserver' in window) || doc.querySelector('#tool')) return;   // /price/ stays still
+    // Local page heroes reuse the .house class, so this checks only for the fixed chrome, not the whole SKIP list.
+    const buttons = all(CUE).filter(el => !el.closest('header, footer, dialog, [popover], .bar'));
+    if (!buttons.length) return;
+    const seen = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        seen.unobserve(target);
+        target.classList.add('mo-cue');
+        target.addEventListener('animationend', e => { if (e.target === target && e.animationName === 'mo-cue-lift') target.classList.remove('mo-cue'); });
+      }
+    }, { threshold: .75 });
+    buttons.forEach(el => seen.observe(el));
+  }
 
   // (4) + (6): blocks rise, cards settle and pictures open from a soft crop, a few at a time, once each.
   function reveal() {

@@ -9,9 +9,9 @@
   const { gsap, ScrollTrigger, Lenis } = window;
   const CALM = '(prefers-reduced-motion: reduce)';
   // Blocks that simply rise. Everything with its own entrance below is listed in ENTRANCES instead.
-  const RISE = '.h-more, .h-end p, .h-eg, .h-cost .small, .h-body ol li, .h-body .who, .h-plain li, .client-notes figure, .h-states p, .h-else, .faq details';
-  const HEADS = '.h-cred h2, .h-open h2, .h-how h2, .h-cost h2, .h-ways h2, .h-letter h2, .h-expect h2, .h-states h2, .h-ask h2, .h-next h2';
-  const ENTRANCES = '.h-cred li, .h-path, .h-steps li, .h-end .go, .h-eg strong, .h-cost .go, .h-cost-table, .h-ways .pair tr, .h-sheet, .h-sheet figure, .ways a, .h-expect li, .h-tell, .h-ten li, .rows a, .h-next .go';
+  const RISE = '.h-more, .h-end p, .h-eg, .h-cost .small, .h-body ol li, .h-body .who, .h-first, .h-plain li, .client-notes figure, .h-states p, .h-else, .faq details';
+  const HEADS = '.h-why h2, .h-cred h2, .h-open h2, .h-how h2, .h-cost h2, .h-ways h2, .h-letter h2, .h-expect h2, .h-ask h2, .h-close h2, .h-states h2, .h-next h2';
+  const ENTRANCES = '.h-why-list li, .h-down, .h-cred li, .h-path, .h-steps li, .h-end .go, .h-eg strong, .h-cost .go, .h-cost-table, .h-ways .pair tr, .h-sheet, .h-sheet figure, .ways a, .h-expect li, .h-tell, .h-close-list li, .h-close-acts a, .h-ten li, .rows a, .h-next .go';
   // Dark chapters open out to the full width as they arrive and fold back into a card as they leave.
   const CURTAINS = '.h-walk, .h-states';
   // Never animated here: the header, the Call/Text/My price bar, dialogs and the menu.
@@ -270,6 +270,17 @@
       shown.push([head, gsap.from(all('.h-wd > span', head), { yPercent: 118, rotation: 7, duration: 1.15, stagger: .055, ease: 'power4.out', transformOrigin: '0% 100%', onComplete: mend, scrollTrigger: { trigger: head, start: 'top 88%', once: true } })]);
     }
 
+    // Persuasive lists arrive one point at a time, and the last point hands the eye to the next step: the problem leads
+    // into "See what it costs", and the closing reasons lead into the price button. Each plays once.
+    const sequence = (list, points, next) => {
+      if (!list || !points.length || !below(list, wide)) return;
+      const tl = gsap.timeline({ scrollTrigger: { trigger: list, start: 'top 80%', once: true } })
+        .from(points, { x: -36, opacity: 0, duration: .95, stagger: .24, ease: 'expo.out', clearProps: 'transform,opacity' });
+      if (next.length) tl.from(next, { y: 22, opacity: 0, duration: .85, stagger: .1, ease: 'power3.out', clearProps: 'transform,opacity' }, '-=.4');
+      for (const el of [...points, ...next]) shown.push([el, tl]);
+    };
+    sequence($('.h-why-list'), all('.h-why-list li'), all('.h-down'));
+    sequence($('.h-close-list'), all('.h-close-list li'), all('.h-close-acts a'));
     // Credentials: ledger rows wipe in from alternating sides.
     all('.h-cred li').forEach((li, i) => once(li, { x: (i % 2 ? 1 : -1) * Math.min(120, innerWidth * .28), opacity: 0, clipPath: i % 2 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', duration: 1.2, delay: (i % 2) * .08 }));
     // Steps: each picture opens from the bottom like a blind and its words follow.
