@@ -193,14 +193,16 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
   assert.deepEqual(order.filter(s => /^https:/.test(s)), LIBRARIES);
   for (const s of scripts) assert.match(s.tag, /\bdefer\b/, s.src);
   for (const src of LIBRARIES) assert.match(scripts.find(s => s.src === src).tag, /integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/);
-  assert.ok(order.indexOf('site.js?v=6') < order.indexOf(LIBRARIES[0]));
-  assert.equal(order.at(-1), 'home-motion.js?v=9');
+  assert.ok(order.indexOf('site.js?v=7') < order.indexOf(LIBRARIES[0]));
+  assert.equal(order.at(-1), 'home-motion.js?v=10');
 });
 
-test('home assets have current cache keys and the typefaces load from Google Fonts', () => {
-  for (const asset of ['href="site.css?v=7"', 'href="home.css?v=10"', 'src="site.js?v=6"', 'src="home-motion.js?v=9"']) assert.equal(html.split(asset).length, 2, asset);
-  assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*DM\+Sans[^"]*Fraunces[^"]*display=swap">/);
-  assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/);
+test('home assets have current cache keys and the typefaces are self-hosted', () => {
+  for (const asset of ['href="site.css?v=8"', 'href="home.css?v=11"', 'href="brand.css?v=1"', 'src="site.js?v=7"', 'src="brand.js?v=1"', 'src="home-motion.js?v=10"']) assert.equal(html.split(asset).length, 2, asset);
+  // Fraunces and DM Sans come from our own assets/ folder (with their OFL licences), so no Google Fonts request.
+  assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
+  for (const font of ['Fraunces_400Regular.woff', 'Fraunces_400Regular_Italic.woff', 'DMSans_400Regular.woff']) assert.match(html, new RegExp('<link rel="preload" href="assets/' + font + '" as="font" type="font/woff" crossorigin>'));
+  for (const f of ['fraunces-OFL.txt', 'dm-sans-OFL.txt']) assert.ok(require('node:fs').existsSync(require('node:path').join(__dirname, '../../assets', f)), f);
 });
 
 test('the showcase markup has seven named stops and nothing hidden', () => {

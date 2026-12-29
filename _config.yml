@@ -1,6 +1,5 @@
 exclude:
   - seo
-  - redesign-src
   - test
   - AGENTS.md
   - CLAUDE.md

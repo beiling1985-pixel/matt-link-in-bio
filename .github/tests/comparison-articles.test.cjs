@@ -114,10 +114,13 @@ test('both sitemaps list each article once', () => {
 
 test('home header and hero keep every price path and the call links', () => {
   const { part, words, links } = require('./home-guard.cjs');
-  assert.deepEqual(links(part(/<header class="site top">[^]*?<\/header>/g)),
-    ['./', 'mortgage-protection.html', 'life-insurance.html', 'family-protection.html', 'learn/', 'matt-beiling.html', 'price/', 'tel:+14704703871']);
-  const hero = part(/<div class="hero h-hero">[^]*?(?=<section)/g);
-  assert.deepEqual(links(hero), ['price/', 'tel:+14704703871', 'price/#pay', 'price/#loan', 'price/#other']);
-  assert.match(words(hero), /^Mortgage protection to help your family keep the house If you die, it pays your family\./);
-  assert.match(words(hero), /Get my price in 30 seconds Call 470-470-3871 A few taps\. No phone number or email\./);
+  const CAL = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true';
+  assert.deepEqual(links(part(/<header class="top f-head">[^]*?<\/header>/g)),
+    ['./', 'mortgage-protection/', 'income-protection/', 'final-expenses/', 'policy-review/', 'price/', 'how-it-works/', 'tools/', 'meet-matt/', 'faqs/', 'tel:+14704703871', CAL]);
+  const hero = part(/<section class="f-hero"[^]*?<\/section>/g);
+  assert.deepEqual(links(hero), ['price/', CAL, '#explore', 'tel:+14704703871']);
+  assert.match(words(hero), /^Life insurance for families Protect the life you've built\. Help your family keep their home/);
+  assert.match(words(hero), /Get my price in 30 seconds Talk to Matt Explore what to protect · Call 470-470-3871 From Matt Beiling, a licensed agent in Medina, Ohio\. A few taps\. No phone number or email\./);
+  // The three quick answers to the first price question now sit under "The house payment doesn't stop if you do".
+  assert.deepEqual(links(part(/<nav class="h-for"[^]*?<\/nav>/g)), ['price/#pay', 'price/#loan', 'price/#other']);
 });

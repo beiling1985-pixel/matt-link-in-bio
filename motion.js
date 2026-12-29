@@ -25,6 +25,7 @@
   const usable = el => !el.closest(SKIP);
 
   if (!home && 'IntersectionObserver' in window) { reveal(); if (!calm.matches) { seams(); parallax(); } }
+  if ('IntersectionObserver' in window) family();
   cursor();
   touch();
   leave();
@@ -94,6 +95,62 @@
     doc.addEventListener('focusin', e => { const el = e.target.closest?.('.mo-wait'); if (el) show(el, 0); });
     const release = () => { seen.disconnect(); [...waiting].forEach(finish); };
     addEventListener('beforeprint', release);
+  }
+
+  // (9) Family pages: each block names its own entrance in data-mo, so a page never repeats one move. draw (kicker
+  // lines and dividers wipe on), lines (headline lines rise out of a mask one by one), up, float (rises and settles from
+  // a slight turn), wipe and blind (pictures uncover like a curtain), open (dark sections open out from an inset card),
+  // stagger (children arrive in turn), left and right. Same rules as reveal(): only things still below the screen ever
+  // start hidden, once each, and focus or printing shows everything at once.
+  function family() {
+    const KINDS = ['draw', 'lines', 'up', 'float', 'wipe', 'open', 'stagger', 'blind', 'left', 'right'];
+    const list = all('[data-mo]').filter(el => usable(el) && KINDS.includes(el.dataset.mo));
+    if (!list.length) return;
+    const edge = innerHeight * .95, waiting = new Set();
+    const finish = el => {
+      waiting.delete(el);
+      el.classList.remove('mo-wait', 'mo-in', 'mo-' + el.dataset.mo);
+      el.style.removeProperty('--mo-d');
+    };
+    const show = (el, delay) => {
+      if (!waiting.has(el) || el.classList.contains('mo-in')) return;
+      seen.unobserve(el);
+      el.style.setProperty('--mo-d', delay + 'ms');
+      el.classList.add('mo-in');
+      setTimeout(() => finish(el), delay + (el.moLong || 0) + 1300);
+    };
+    let batch = [], frame = 0;
+    const flush = () => {
+      frame = 0;
+      batch.sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1).forEach((el, i) => show(el, Math.min(i, 5) * 90));
+      batch = [];
+    };
+    const seen = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) if (isIntersecting) batch.push(target);
+      if (batch.length && !frame) frame = requestAnimationFrame(flush);
+    }, { rootMargin: '0px 0px -10% 0px' });
+    // Splits a headline at its <br>s into masked lines. The words and their order never change.
+    const split = el => {
+      const lines = [[]];
+      for (const node of [...el.childNodes]) node.nodeName === 'BR' ? (node.remove(), lines.push([])) : lines.at(-1).push(node);
+      lines.filter(l => l.length).forEach((nodes, i) => {
+        const outer = doc.createElement('span'), inner = doc.createElement('span');
+        outer.className = 'mo-line'; inner.className = 'mo-li'; inner.style.setProperty('--i', i);
+        el.insertBefore(outer, nodes[0]); outer.append(inner); inner.append(...nodes);
+      });
+      el.moLong = lines.length * 110;
+    };
+    for (const el of list) {
+      if (el.getBoundingClientRect().top < edge) continue;
+      const kind = el.dataset.mo;
+      if (kind === 'lines') split(el);
+      if (kind === 'stagger') { [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8))); el.moLong = Math.min(el.children.length, 9) * 80; }
+      el.classList.add('mo-wait', 'mo-' + kind);
+      waiting.add(el);
+      seen.observe(el);
+    }
+    doc.addEventListener('focusin', e => { const el = e.target.closest?.('.mo-wait[data-mo]'); if (el) show(el, 0); });
+    addEventListener('beforeprint', () => { seen.disconnect(); [...waiting].forEach(finish); });
   }
 
   // (1): a fine seam opens across the top of each section after the first as it arrives.

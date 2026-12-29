@@ -166,7 +166,15 @@ test('first touch keeps only clean tags, paths and time across navigation', () =
 test('homepage has no quote form and cannot submit or transmit one', () => {
   const html = read('index.html'), csp = html.match(/Content-Security-Policy" content="([^"]*)"/)[1];
   assert.doesNotMatch(html, /quote-submit\.js|quote-request\.js|web-quote-intake/);
-  assert.doesNotMatch(html, /<(?:form|input|select|textarea)\b/);
+  assert.doesNotMatch(html, /<(?:form|select|textarea)\b/);
+  // The only inputs are the coverage planner's slider and savings box: no name, nothing personal, and the planner
+  // (brand.js) has no way to send anything. Everything else on the page stays input-free.
+  const planner = html.match(/<section id="explore"[^]*?<\/section>/)[0];
+  assert.doesNotMatch(html.replace(planner, ''), /<input\b/);
+  const inputs = planner.match(/<input\b[^>]*>/g);
+  assert.equal(inputs.length, 3);
+  for (const input of inputs) { assert.doesNotMatch(input, /\sname=/); assert.match(input, /type="(?:range|text)"/); assert.match(input, /id="(?:amount|years|existing)"/); }
+  assert.doesNotMatch(read('brand.js'), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|\.submit\(|FormData/);
   assert.match(csp, /form-action 'none'/);
   assert.doesNotMatch(read('home-motion.js'), /fetch\(|sendBeacon|XMLHttpRequest|localStorage|sessionStorage/);
 });

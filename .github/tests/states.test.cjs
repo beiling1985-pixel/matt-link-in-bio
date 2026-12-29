@@ -12,7 +12,7 @@ test('the hub links to all ten states, and each state links back and has its own
   assert.deepEqual(readdirSync(join(root, 'states'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name).sort(), [...slugs].sort());
   for (const s of slugs) {
     const html = read(statePage(s)); assert.ok(read('states/index.html').includes(`href="${s}/"`), s);
-    for (const link of ['href="../"', 'href="../../price/"', 'href="../../policy-review.html"', 'href="../../mortgage-protection.html"', 'href="../../final-expense.html"', 'href="tel:+14704703871"']) assert.ok(html.includes(link), s + ' ' + link);
+    for (const link of ['href="../"', 'href="../../price/"', 'href="../../policy-review/"', 'href="../../mortgage-protection/"', 'href="../../final-expenses/"', 'href="tel:+14704703871"']) assert.ok(html.includes(link), s + ' ' + link);
     assert.ok(html.match(/<h1>(.*?)<\/h1>/)[1].includes(STATES[s]), s);
     const faqs = html.match(/<details>/g).length; assert.ok(faqs >= 3 && faqs <= 4, s);
   }

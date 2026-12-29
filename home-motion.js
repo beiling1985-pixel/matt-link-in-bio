@@ -74,10 +74,11 @@
     document.addEventListener('click', jump);
 
     // The page holds still behind the contact panel and the phone menu.
-    const menu = $('#menu'), root = document.documentElement;
-    const hold = () => { root.classList.contains('ba-open') || (menu?.matches(':popover-open')) ? lenis.stop() : lenis.start(); };
+    const menu = $('#menu'), nav = $('#primary'), root = document.documentElement;
+    const hold = () => { root.classList.contains('ba-open') || nav?.classList.contains('f-open') || (menu?.matches(':popover-open')) ? lenis.stop() : lenis.start(); };
     const watch = new MutationObserver(hold);
     watch.observe(root, { attributes: true, attributeFilter: ['class'] });
+    if (nav) watch.observe(nav, { attributes: true, attributeFilter: ['class'] });
     menu?.addEventListener('toggle', hold);
 
     return () => {
@@ -331,9 +332,11 @@
     bar.setAttribute('aria-hidden', 'true');
     if (!$('.reading-progress')) document.body.append(bar);
     gsap.fromTo('.reading-progress', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
-    // The family photo slowly pushes in and drifts as the page moves past it; the headline lifts away a little faster.
-    gsap.fromTo('.h-frame img', { scale: 1, yPercent: 0 }, { scale: wide ? 1.08 : 1.16, yPercent: wide ? 4.5 : -7, ease: 'none', scrollTrigger: { trigger: '.h-frame', start: wide ? 'top top' : 'top 70%', end: 'bottom top', scrub: true } });
-    if (!wide) gsap.to('.h-hero h1', { y: -46, opacity: .35, ease: 'none', scrollTrigger: { trigger: '.h-hero h1', start: 'top 12%', end: 'bottom top', scrub: true } });
+    // The hero slideshow sinks a little slower than the page; on phones the headline lifts away a little faster.
+    if ($('.f-hero')) {
+      gsap.fromTo('.f-stills', { yPercent: 0 }, { yPercent: wide ? 8 : 6, ease: 'none', scrollTrigger: { trigger: '.f-hero', start: 'top top', end: 'bottom top', scrub: true } });
+      if (!wide) gsap.to('.f-hero-content', { y: -46, opacity: .35, ease: 'none', scrollTrigger: { trigger: '.f-hero-content', start: 'top 12%', end: 'bottom top', scrub: true } });
+    }
     gsap.fromTo('.h-sheet figure', { y: wide ? 46 : 30 }, { y: wide ? -26 : -30, ease: 'none', scrollTrigger: { trigger: '.h-sheet', start: 'top bottom', end: 'bottom top', scrub: true } });
     // Step pictures drift inside their frames on phones.
     if (!wide) for (const img of all('.h-wall img')) gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, scale: 1.14, ease: 'none', scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } });

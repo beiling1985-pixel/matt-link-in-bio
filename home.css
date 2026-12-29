@@ -1,10 +1,10 @@
 /* Home page only, screen only. Loads after site.css, so print and every other page keep the shared look.
    Daylight on paper for the reading, dusk for the walk through the house. Motion lives at the end and in home-motion.js. */
-:root{--paper:#f6f2ea;--sheet:#fbf9f4;--stone:#e8e1d2;--night:#12211b;--forest:#1a2b24;--ink:#12211b;--soft-ink:#46564e;--emerald:#0b5a45;--brass:#b5863d;--brass-ink:#76551c;--glow:#e3bd78;
- --rule:rgba(18,33,27,.12);--rule-ink:rgba(18,33,27,.55);--rule-night:rgba(246,242,234,.18);
- --serif:"Fraunces",Georgia,"Times New Roman",serif;--sans:"DM Sans","Helvetica Neue",Arial,sans-serif;
+:root{--paper:#f8f6ef;--sheet:#fffefa;--stone:#ebe4d4;--night:#102f2a;--forest:#103d35;--ink:#102f2a;--soft-ink:#43554f;--emerald:#103d35;--brass:#b5863d;--brass-ink:#76551c;--glow:#efd5ad;
+ --rule:rgba(16,47,42,.12);--rule-ink:rgba(16,47,42,.55);--rule-night:rgba(248,246,239,.18);
+ --serif:Display,Georgia,"Times New Roman",serif;--sans:Body,"Helvetica Neue",Arial,sans-serif;
  --pad:max(clamp(20px,5vw,96px),calc((100vw - 1640px)/2));--air:clamp(76px,10.5vw,176px);--out:cubic-bezier(.2,.8,.2,1);
- --lamp:#e3bd78;--quiet:var(--soft-ink)}
+ --lamp:#efd5ad;--quiet:var(--soft-ink)}
 html{background:var(--night);scroll-padding-top:28px}
 html.lenis,html.lenis body{height:auto}
 body{background:var(--paper);color:var(--ink);font:400 18px/1.58 var(--sans);font-optical-sizing:auto}
