@@ -4,14 +4,36 @@
    Everything is opacity, translate, scale or clip-path, so no layout ever moves (zero CLS). */
 :root{--mo-ease:cubic-bezier(.22,1,.36,1);--mo-snap:cubic-bezier(.34,1.3,.64,1);--mo-press:cubic-bezier(.4,0,.2,1);--mo-glow-rgb:227 189 120}
 @property --mo-a{syntax:"<number>";inherits:false;initial-value:0}
+@property --mo-r{syntax:"<percentage>";inherits:false;initial-value:0%}
 
-/* (2) Page transitions: same-origin navigations cross-fade natively where the View Transitions API exists. */
+/* (2) Page transitions. Where cross-document View Transitions exist (Chrome, Edge, Safari 18.2+), the page you leave
+   sinks back and dims while the next one wipes up over it like a curtain. The header and the Call/Text/My price bar
+   hold still. Arriving on /price/ is a quick cross-fade so the estimator is ready at once. Older browsers get the
+   short fade-out in motion.js instead. Reduced motion gets a plain cross-fade. */
 @view-transition{navigation:auto;types:ba-page}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
-@keyframes mo-page-out{to{opacity:0;transform:translate3d(0,-6px,0)}}
-@keyframes mo-page-in{from{opacity:0;transform:translate3d(0,10px,0)}}
-html:active-view-transition-type(ba-page)::view-transition-old(root){animation:mo-page-out .2s var(--mo-press) both}
-html:active-view-transition-type(ba-page)::view-transition-new(root){animation:mo-page-in .38s var(--mo-ease) .04s both}
+@keyframes mo-page-out{to{opacity:.35;transform:translate3d(0,-28px,0) scale(.96)}}
+@keyframes mo-page-in{from{clip-path:inset(100% 0 0 0);transform:translate3d(0,56px,0)}to{clip-path:inset(0);transform:none}}
+@keyframes mo-fade-out{to{opacity:0}}
+@keyframes mo-fade-in{from{opacity:0}}
+header.top{view-transition-name:ba-head}
+.bar{view-transition-name:ba-bar}
+html:active-view-transition-type(ba-page)::view-transition-group(ba-head),
+html:active-view-transition-type(ba-page)::view-transition-group(ba-bar),
+html:active-view-transition-type(ba-page)::view-transition-old(ba-head),
+html:active-view-transition-type(ba-page)::view-transition-old(ba-bar),
+html:active-view-transition-type(ba-page)::view-transition-new(ba-head),
+html:active-view-transition-type(ba-page)::view-transition-new(ba-bar){animation:none}
+html:active-view-transition-type(ba-page)::view-transition-old(root){animation:mo-page-out .5s cubic-bezier(.7,0,.84,0) both}
+html:active-view-transition-type(ba-page)::view-transition-new(root){animation:mo-page-in .62s cubic-bezier(.16,1,.3,1) both}
+html:has(.house):active-view-transition-type(ba-page)::view-transition-old(root){animation:mo-fade-out .16s ease both}
+html:has(.house):active-view-transition-type(ba-page)::view-transition-new(root){animation:mo-fade-in .16s ease both}
+@media(prefers-reduced-motion:reduce){
+ html:active-view-transition-type(ba-page)::view-transition-old(root){animation:mo-fade-out .2s ease both}
+ html:active-view-transition-type(ba-page)::view-transition-new(root){animation:mo-fade-in .25s ease both}
+}
+/* The fallback: motion.js adds .mo-leave just before an ordinary same-site link opens. Never used for /price/. */
+html.mo-leave :is(main,footer){opacity:0;translate:0 -18px;transition:opacity .24s ease,translate .26s cubic-bezier(.7,0,.84,0)}
+@media(prefers-reduced-motion:reduce){html.mo-leave :is(main,footer){translate:none}}
 
 /* (7) Micro-interactions. :where() keeps these underneath every page's own rules. */
 :where(a,button,summary,input,select,textarea,label):focus-visible{transition:outline-offset .2s var(--mo-ease)}
@@ -29,11 +51,15 @@ html:active-view-transition-type(ba-page)::view-transition-new(root){animation:m
 }
 
 @media screen and (prefers-reduced-motion:no-preference){
- /* (4) Scroll reveals and (6) media entrances. Pending only while below the screen; fire once. */
- .mo-wait:not(.mo-in){opacity:0;translate:0 22px}
- .mo-wait.mo-media:not(.mo-in){translate:none;scale:1.045;clip-path:inset(7% 5% 7% 5%)}
- .mo-wait.mo-card:not(.mo-in){translate:0 18px;scale:.985}
- .mo-in{transition:opacity .7s var(--mo-ease),translate .8s var(--mo-ease),scale 1s var(--mo-ease),clip-path 1s var(--mo-ease);transition-delay:var(--mo-d,0ms)}
+ /* (4) Scroll reveals and (6) media entrances. Pending only while below the screen; fire once. Each kind arrives its
+    own way: blocks rise, headings wipe on from the left, cards slide in from alternating sides with a slight turn,
+    and pictures open from a mask while settling back from a close crop. */
+ .mo-wait:not(.mo-in){opacity:0;translate:0 40px}
+ .mo-wait.mo-head:not(.mo-in){translate:-24px 0;clip-path:inset(0 100% 0 0)}
+ .mo-wait.mo-media:not(.mo-in){translate:none;scale:1.2;clip-path:inset(100% 0 0 0)}
+ .mo-wait.mo-card:not(.mo-in){translate:-64px 24px;rotate:-2deg}
+ .mo-wait.mo-card.mo-r:not(.mo-in){translate:64px 24px;rotate:2deg}
+ .mo-in{transition:opacity .8s var(--mo-ease),translate 1.1s var(--mo-ease),scale 1.4s var(--mo-ease),rotate 1.1s var(--mo-ease),clip-path 1.2s cubic-bezier(.77,0,.18,1);transition-delay:var(--mo-d,0ms)}
  .mo-in:focus-within{transition-delay:0ms}
 
  /* (1) Section transitions: a fine brass seam opens from the centre as each section arrives. */
@@ -58,8 +84,22 @@ html:active-view-transition-type(ba-page)::view-transition-new(root){animation:m
  .mo-pull.mo-hot{transition:transform .25s var(--mo-ease),background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .25s var(--mo-ease),--mo-a .35s var(--mo-ease),translate .14s linear}
 }
 
+/* (7) Touch: a soft brass ripple spreads from the point you tap on buttons and cards. Phones and tablets only. */
+@keyframes mo-ripple{from{--mo-r:0%;--mo-a:1}to{--mo-r:150%;--mo-a:0}}
+@media(hover:none) and (prefers-reduced-motion:no-preference),(pointer:coarse) and (prefers-reduced-motion:no-preference){
+ .mo-tap{background-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgb(var(--mo-glow-rgb) / calc(var(--mo-a) * .42)) var(--mo-r),transparent calc(var(--mo-r) + 14%))!important;animation:mo-ripple .65s var(--mo-ease) both}
+}
+
+/* Reduced motion keeps a lite version: blocks below the screen simply fade in, with no movement at all. */
+@media screen and (prefers-reduced-motion:reduce){
+ .mo-wait:not(.mo-in){opacity:0}
+ .mo-in{transition:opacity .6s ease;transition-delay:var(--mo-d,0ms)}
+ .mo-wait,.mo-in{translate:none!important;scale:none!important;rotate:none!important;clip-path:none!important}
+}
+@media print{
+ .mo-wait,.mo-in{opacity:1!important;translate:none!important;scale:none!important;rotate:none!important;clip-path:none!important}
+}
 @media print,(prefers-reduced-motion:reduce){
- .mo-wait,.mo-in{opacity:1!important;translate:none!important;scale:none!important;clip-path:none!important}
  .mo-px{transform:none!important}
  .mo-pull{translate:none!important}
  .mo-seam{background-image:none!important}

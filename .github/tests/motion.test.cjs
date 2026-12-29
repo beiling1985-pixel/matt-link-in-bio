@@ -16,32 +16,43 @@ test('every main page loads the shared motion files from the right place, deferr
   assert.ok(pages.length > 40);
   for (const page of pages) {
     const html = read(page), pre = html.match(/href="((?:\.\.\/)*)contact\.css"/)[1];
-    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=1">`).length, 2, page);
-    assert.equal(html.split(`<script defer src="${pre}motion.js?v=1"></script>`).length, 2, page);
+    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=2">`).length, 2, page);
+    assert.equal(html.split(`<script defer src="${pre}motion.js?v=2"></script>`).length, 2, page);
     const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]), local = scripts.filter(s => !/^https:/.test(s));
-    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=1', 'home-motion.js stays last');
-    else assert.equal(local.at(-1), pre + 'motion.js?v=1', page);
+    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=2', 'home-motion.js stays last');
+    else assert.equal(local.at(-1), pre + 'motion.js?v=2', page);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(sheets.at(-1), pre + 'motion.css?v=1', page + ' loads motion.css after its own styles');
+    assert.equal(sheets.at(-1), pre + 'motion.css?v=2', page + ' loads motion.css after its own styles');
   }
   for (const f of ['motion.css', 'motion.js']) assert.ok(fs.existsSync(path.join(ROOT, f)));
 });
 
-test('pages cross-fade natively, and not at all when motion is unwelcome', () => {
+test('pages wipe over each other natively, hold the header and bar still, reach /price/ fast, and only fade when motion is unwelcome', () => {
   assert.match(css, /@view-transition\{navigation:auto;types:ba-page\}/);
-  assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{@view-transition\{navigation:none\}\}/);
-  assert.match(css, /html:active-view-transition-type\(ba-page\)::view-transition-old\(root\)/);
-  assert.match(css, /html:active-view-transition-type\(ba-page\)::view-transition-new\(root\)/);
+  assert.match(css, /html:active-view-transition-type\(ba-page\)::view-transition-old\(root\)\{animation:mo-page-out \.5s/);
+  assert.match(css, /html:active-view-transition-type\(ba-page\)::view-transition-new\(root\)\{animation:mo-page-in \.62s/);
+  assert.match(css, /@keyframes mo-page-in\{from\{clip-path:inset\(100% 0 0 0\)/);
+  assert.match(css, /header\.top\{view-transition-name:ba-head\}\s*\.bar\{view-transition-name:ba-bar\}/);
+  for (const part of ['group', 'old', 'new']) for (const name of ['ba-head', 'ba-bar']) assert.ok(css.includes(`::view-transition-${part}(${name})`), part + name);
+  assert.match(css, /html:has\(\.house\):active-view-transition-type\(ba-page\)::view-transition-new\(root\)\{animation:mo-fade-in \.16s/);
+  const calm = css.split('@media(prefers-reduced-motion:reduce){\n html:active-view-transition-type')[1];
+  assert.ok(calm, 'reduced motion has its own page transition');
+  assert.match(calm.split('}\n}')[0], /mo-fade-out[^}]*\}\s*html:active-view-transition-type\(ba-page\)::view-transition-new\(root\)\{animation:mo-fade-in/);
+  assert.doesNotMatch(calm.split('}\n}')[0], /mo-page/);
 });
 
 test('nothing is hidden by the resting CSS, and print or reduced motion always shows everything', () => {
   const [resting, rest] = css.split('@media screen and (prefers-reduced-motion:no-preference){');
   assert.ok(rest, 'reveals live inside a no-preference block');
-  const rules = resting.replace(/\/\*[^]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '');
+  // The one exception is .mo-leave, which motion.js adds only at the instant a link is opening.
+  const rules = resting.replace(/\/\*[^]*?\*\//g, '').replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/html\.mo-leave :is\(main,footer\)\{[^}]*\}/g, '');
   assert.match(resting, /@keyframes mo-page-out/);
   assert.doesNotMatch(rules, /opacity:0|mo-wait/);
-  assert.match(rest, /\.mo-wait:not\(\.mo-in\)\{opacity:0;translate:0 22px\}/);
-  assert.match(css, /@media print,\(prefers-reduced-motion:reduce\)\{\s*\.mo-wait,\.mo-in\{opacity:1!important;translate:none!important;scale:none!important;clip-path:none!important\}/);
+  assert.match(rest, /\.mo-wait:not\(\.mo-in\)\{opacity:0;translate:0 40px\}/);
+  assert.match(css, /@media print\{\s*\.mo-wait,\.mo-in\{opacity:1!important;translate:none!important;scale:none!important;rotate:none!important;clip-path:none!important\}/);
+  const lite = css.split('@media screen and (prefers-reduced-motion:reduce){')[1].split('\n}')[0];
+  assert.match(lite, /\.mo-in\{transition:opacity \.6s ease/);
+  assert.match(lite, /\.mo-wait,\.mo-in\{translate:none!important;scale:none!important;rotate:none!important;clip-path:none!important\}/, 'reduced motion fades, never moves');
   assert.doesNotMatch(css, /\b(top|left|margin|height|width):[^;}]*transition|transition:[^;}]*\b(top|left|margin|height|width)\b/, 'only paint and compositor properties animate');
 });
 
@@ -72,26 +83,28 @@ function element(name, top = 0, { bg = 'none', parent = null, inside = [] } = {}
 }
 let MATCH_GLOW;
 
-function run({ reduce = false, fine = true, home = false, found = {} } = {}) {
+function run({ reduce = false, fine = true, home = false, found = {}, native = false, house = false } = {}) {
   const log = { listeners: {}, observers: [], frames: [], timers: [] };
   const media = q => ({ matches: q.includes('reduce') ? reduce : fine, addEventListener() {} });
   const page = {
     innerHeight: 800, innerWidth: 1280,
     matchMedia: media,
     document: {
-      querySelector: q => (q === '.h-walk' && home ? {} : null),
+      querySelector: q => (q === '.h-walk' && home ? {} : q === '.house' && house ? {} : null),
+      documentElement: element('root'),
       querySelectorAll: q => found[q] || [],
       addEventListener: (k, f) => (log.listeners['doc:' + k] = f), removeEventListener: k => delete log.listeners['doc:' + k]
     },
     getComputedStyle: el => ({ backgroundImage: el.bg }),
     addEventListener: (k, f) => (log.listeners[k] = f), removeEventListener: k => delete log.listeners[k],
     requestAnimationFrame: f => (log.frames.push(f), log.frames.length), cancelAnimationFrame() {},
-    setTimeout: (f, ms) => log.timers.push([f, ms]),
+    setTimeout: (f, ms) => log.timers.push([f, ms]), clearTimeout() {},
     IntersectionObserver: class {
       constructor(cb, opts) { this.cb = cb; this.opts = opts; this.seen = new Set(); log.observers.push(this); }
       observe(el) { this.seen.add(el); } unobserve(el) { this.seen.delete(el); } disconnect() { this.seen.clear(); }
     }
   };
+  if (native) page.CSSViewTransitionRule = class {};
   page.window = page;
   runInNewContext(js, page);
   MATCH_GLOW = js.match(/const GLOW = '([^']+)'/)[1];
@@ -138,14 +151,64 @@ test('the estimator, header, dialogs and the price house are never animated', ()
   for (const s of ['.house', '.hand', '.windows', '[data-in]', 'dialog', 'header']) assert.ok(query('SKIP').includes(s), s);
 });
 
-test('reduced motion and the home page get no reveals, seams or parallax', () => {
+test('reduced motion gets lite fades without seams or parallax, and the home page gets none of these', () => {
   for (const opts of [{ reduce: true }, { home: true }]) {
     const far = element('far', 2000), sec = element('sec', 1500), img = element('img', 900);
     const { log } = run({ ...opts, found: { [query('BLOCKS')]: [far], [query('SECTIONS')]: [element('first', 0), sec], [query('PARALLAX')]: [img] } });
-    assert.ok(!far.classes.has('mo-wait') && !sec.classes.has('mo-seam') && !img.classes.has('mo-px'));
-    assert.equal(log.observers.length, 0);
+    assert.ok(!sec.classes.has('mo-seam') && !img.classes.has('mo-px'));
+    assert.equal(far.classes.has('mo-wait'), Boolean(opts.reduce), 'only reduced motion (not home) waits to fade in');
+    assert.equal(log.observers.length, opts.reduce ? 1 : 0);
     assert.equal(log.listeners.scroll, undefined);
   }
+});
+
+test('headings wipe on, and cards take turns arriving from the left and the right', () => {
+  const head = element('head', 1200), a = element('a', 1300), b = element('b', 1400), c = element('c', 1500);
+  run({ found: { [query('HEADS')]: [head], [query('BLOCKS')]: [head], [query('CARDS')]: [a, b, c] } });
+  assert.ok(head.classes.has('mo-head'));
+  assert.deepEqual([a, b, c].map(el => el.classes.has('mo-r')), [false, true, false]);
+  assert.match(css, /\.mo-wait\.mo-card\.mo-r:not\(\.mo-in\)\{translate:64px 24px;rotate:2deg\}/);
+});
+
+test('a tap ripple answers touches on buttons and cards, but never mouse clicks, the bar or the estimator', () => {
+  const go = element('go', 0); go.is = ['.go'];
+  const bar = element('bar', 0, { inside: ['.bar'] });
+  const { log } = run();
+  const target = el => Object.assign(el, { closest: q => (q.includes('.go') ? el : q.includes('.bar') && el === bar ? el : null), offsetWidth: 1 });
+  target(go); target(bar);
+  assert.equal(typeof log.listeners['doc:touchstart'], 'function', 'iOS needs a touch listener to show :active');
+  const down = log.listeners['doc:pointerdown'];
+  down({ pointerType: 'mouse', target: go, clientX: 10, clientY: 10 });
+  assert.ok(!go.classes.has('mo-tap'));
+  down({ pointerType: 'touch', target: go, clientX: 30, clientY: 40 });
+  assert.ok(go.classes.has('mo-tap'));
+  assert.deepEqual([go.props['--mx'], go.props['--my']], ['30.0px', '40.0px']);
+  down({ pointerType: 'touch', target: bar, clientX: 30, clientY: 40 });
+  assert.ok(!bar.classes.has('mo-tap'));
+  assert.match(css, /@media\(hover:none\) and \(prefers-reduced-motion:no-preference\),\(pointer:coarse\) and \(prefers-reduced-motion:no-preference\)\{\s*\.mo-tap\{/);
+});
+
+test('without native page transitions, ordinary links fade out first, but /price/ and everything else opens at once', () => {
+  const { log, page } = run();
+  const click = log.listeners.click;
+  assert.equal(typeof click, 'function');
+  page.location = { origin: 'https://beilingagency.com', pathname: '/', search: '', assign: href => (page.went = href) };
+  const root = page.document.documentElement;
+  const link = (href, extra = {}) => { const u = new URL(href, 'https://beilingagency.com/'); return { closest: () => ({ href: u.href, origin: u.origin, pathname: u.pathname, search: u.search, target: '', hasAttribute: () => false, ...extra }) }; };
+  const go = (href, ev = {}, extra) => { let stopped = false; click({ target: link(href, extra), button: 0, preventDefault: () => (stopped = true), ...ev }); return stopped; };
+  for (const [href, ev] of [['/price/', {}], ['/price/?ref=canton-ask', {}], ['https://example.com/', {}], ['/#states', {}], ['/learn/', { metaKey: true }], ['/learn/', { defaultPrevented: true }]]) assert.equal(go(href, ev), false, href);
+  assert.equal(go('/learn/', {}, { target: '_blank' }), false);
+  assert.ok(!root.classes.has('mo-leave'));
+  assert.equal(go('/learn/'), true);
+  assert.ok(root.classes.has('mo-leave'));
+  const [later, ms] = log.timers.at(-1);
+  assert.ok(ms <= 240);
+  later();
+  assert.equal(page.went, 'https://beilingagency.com/learn/');
+  log.listeners.pageshow();
+  assert.ok(!root.classes.has('mo-leave'), 'the back button brings the page back as it was');
+  assert.equal(run({ native: true }).log.listeners.click, undefined, 'browsers with View Transitions use those instead');
+  assert.equal(run({ house: true }).log.listeners.click, undefined, 'never on /price/ itself');
 });
 
 test('section seams skip the first section and any section that already paints a background image', () => {
@@ -157,17 +220,17 @@ test('section seams skip the first section and any section that already paints a
   assert.ok(plain.classes.has('mo-open'));
 });
 
-test('parallax moves visible accents with translate3d only, gently, and less on phones', () => {
+test('parallax moves visible accents with translate3d only, enough to see on phones but still gentle', () => {
   const img = element('img', 0);
   const { log, page } = run({ found: { [query('PARALLAX')]: [img] } });
   const watch = log.observers.find(o => o.seen.has(img));
   watch.cb([{ target: img, isIntersecting: true }]);
   log.frames.shift()();
   const y = () => Number(img.style.transform.match(/^translate3d\(0,(-?[\d.]+)px,0\)$/)[1]);
-  assert.ok(Math.abs(y()) <= 18 && y() !== 0);
+  assert.ok(Math.abs(y()) <= 28 && y() !== 0);
   assert.equal(typeof log.listeners.scroll, 'function');
   page.innerWidth = 390; img.top = 2000; log.listeners.scroll(); log.frames.shift()();
-  assert.ok(Math.abs(y()) <= 8);
+  assert.ok(Math.abs(y()) <= 22 && Math.abs(y()) > 8, 'phones get more depth than before, within reason');
   log.listeners.beforeprint();
   assert.equal(img.style.transform, '');
 });
