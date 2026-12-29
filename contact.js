@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const phone = '+14704703871';
-  const address = 'beiling1985@gmail.com';
+  const address = 'matt@beilingagency.com';
   const calendar = 'https://calendar.google.com/calendar/appointments/schedules/AcZssZ2n1hwwm4mWhf7whaZnfbpcGF3cYUKf08p1NcJvCdDRt2KWlV45FBESVoDs8M8b5Y09usIkGmfC?gv=true';
   const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -26,7 +26,7 @@
     '<div class="ba-call"><a href="tel:+14704703871">Call 470-470-3871</a></div>',
     '<p class="ba-hint">No app opened? Copy the details below.</p>',
     '<div class="ba-copy"><span>470-470-3871</span><button type="button" data-copy="phone">Copy number</button></div>',
-    '<div class="ba-copy"><span>beiling1985@gmail.com</span><button type="button" data-copy="email">Copy email</button></div>',
+    '<div class="ba-copy"><span>matt@beilingagency.com</span><button type="button" data-copy="email">Copy email</button></div>',
     '<div class="ba-copy"><button type="button" data-copy="draft">Copy message</button><span role="status"></span></div>',
     '<p class="ba-note">You decide whether to send. Leave out health, financial and policy details. A member of our team or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out. <a href="'+page('privacy.html')+'">Privacy</a> <a href="'+page('terms.html')+'">Terms</a></p>',
     '</div>',

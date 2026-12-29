@@ -12,7 +12,7 @@ test('both pages exist, can be indexed and name the business', () => {
   for (const f of [PRIVACY, SMS]) {
     assert.ok(existsSync(join(root, f)), f);
     assert.match(read(f), /name="robots" content="index,follow/, f);
-    has(body(f), ['Matt Beiling', 'Beiling Agency', 'Medina, Ohio', 'NPN 20440165', 'beiling1985@gmail.com', '470-470-3871']);
+    has(body(f), ['Matt Beiling', 'Beiling Agency', 'Medina, Ohio', 'NPN 20440165', 'matt@beilingagency.com', '470-470-3871']);
   }
 });
 
@@ -70,6 +70,6 @@ test('home keeps its sticky price bar, required disclosures and policy links', (
     'Policies have exclusions and limits, and some pay less in the first two years. If this site and your policy disagree, the policy controls.',
     'If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.'
   ]);
-  for (const href of ['privacy/', 'sms-terms/', 'text-us/', 'privacy.html', 'terms.html', 'license.html', 'free-resources.html', 'matt-beiling.html', 'mailto:beiling' + '1985@gmail.com'])
+  for (const href of ['privacy/', 'sms-terms/', 'text-us/', 'privacy.html', 'terms.html', 'license.html', 'free-resources.html', 'matt-beiling.html', 'mailto:matt@beilingagency.com'])
     assert.ok(footer.includes(`href="${href}"`), href);
 });
