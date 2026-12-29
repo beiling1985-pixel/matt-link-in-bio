@@ -3,6 +3,18 @@ const assert = require('node:assert/strict');
 const { runInNewContext } = require('node:vm');
 const read = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '../..', f), 'utf8');
 const html = read('index.html'), css = read('site.css');
+// Removes every block whose opening matches `open`, braces and all.
+function withoutBlocks(text, open) {
+  let out = '', at = 0, m;
+  const re = new RegExp(open.source, 'g');
+  while ((m = re.exec(text))) {
+    out += text.slice(at, m.index);
+    let depth = 1, i = m.index + m[0].length;
+    while (depth && i < text.length) { if (text[i] === '{') depth++; else if (text[i] === '}') depth--; i++; }
+    at = re.lastIndex = i;
+  }
+  return out + text.slice(at);
+}
 function visit({ reduce = false, data, observe = true } = {}) {
   const events = {}, frames = [], classes = [], notes = { hidden: true, append: el => notes.item = el };
   const link = {}, rail = { clientWidth: 390, classList: { add: () => rail.drives = true, remove: () => rail.drives = false } };
@@ -104,7 +116,8 @@ test('content is hidden only by the running script, below the screen, when motio
   events.enter([{ target: card, isIntersecting: true, boundingClientRect: { top: 500 } }]);
   assert.deepEqual(classes, ['glide-wait', 'glide-in']);
   assert.doesNotMatch(html, /glide-wait/);
-  const still = home.split('@media(prefers-reduced-motion:no-preference)')[0];
+  // Whatever sits inside a no-preference block, or a keyframe that always ends visible, can't leave anything hidden.
+  const still = withoutBlocks(home, /@media[^{]*prefers-reduced-motion:no-preference[^{]*\{/).replace(/@keyframes[^{]*\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '');
   assert.doesNotMatch(still, /opacity:0|glide-wait/);
   assert.match(home, /\.glide-wait:not\(\.glide-in[^{]*\{opacity:0\}/);
   assert.match(html, /href="home\.css\?v=\d+" media="screen"/);
@@ -129,38 +142,40 @@ const motion = read('home-motion.js');
 const LIBRARIES = ['gsap@3.12.7/dist/gsap.min.js', 'gsap@3.12.7/dist/ScrollTrigger.min.js', 'lenis@1.1.20/dist/lenis.min.js'].map(p => 'https://cdn.jsdelivr.net/npm/' + p);
 
 // Runs home-motion.js against a stand-in page and records what it asks GSAP and Lenis to do.
-function walkHome({ wide = true, moves = true, libraries = true, reduce = !moves } = {}) {
+function walkHome({ wide = true, moves = true, libraries = true, reduce = !moves, setup } = {}) {
   const log = { tweens: [], triggers: [], queries: null, added: [], removed: [], lenis: [], observed: [], ticks: [], window: {} };
   const element = name => {
     const classes = new Set();
     return {
       name, style: {}, dataset: { stop: name }, children: [], childNodes: [], scrollWidth: 5000, clientWidth: 1440, textContent: name, classes,
-      classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c) },
-      setAttribute() {}, hasAttribute: () => false, addEventListener() {}, removeEventListener() {}, append() {}, remove() {}, replaceChildren() {}, focus() {},
+      classList: { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c), toggle: (c, on) => on ? classes.add(c) : classes.delete(c) },
+      setAttribute() {}, hasAttribute: () => false, contains: () => false, prepend() {}, after() {}, addEventListener() {}, removeEventListener() {}, append() {}, remove() {}, replaceChildren() {}, focus() {},
       matches: () => false, closest: () => null, getBoundingClientRect: () => ({ top: 2000, bottom: 2900, left: 0, right: 100 }),
       querySelector: q => find(q), querySelectorAll: q => q === '[data-stop]' ? [find('one'), find('two')] : []
     };
   };
   const known = {}, find = q => known[q] ??= element(q);
   find('.h-walk').nextElementSibling = element('after');
-  const tween = kind => (target, ...vars) => { log.tweens.push({ kind, target, vars: vars.at(-1) }); return { eventCallback() {}, scrollTrigger: {} }; };
+  const tween = kind => (target, ...vars) => { log.tweens.push({ kind, target, vars: vars.at(-1) }); return { eventCallback() {}, kill() {}, scrollTrigger: { kill() {} } }; };
   const page = {
-    document: { querySelector: q => q === '.reading-progress' ? null : find(q), querySelectorAll: q => q.startsWith('.h-cred li') ? [find('block')] : [], createElement: element, body: element('body'), documentElement: element('html'), addEventListener() {}, removeEventListener() {} },
+    document: { querySelector: q => q === '.reading-progress' ? null : find(q), querySelectorAll: q => (known.all?.(q)) ?? (q.includes('.h-cred li') ? [find('block')] : []), createElement: element, body: element('body'), documentElement: element('html'), addEventListener() {}, removeEventListener() {} },
     location: { hash: '' }, history: { pushState() {} }, innerHeight: 900, innerWidth: 1440, setTimeout, clearTimeout,
-    requestAnimationFrame() {}, scrollTo() {}, scrollBy() {}, addEventListener: (k, cb) => log.window[k] = cb,
+    getComputedStyle: () => ({ scrollPaddingLeft: '20px', top: '14px' }),
+    requestAnimationFrame: f => (log.frame = f, 1), cancelAnimationFrame() {}, removeEventListener: k => delete log.window[k], scrollTo() {}, scrollBy() {}, addEventListener: (k, cb) => log.window[k] = cb,
     matchMedia: () => ({ matches: reduce }), MutationObserver: class { observe() {} disconnect() {} },
     IntersectionObserver: class { constructor(cb) { log.enter = cb; } observe(el) { log.observed.push(el); } unobserve() {} }
   };
   if (libraries) {
-    page.ScrollTrigger = { update: () => {}, sort() {}, refresh() {}, batch(targets) { log.batch = targets; } };
+    page.ScrollTrigger = { update: () => {}, sort() {}, refresh() {}, batch(targets, vars) { log.batch = targets; log.batchVars = vars; } };
     page.gsap = {
-      registerPlugin: p => assert.equal(p, page.ScrollTrigger), to: tween('to'), from: tween('from'), fromTo: tween('fromTo'), set() {}, getProperty: () => 0, utils: { clamp: () => 0 },
+      registerPlugin: p => assert.equal(p, page.ScrollTrigger), timeline: vars => { const tl = { vars, steps: [], from(target, v) { tl.steps.push({ target, vars: v }); log.tweens.push({ kind: 'tl', target, vars: v }); return tl; }, kill() {} }; return tl; }, to: tween('to'), from: tween('from'), fromTo: tween('fromTo'), set() {}, getProperty: () => 0, utils: { clamp: () => 0 },
       ticker: { add: f => log.added.push(f), remove: f => log.removed.push(f), lagSmoothing: n => log.lag = n },
       matchMedia: () => ({ add(queries, fn) { log.queries = queries; log.cleanup = fn({ conditions: { wide: wide && moves, moves } }); }, revert() { log.reverted = true; log.cleanup?.(); } })
     };
     page.Lenis = class { constructor(o) { this.o = o; log.lenis.push(this); } on(k, f) { this[k] = f; } raf(t) { this.time = t; } stop() {} start() {} destroy() { this.gone = true; } };
   }
   page.window = page;
+  setup?.(find, known, page);
   runInNewContext(motion, page);
   return new Promise(done => setImmediate(() => done({ log, page, find })));
 }
@@ -179,11 +194,11 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
   for (const s of scripts) assert.match(s.tag, /\bdefer\b/, s.src);
   for (const src of LIBRARIES) assert.match(scripts.find(s => s.src === src).tag, /integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/);
   assert.ok(order.indexOf('site.js?v=6') < order.indexOf(LIBRARIES[0]));
-  assert.equal(order.at(-1), 'home-motion.js?v=7');
+  assert.equal(order.at(-1), 'home-motion.js?v=8');
 });
 
 test('home assets have current cache keys and the typefaces load from Google Fonts', () => {
-  for (const asset of ['href="site.css?v=7"', 'href="home.css?v=8"', 'src="site.js?v=6"', 'src="home-motion.js?v=7"']) assert.equal(html.split(asset).length, 2, asset);
+  for (const asset of ['href="site.css?v=7"', 'href="home.css?v=9"', 'src="site.js?v=6"', 'src="home-motion.js?v=8"']) assert.equal(html.split(asset).length, 2, asset);
   assert.match(html, /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2\?[^"]*DM\+Sans[^"]*Fraunces[^"]*display=swap">/);
   assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>/);
 });
@@ -222,13 +237,88 @@ test('Lenis runs on the GSAP clock and is taken down with it', async () => {
   assert.deepEqual(log.removed, log.added);
 });
 
-test('phones scroll natively without pinning, and reduced motion gets none of it', async () => {
+test('phones scroll natively without pinning, and reduced motion gets a lite fade with no movement', async () => {
   const phone = await walkHome({ wide: false });
   assert.equal(phone.log.tweens.some(t => t.vars.scrollTrigger?.pin), false);
   assert.ok(!phone.find('.h-walk').classes.has('is-walking'));
   assert.equal(phone.log.lenis.length, 0);
   const calm = await walkHome({ moves: false });
-  assert.deepEqual([calm.log.tweens.length, calm.log.lenis.length, calm.log.batch], [0, 0, undefined]);
+  assert.deepEqual([calm.log.tweens.length, calm.log.lenis.length], [0, 0]);
+  assert.deepEqual([calm.log.batch.length, calm.log.batch[0]], [1, calm.find('block')], 'only blocks still below the screen wait');
+  calm.log.batchVars.onEnter(calm.log.batch);
+  const fade = calm.log.tweens.at(-1).vars;
+  assert.equal(fade.opacity, 1);
+  for (const k of ['x', 'y', 'xPercent', 'yPercent', 'scale', 'rotation', 'clipPath']) assert.equal(fade[k], undefined, k);
+  assert.match(read('home.css'), /@media\(prefers-reduced-motion:reduce\)\{\s*@keyframes h-fade\{from\{opacity:0\}\}/);
+});
+
+// A stand-in carousel: two cards, a scrolling row and the gauge under it.
+function carousel(find, known) {
+  const row = find('.h-cards'), gauge = find('.h-swipe');
+  const card = (name, left) => Object.assign(find(name), { offsetLeft: left, dataset: { stop: name }, getBoundingClientRect: () => ({ left: left - row.scrollLeft, top: 2000 }), querySelector: q => find(name + q) });
+  const cards = [card('first card', 20), card('second card', 340)];
+  Object.assign(row, { scrollLeft: 0, scrollWidth: 700, clientWidth: 390, getBoundingClientRect: () => ({ left: 0, top: 2000 }), querySelectorAll: q => q === '.h-path' ? cards : [], addEventListener: (k, f) => row[k] = f });
+  gauge.querySelector = q => find('gauge ' + q);
+  known.all = q => q === '.h-swipe' ? [gauge] : undefined;
+  return { row, gauge, cards };
+}
+
+test('phones swipe the coverage cards natively, with a gauge that follows the front card', async () => {
+  let parts;
+  const { log, find } = await walkHome({ wide: false, setup: (f, known) => parts = carousel(f, known) });
+  const { row, gauge, cards } = parts;
+  assert.ok(row.classes.has('is-swiping'));
+  assert.equal(find('gauge b').textContent, 1);
+  assert.equal(find('gauge .h-swipe-name').textContent, 'first card');
+  assert.ok(cards[0].classes.has('is-front'));
+  row.scrollLeft = 310; row.scroll(); log.frame();
+  assert.equal(find('gauge b').textContent, 2);
+  assert.equal(find('gauge .h-swipe-name').textContent, 'second card');
+  assert.equal(find('gauge i').style.transform, 'scaleX(1.0000)');
+  assert.ok(gauge.classes.has('is-used'));
+  assert.match(find('second card.a-art').style.transform, /^translate3d\(-?[\d.]+%,0,0\) scale\(1\.2\)$/);
+  const flyIn = log.tweens.find(t => t.kind === 'tl' && t.target[0] === cards[0]);
+  assert.ok(flyIn && flyIn.vars.rotation && flyIn.vars.opacity === 0, 'cards fly in tilted from the side');
+  log.cleanup();
+  assert.ok(!row.classes.has('is-swiping') && !gauge.classes.has('is-used'));
+  assert.equal(find('gauge .h-swipe-name').textContent, 'first card');
+});
+
+test('the swipe gauge is reserved in the markup, decorative, and shown only on phones with motion', () => {
+  const walk = html.match(/<section class="h-walk"[^]*?<\/section>/)[0], home = read('home.css');
+  assert.match(walk, /<\/div>\n<div class="h-swipe" aria-hidden="true"><span class="h-swipe-n"><b>1<\/b> \/ 4<\/span><span class="h-swipe-name">Keep the house<\/span>/);
+  assert.match(home, /\.h-gauge,\.h-swipe\{display:none\}/);
+  const phone = home.split('@media(width < 960px) and (prefers-reduced-motion:no-preference){')[1].split('\n}\n')[0];
+  assert.match(phone, /\.h-swipe\{[^}]*display:grid/);
+  assert.match(phone, /\.h-cards\{scroll-snap-type:x mandatory/);
+  assert.match(phone, /\.is-stacked li\{position:sticky/);
+});
+
+test('dark chapters open out and fold back with a backdrop layer, and the steps stack on phones', async () => {
+  const sections = [], tweens = [];
+  const { log, find } = await walkHome({ wide: false, setup: (f, known) => {
+    const steps = ['s1', 's2', 's3'].map(n => Object.assign(f(n), { getBoundingClientRect: () => ({ top: 3000, height: 400 }) }));
+    f('.h-steps').querySelectorAll = q => q === 'li' ? steps : [];
+    known.all = q => q === '.h-walk, .h-states' ? (sections.push(f('.h-walk'), f('.h-states')), sections) : undefined;
+  } });
+  assert.ok(find('.h-steps').classes.has('is-stacked'));
+  const sink = log.tweens.filter(t => t.vars.scale === .9 && t.vars.opacity === .4);
+  assert.equal(sink.length, 2, 'every step but the last eases back as the next slides over it');
+  assert.ok(sink.every(t => t.vars.scrollTrigger.scrub === true && !t.vars.scrollTrigger.pin));
+  const opens = log.tweens.filter(t => t.vars.scaleX === 1 && t.vars.borderTopLeftRadius === 0);
+  const folds = log.tweens.filter(t => t.vars.scaleX < 1 && t.vars.borderBottomLeftRadius > 0);
+  assert.equal(opens.length, 2); assert.equal(folds.length, 2);
+  assert.ok(sections.every(s => s.classes.has('has-backdrop')));
+  log.cleanup();
+  assert.ok(!find('.h-steps').classes.has('is-stacked') && sections.every(s => !s.classes.has('has-backdrop')));
+});
+
+test('home motion never touches the header, the contact bar, dialogs or anything on /price/', () => {
+  assert.match(motion, /const SKIP = 'header, \.bar, dialog, \[popover\]'/);
+  for (const q of ['.house', '.hand', '.windows', '[data-in]', 'quote-submit', 'ENABLED']) assert.ok(!motion.includes(q), q);
+  assert.doesNotMatch(motion, /fetch\(|sendBeacon|localStorage/);
+  const home = read('home.css');
+  assert.doesNotMatch(home.split('/* Footer and shared pieces */')[1].split('@media(max-width:359px)')[0], /animation|transition/, 'the bar keeps its own timing');
 });
 
 test('without the libraries, blocks fade in with an observer, or stay put when motion is unwelcome', async () => {

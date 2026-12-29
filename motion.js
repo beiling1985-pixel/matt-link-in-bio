@@ -1,40 +1,46 @@
-// Shared motion layer (pairs with motion.css): staggered scroll reveals, media entrances, section seams, light
-// parallax and a desktop-only cursor spotlight. No libraries. The page is complete without this file: content is
-// hidden only here, only while it is still below the screen, and only when the visitor welcomes motion.
-// The home page keeps its own GSAP choreography in home-motion.js, so it only gets the cursor layer from here.
+// Shared motion layer (pairs with motion.css): varied scroll reveals, media entrances, section seams, parallax, a
+// desktop-only cursor spotlight, a tap ripple on touch screens and a fallback page transition. No libraries. The page
+// is complete without this file: content is hidden only here and only while it is still below the screen. Reduced
+// motion gets a lite version (plain fades, no movement). The home page keeps its own GSAP choreography in
+// home-motion.js, so it only gets the cursor, tap and page-transition layers from here.
 (() => {
   'use strict';
   if (!window.matchMedia) return;
-  const doc = document, all = q => [...doc.querySelectorAll(q)];
+  const doc = document, root = doc.documentElement, all = q => [...doc.querySelectorAll(q)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const home = Boolean(doc.querySelector('.h-walk'));
 
   const SKIP = 'header, footer, dialog, [popover], .bar, .house, .hand, .windows, [data-in], .no-motion';
   const SECTIONS = '.board > .sec, .cty-sec, .kinds, .ask';
+  const HEADS = '.sec > h2, .cty-sec h2, .kinds > h2, .ask h2';
   const BLOCKS = '.sec > h2, .sec .doc > *, .sec > table, .sec > div > table, .cty-sec h2, .cty-say, .cty-wide, .kinds > h2, .kinds > table, .kinds .go, .faq details, .ask h2, .ask ol > li, .ask .ways, .d-strip, .feet';
   const CARDS = '.rows a, .cty-sheet, .cty-big, .d-three > *';
   const MEDIA = '.ask > img, figure img, .board img, .sec img';
   const PARALLAX = '[data-parallax], .ask > img';
   const GLOW = '.go, .press, .ba-btn, .choice, .tap, .rows a, .a-pick, .quote-options a, .h-path, .h-for a';
+  const TAP = '.go, .press, .ba-btn, .rows a, .quote-options a, .h-path, .h-for a, .h-ten a, .ways a';
   const PULL = '.go, .ba-btn';
   const usable = el => !el.closest(SKIP);
 
-  if (!home && 'IntersectionObserver' in window && !calm.matches) { reveal(); seams(); parallax(); }
+  if (!home && 'IntersectionObserver' in window) { reveal(); if (!calm.matches) { seams(); parallax(); } }
   cursor();
+  touch();
+  leave();
 
   // (4) + (6): blocks rise, cards settle and pictures open from a soft crop, a few at a time, once each.
   function reveal() {
     const kinds = new Map();
-    for (const [q, kind] of [[MEDIA, 'mo-media'], [CARDS, 'mo-card'], [BLOCKS, '']]) {
+    for (const [q, kind] of [[MEDIA, 'mo-media'], [CARDS, 'mo-card'], [HEADS, 'mo-head'], [BLOCKS, '']]) {
       for (const el of all(q)) if (!kinds.has(el) && usable(el)) kinds.set(el, kind);
     }
+    let side = 0;
     const nested = el => { for (let p = el.parentElement; p; p = p.parentElement) if (kinds.has(p)) return true; return false; };
     const edge = innerHeight * .95, waiting = new Set();
     let batch = [], frame = 0;
     const finish = el => {
       waiting.delete(el);
-      el.classList.remove('mo-wait', 'mo-in', 'mo-media', 'mo-card');
+      el.classList.remove('mo-wait', 'mo-in', 'mo-media', 'mo-card', 'mo-head', 'mo-r');
       el.style.removeProperty('--mo-d');
     };
     const show = (el, delay) => {
@@ -59,14 +65,15 @@
       if (nested(el) || el.getBoundingClientRect().top < edge) continue;
       el.classList.add('mo-wait');
       if (kind) el.classList.add(kind);
+      // Cards take turns coming in from the left and from the right.
+      if (kind === 'mo-card' && side++ % 2) el.classList.add('mo-r');
       waiting.add(el);
       seen.observe(el);
     }
-    // Keyboard users never land on something invisible, and paper or reduced motion gets everything at once.
+    // Keyboard users never land on something invisible, and paper gets everything at once.
     doc.addEventListener('focusin', e => { const el = e.target.closest?.('.mo-wait'); if (el) show(el, 0); });
     const release = () => { seen.disconnect(); [...waiting].forEach(finish); };
     addEventListener('beforeprint', release);
-    calm.addEventListener?.('change', () => calm.matches && release());
   }
 
   // (1): a fine seam opens across the top of each section after the first as it arrives.
@@ -87,7 +94,7 @@
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const h = innerHeight, reach = innerWidth < 960 ? 8 : 18;
+      const h = innerHeight, reach = innerWidth < 960 ? 22 : 28;
       for (const el of live) {
         const box = el.getBoundingClientRect(), top = box.top - (shift.get(el) || 0);
         const p = Math.max(-1, Math.min(1, (top + box.height / 2 - h / 2) / (h / 2 + box.height / 2)));
@@ -175,5 +182,44 @@
     fine.addEventListener?.('change', set);
     calm.addEventListener?.('change', set);
     addEventListener('blur', leave);
+  }
+
+  // (7) Touch screens: iOS only shows :active press states when the page listens for touches, and a brass ripple
+  // spreads from the tap point on buttons and cards. Never on the bar, header, dialogs or the estimator.
+  function touch() {
+    doc.addEventListener('touchstart', () => {}, { passive: true });
+    doc.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' || calm.matches) return;
+      const el = e.target.closest?.(TAP);
+      if (!el || el.disabled || !usable(el)) return;
+      if (!el.classList.contains('mo-tap') && getComputedStyle(el).backgroundImage !== 'none') return;
+      const box = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - box.left).toFixed(1) + 'px');
+      el.style.setProperty('--my', (e.clientY - box.top).toFixed(1) + 'px');
+      el.classList.remove('mo-tap');
+      void el.offsetWidth; // restart the ripple on a quick second tap
+      el.classList.add('mo-tap');
+      clearTimeout(el.moTap);
+      el.moTap = setTimeout(() => el.classList.remove('mo-tap'), 700);
+    }, { passive: true });
+  }
+
+  // (2) Fallback page transition for browsers without cross-document View Transitions (older iOS Safari, Firefox):
+  // the page content fades up and away for a quarter second before an ordinary same-site link opens. Links into
+  // /price/ open instantly, and so does anything another script has already handled.
+  function leave() {
+    if ('CSSViewTransitionRule' in window || doc.querySelector('.house')) return;
+    addEventListener('click', e => {
+      const a = e.target.closest?.('a[href]');
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if ((a.target && a.target !== '_self') || a.hasAttribute('download') || a.origin !== location.origin) return;
+      if (a.pathname === location.pathname && a.search === location.search) return;
+      if (/^\/price(?:\/|$)/.test(a.pathname)) return;
+      e.preventDefault();
+      root.classList.add('mo-leave');
+      setTimeout(() => location.assign(a.href), calm.matches ? 160 : 240);
+    });
+    // Coming back with the back button restores the page as it was.
+    addEventListener('pageshow', () => root.classList.remove('mo-leave'));
   }
 })();
