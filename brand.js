@@ -9,6 +9,12 @@
   const money = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
   const pressed = (el, on) => el.setAttribute('aria-pressed', String(on));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  // A planner selection replaces the link after ref.js has tagged the initial markup.
+  const compareLink = slug => {
+    const url = new URL('/' + slug + '/#compare', location.href);
+    const ref = typeof PARTNER_REF === 'object' && PARTNER_REF.read(location.search);
+    return ref ? PARTNER_REF.add(url.href, location.href, ref) : url.href;
+  };
   const PHONE = '+14704703871';
   const priced = () => typeof PRICE === 'object' && new Date() < new Date(PRICE.RATES.until + 'T00:00:00Z');
 
@@ -128,7 +134,7 @@
       roll($('#result'), money(remaining));
       $('#result').previousElementSibling.textContent = remaining === 0 ? 'Goal already covered' : 'Amount left to cover';
       const [route, label] = { mortgage: ['mortgage-protection', 'Compare mortgage options'], income: ['income-protection', 'Compare income protection'], final: ['final-expenses', 'Compare final expenses'] }[goal];
-      deep.href = deep.getAttribute('href').replace(/[a-z-]+\/#compare$/, route + '/#compare');
+      deep.href = compareLink(route);
       deep.textContent = label;
       deep.hidden = remaining === 0;
       textLink('plan', remaining
@@ -310,7 +316,7 @@
       const [topic, slug, title, items] = calls[i], a = $('#call-list .f-story-link');
       $('#call-list h3').textContent = topic;
       $('#call-list ul').replaceChildren(...items.map(t => { const li = document.createElement('li'); li.textContent = t; return li; }));
-      a.href = '../' + slug + '/#compare'; a.textContent = title;
+      a.href = compareLink(slug); a.textContent = title;
       tabs.forEach((b, j) => pressed(b, j === i));
       textLink('prep', 'I would like to book a call about ' + topic.toLowerCase() + '.');
     };

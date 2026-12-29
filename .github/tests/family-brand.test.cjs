@@ -25,7 +25,14 @@ test('every retired URL still answers, and sends visitors (with ?ref= and #hash)
   }
   const moved = read('moved.js');
   assert.match(moved, /location\.replace\(/);
-  assert.match(moved, /location\.search \+ location\.hash/, 'partner ?ref= tags and jump targets survive the move');
+  for (const [from, to] of Object.entries(MOVED)) {
+    assert.ok(read(from).indexOf('price/ref.js') >= 0 && read(from).indexOf('price/ref.js') < read(from).indexOf('moved.js'));
+    let destination;
+    const location = { search: '?ref=a@b.com&src=1234567&partner=Canton%20Ask&age=35', hash: '#compare', replace: href => destination = href };
+    const document = { querySelectorAll: () => [], querySelector: () => ({ getAttribute: () => HOST + to }) };
+    runInContext(read('price/ref.js') + moved, createContext({ URL, URLSearchParams, location, document }));
+    assert.equal(destination, '/' + to + '?ref=canton-ask#compare');
+  }
   const sitemap = read('sitemap.txt');
   for (const from of Object.keys(MOVED)) assert.ok(!sitemap.includes(HOST + from + '\n'), from + ' left the sitemap');
   for (const d of FAMILY) assert.ok(sitemap.includes(HOST + d + '/'), d + ' is in the sitemap');
@@ -117,4 +124,11 @@ test('every family page carries the agency, Matt and its questions in structured
     assert.equal(of('Person')['@id'], HOST + 'meet-matt/#matt', f);
     if (/<details><summary>/.test(read(f))) assert.ok(of('FAQPage').mainEntity.length >= 4, f);
   }
+});
+
+test('family links retain only a valid partner tag and preserve destination options', () => {
+  const links = FAMILY.map(d => new URL(HOST + d + '/?view=short#compare'));
+  const location = new URL(HOST + '?ref=canton-ask&age=52');
+  runInContext(read('price/ref.js'), createContext({ URL, URLSearchParams, location, document: { querySelectorAll: () => links } }));
+  links.forEach((a, i) => assert.equal(a.href, HOST + FAMILY[i] + '/?view=short&ref=canton-ask#compare'));
 });

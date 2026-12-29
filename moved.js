@@ -4,5 +4,6 @@
   'use strict';
   const to = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
   if (!to || !/^https:\/\/beilingagency\.com\//.test(to)) return;
-  location.replace(new URL(to).pathname + location.search + location.hash);
+  const ref = PARTNER_REF.read(location.search);
+  location.replace(new URL(to).pathname + (ref ? '?ref=' + ref : '') + location.hash);
 })();
