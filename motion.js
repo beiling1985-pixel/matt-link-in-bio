@@ -1,5 +1,6 @@
 // Shared motion layer (pairs with motion.css): varied scroll reveals, media entrances, section seams, parallax, a
-// desktop-only cursor spotlight, a tap ripple on touch screens and a fallback page transition. No libraries. The page
+// desktop-only cursor spotlight, a tap ripple and press-tilt on touch screens, scroll-drawn step timelines, calculator
+// figures that roll to each new value and a fallback page transition. No libraries. The page
 // is complete without this file: content is hidden only here and only while it is still below the screen. Reduced
 // motion gets a lite version (plain fades, no movement). The home page keeps its own GSAP choreography in
 // home-motion.js, so it only gets the cursor, tap and page-transition layers from here.
@@ -21,15 +22,90 @@
   const GLOW = '.go, .press, .ba-btn, .choice, .tap, .rows a, .a-pick, .quote-options a, .h-path, .h-for a';
   const TAP = '.go, .press, .ba-btn, .rows a, .quote-options a, .h-path, .h-for a, .h-ten a, .ways a';
   const PULL = '.go, .ba-btn';
+  const TILT = '.h-path, .rows a, .f-paths a, .f-tool, .f-tool-list > a, .h-for a';
   const CUE = 'main a.go[href*="price/"]';
   const usable = el => !el.closest(SKIP);
 
   if (!home && 'IntersectionObserver' in window) { reveal(); if (!calm.matches) { seams(); parallax(); } }
-  if ('IntersectionObserver' in window) family();
+  if ('IntersectionObserver' in window) { family(); timeline(); }
   cursor();
   touch();
   leave();
   cue();
+  roll();
+
+  // (10) Timelines (How it works on the home page and the steps on every family page): a brass line draws down the
+  // rail with the scroll itself, each node lights as the line reaches it, and steps that were still below the screen
+  // come in from alternating sides while their picture opens from a mask. Native scrolling: nothing is pinned. On wide
+  // screens the home page walks its steps sideways instead (home-motion.js), so its list is left alone there.
+  function timeline() {
+    const lists = all('[data-mo="timeline"]').filter(usable);
+    if (!lists.length || calm.matches) return;
+    // At 960px and wider the home steps sit in a row (walked sideways when the window is tall enough), so the
+    // vertical line is only for its single-column layout.
+    const wide = matchMedia('(min-width: 960px)');
+    const live = new Set(), made = new Map();
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const line = innerHeight * .62;
+      for (const t of live) {
+        const box = t.list.getBoundingClientRect();
+        t.fill.style.transform = 'scaleY(' + Math.max(0, Math.min(1, (line - box.top) / Math.max(1, box.height))).toFixed(4) + ')';
+        for (const step of t.steps) if (step.getBoundingClientRect().top + 28 < line) step.classList.add('mo-lit');
+      }
+    };
+    const tick = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const watch = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) { const t = made.get(target); if (t) isIntersecting ? live.add(t) : live.delete(t); }
+      tick();
+    });
+    const build = list => {
+      if (made.has(list) || (wide.matches && list.closest('.h-walk'))) return;
+      const fill = doc.createElement('span');
+      fill.className = 'mo-rail';
+      fill.setAttribute('aria-hidden', 'true');
+      const steps = [...list.children], edge = innerHeight * .95;
+      steps.forEach((step, i) => {
+        step.classList.add(i % 2 ? 'mo-from-r' : 'mo-from-l');
+        // Only steps still below the screen may start hidden; anything already in view stays exactly as it is.
+        if (step.getBoundingClientRect().top > edge) step.classList.add('mo-later');
+      });
+      list.prepend(fill);
+      list.classList.add('mo-timeline');
+      made.set(list, { list, fill, steps });
+      watch.observe(list);
+    };
+    const undo = list => {
+      const t = made.get(list);
+      if (!t) return;
+      watch.unobserve(list); live.delete(t); made.delete(list);
+      t.fill.remove();
+      list.classList.remove('mo-timeline');
+      t.steps.forEach(s => s.classList.remove('mo-from-l', 'mo-from-r', 'mo-later', 'mo-lit'));
+    };
+    lists.forEach(build);
+    addEventListener('scroll', tick, { passive: true });
+    addEventListener('resize', tick, { passive: true });
+    // Keyboard users never land on a step that hasn't arrived yet, and paper gets the resting timeline.
+    doc.addEventListener('focusin', e => e.target.closest?.('.mo-later')?.classList.add('mo-lit'));
+    addEventListener('beforeprint', () => lists.forEach(undo));
+    wide.addEventListener?.('change', () => lists.forEach(list => list.closest('.h-walk') && (wide.matches ? undo(list) : build(list))));
+    calm.addEventListener?.('change', () => calm.matches && lists.forEach(undo));
+  }
+
+  // (12) Calculator results roll to each new value: the figure slides up into place whenever an answer changes. The
+  // words themselves are written by the calculator; this only moves them, and it never runs on /price/.
+  function roll() {
+    if (calm.matches || !('MutationObserver' in window) || doc.querySelector('#tool')) return;
+    for (const el of all('#result, .f-figures .f-number, .f-cost strong, #out-val').filter(usable)) {
+      new MutationObserver(() => {
+        if (el.classList.contains('mo-roll')) return;
+        el.classList.add('mo-roll');
+        setTimeout(() => el.classList.remove('mo-roll'), 460);
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    }
+  }
 
   // (8) Attention cue: the first time each "get my price" button is well on screen, after its own entrance, one brass
   // sheen crosses it and it lifts a hair. Once per button per page view: no loops, no pulsing. Reduced motion skips it.
@@ -102,9 +178,12 @@
   // a slight turn), wipe and blind (pictures uncover like a curtain), open (dark sections open out from an inset card),
   // stagger (children arrive in turn), left and right. Same rules as reveal(): only things still below the screen ever
   // start hidden, once each, and focus or printing shows everything at once.
+  // frame (a film still opens out of an inset frame and settles back from a zoom, then its play badge rises), trace
+  // (a row of links arrives in turn while each icon draws itself) and aperture (Matt's portrait opens like a lens).
+  // The page opening (the first section) is choreographed by brand.css on load, so it is never touched here.
   function family() {
-    const KINDS = ['draw', 'lines', 'up', 'float', 'wipe', 'open', 'stagger', 'blind', 'left', 'right'];
-    const list = all('[data-mo]').filter(el => usable(el) && KINDS.includes(el.dataset.mo));
+    const KINDS = ['draw', 'lines', 'up', 'float', 'wipe', 'open', 'stagger', 'blind', 'left', 'right', 'frame', 'trace', 'aperture'];
+    const list = all('[data-mo]').filter(el => usable(el) && KINDS.includes(el.dataset.mo) && !el.closest('main > section:first-child'));
     if (!list.length) return;
     const edge = innerHeight * .95, waiting = new Set();
     const finish = el => {
@@ -145,6 +224,8 @@
       const kind = el.dataset.mo;
       if (kind === 'lines') split(el);
       if (kind === 'stagger') { [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8))); el.moLong = Math.min(el.children.length, 9) * 80; }
+      if (kind === 'trace') { [...el.children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8))); el.moLong = Math.min(el.children.length, 9) * 130 + 700; }
+      if (kind === 'frame') el.moLong = 900;
       el.classList.add('mo-wait', 'mo-' + kind);
       waiting.add(el);
       seen.observe(el);
@@ -263,10 +344,38 @@
 
   // (7) Touch screens: iOS only shows :active press states when the page listens for touches, and a brass ripple
   // spreads from the tap point on buttons and cards. Never on the bar, header, dialogs or the estimator.
+  // (11) Cards also tilt toward the thumb while pressed and spring back when it lifts, like picking up a print.
   function touch() {
     doc.addEventListener('touchstart', () => {}, { passive: true });
+    let held = null, wait = 0;
+    const release = () => {
+      clearTimeout(wait);
+      if (!held) return;
+      const el = held;
+      held = null;
+      if (!el.style.transform) return;
+      el.style.transition = 'transform .7s cubic-bezier(.34,1.56,.64,1)';
+      el.style.transform = '';
+      clearTimeout(el.moTilt);
+      el.moTilt = setTimeout(() => el.style.removeProperty('transition'), 720);
+    };
+    doc.addEventListener('pointerup', release, { passive: true });
+    doc.addEventListener('pointercancel', release, { passive: true });
     doc.addEventListener('pointerdown', e => {
       if (e.pointerType === 'mouse' || calm.matches) return;
+      const card = e.target.closest?.(TILT);
+      if (card && usable(card) && card.getBoundingClientRect) {
+        const box = card.getBoundingClientRect(), x = (e.clientX - box.left) / (box.width || 1) - .5, y = (e.clientY - box.top) / (box.height || 1) - .5;
+        release();
+        held = card;
+        // A short wait, so a finger that is really starting a scroll or a swipe never makes the card wobble.
+        wait = setTimeout(() => {
+          if (held !== card) return;
+          clearTimeout(card.moTilt);
+          card.style.transition = 'transform .16s ease-out';
+          card.style.transform = 'perspective(900px) rotateX(' + (-y * 7).toFixed(2) + 'deg) rotateY(' + (x * 9).toFixed(2) + 'deg) scale(.985)';
+        }, 80);
+      }
       const el = e.target.closest?.(TAP);
       if (!el || el.disabled || !usable(el)) return;
       if (!el.classList.contains('mo-tap') && getComputedStyle(el).backgroundImage !== 'none') return;

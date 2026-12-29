@@ -675,6 +675,8 @@ main:has(>.a-home,>.a-mp,>.a-fe) .costs td{font-variant-numeric:normal}
  .bar3{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;min-height:64px;padding:9px 4vw max(9px,env(safe-area-inset-bottom))}
  .bar3 a{display:flex;align-items:center;justify-content:center;min-height:46px;padding:6px 8px;border:2px solid #ffffff80;border-radius:4px;color:#fff;font-size:17px;font-weight:700;line-height:1.15;text-align:center;text-decoration:none}
  .bar3 a:last-child{background:var(--lamp);border-color:var(--lamp);color:var(--ink)}
+ /* My price wears the brass reserved for primary conversion buttons (the same accent as brand.css). */
+ .bar3 a:last-child{background:linear-gradient(180deg,#f6d595,#e6b768 55%,#c8913f);border-color:transparent;color:#102f2a;box-shadow:inset 0 1px 0 #fff7e2b3}
 }
 
 /* Home credentials keep enough space at both edges for the full scroll range. */
