@@ -12,8 +12,8 @@ const PRICE = 'Get my price in 30 seconds';
 test('the hero leads with one dominant price button, before any other action', () => {
   const hero = part(/<section class="f-hero"[^]*?<\/section>/g);
   const first = hero.match(/<a\b[^>]*>[^<]*<\/a>/)[0];
-  assert.match(first, /^<a class="f-btn f-light" data-cta="hero-price" href="price\/">Get my price in 30 seconds<\/a>$/);
-  assert.equal((hero.match(/class="f-btn f-light\b/g) || []).length, 1, 'only one solid button in the hero');
+  assert.match(first, /^<a class="f-btn f-gold" data-cta="hero-price" href="price\/">Get my price in 30 seconds<\/a>$/);
+  assert.equal((hero.match(/class="f-btn f-(?:light|gold|dark)\b/g) || []).length, 1, 'only one solid button in the hero');
   // The value proposition sits above the button, so both fit on the first phone screen.
   assert.ok(hero.indexOf('<h1') < hero.indexOf('<p data-mo') && hero.indexOf('<p data-mo') < hero.indexOf('hero-price'));
   assert.match(words(hero), /From Matt Beiling, a licensed agent in Medina, Ohio/);

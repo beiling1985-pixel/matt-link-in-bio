@@ -47,7 +47,8 @@ function visit({ reduce = false, data, observe = true } = {}) {
 }
 
 test('credentials and feedback stay available without scripts or published reviews', () => {
-  for (const detail of ['NPN 20440165', 'OH, GA, NC, SC, TN, KY, IN, MI, WI, TX', 'Multiple insurers',
+  // Matt confirmed he works with top-rated carriers, so this exact sentence is allowed (no names, logos, counts or ratings).
+  for (const detail of ['NPN 20440165', 'OH, GA, NC, SC, TN, KY, IN, MI, WI, TX', 'Matt compares plans from multiple top-rated insurance carriers',
     'No-pressure quotes', 'Medina, Ohio', 'Term life and policy reviews', 'Annual policy reviews', 'file a claim']) assert.ok(html.includes(detail));
   assert.match(html, /class="press feedback-link" href="sms:\+14704703871/);
   assert.doesNotMatch(html, /★|☆|aggregateRating|ratingValue|reviewCount|<blockquote/i);
@@ -194,11 +195,11 @@ test('motion libraries are pinned, checksummed, deferred and loaded after the pa
   for (const s of scripts) assert.match(s.tag, /\bdefer\b/, s.src);
   for (const src of LIBRARIES) assert.match(scripts.find(s => s.src === src).tag, /integrity="sha384-[\w+/]{64}" crossorigin="anonymous"/);
   assert.ok(order.indexOf('site.js?v=7') < order.indexOf(LIBRARIES[0]));
-  assert.equal(order.at(-1), 'home-motion.js?v=10');
+  assert.equal(order.at(-1), 'home-motion.js?v=11');
 });
 
 test('home assets have current cache keys and the typefaces are self-hosted', () => {
-  for (const asset of ['href="site.css?v=8"', 'href="home.css?v=11"', 'href="brand.css?v=2"', 'src="site.js?v=7"', 'src="brand.js?v=2"', 'src="home-motion.js?v=10"']) assert.equal(html.split(asset).length, 2, asset);
+  for (const asset of ['href="site.css?v=9"', 'href="home.css?v=12"', 'href="brand.css?v=3"', 'src="site.js?v=7"', 'src="brand.js?v=2"', 'src="home-motion.js?v=11"']) assert.equal(html.split(asset).length, 2, asset);
   // Fraunces and DM Sans come from our own assets/ folder (with their OFL licences), so no Google Fonts request.
   assert.doesNotMatch(html, /fonts\.googleapis|fonts\.gstatic/);
   for (const font of ['Fraunces_400Regular.woff', 'Fraunces_400Regular_Italic.woff', 'DMSans_400Regular.woff']) assert.match(html, new RegExp('<link rel="preload" href="assets/' + font + '" as="font" type="font/woff" crossorigin>'));
@@ -293,26 +294,42 @@ test('the swipe gauge is reserved in the markup, decorative, and shown only on p
   const phone = home.split('@media(width < 960px) and (prefers-reduced-motion:no-preference){')[1].split('\n}\n')[0];
   assert.match(phone, /\.h-swipe\{[^}]*display:grid/);
   assert.match(phone, /\.h-cards\{scroll-snap-type:x mandatory/);
-  assert.match(phone, /\.is-stacked li\{position:sticky/);
+  assert.doesNotMatch(home, /is-stacked|position:sticky[^}]*\}\s*\.is-stacked/, 'How it works no longer stacks sticky cards');
 });
 
-test('dark chapters open out and fold back with a backdrop layer, and the steps stack on phones', async () => {
-  const sections = [], tweens = [];
+test('How it works is a timeline: numbered nodes on a rail, readable without scripts, drawn by motion.js on phones', () => {
+  const walk = html.match(/<section class="h-walk"[^]*?<\/section>/)[0], home = read('home.css');
+  assert.match(walk, /<ol class="h-steps" data-mo="timeline">/);
+  assert.deepEqual([...walk.matchAll(/<span class="h-node" aria-hidden="true">(\d)<\/span>/g)].map(m => m[1]), ['1', '2', '3']);
+  // The rail and the nodes are part of the resting page (no script, print, reduced motion); only the brass line is drawn.
+  assert.match(home, /\.h-steps::before\{content:"";position:absolute;left:21px/);
+  assert.match(home, /\.h-node\{position:absolute;left:-58px/);
+  assert.doesNotMatch(home.split('/* Prices */')[0], /\.h-node\{[^}]*opacity:0/);
+  assert.match(home.split('@media(min-width:960px){')[1], /\.h-steps::before\{left:0;right:0;top:22px/, 'on desktop the rail runs across');
+});
+
+test('desktop draws a brass line across the steps as the wall walks past, and each number pops', async () => {
+  const { log, find } = await walkHome();
+  const line = log.tweens.find(t => t.vars.scaleX === 1 && t.vars.scrollTrigger?.containerAnimation);
+  assert.ok(line, 'the line is tied to the sideways walk');
+  assert.equal(line.target.className, 'h-hline');
+  assert.equal(line.vars.scrollTrigger.scrub, true);
+});
+
+test('dark chapters rise over the page as a curtain and fold back, and phones never pin the steps', async () => {
+  const sections = [];
   const { log, find } = await walkHome({ wide: false, setup: (f, known) => {
-    const steps = ['s1', 's2', 's3'].map(n => Object.assign(f(n), { getBoundingClientRect: () => ({ top: 3000, height: 400 }) }));
-    f('.h-steps').querySelectorAll = q => q === 'li' ? steps : [];
     known.all = q => q === '.h-walk, .h-states' ? (sections.push(f('.h-walk'), f('.h-states')), sections) : undefined;
   } });
-  assert.ok(find('.h-steps').classes.has('is-stacked'));
-  const sink = log.tweens.filter(t => t.vars.scale === .9 && t.vars.opacity === .4);
-  assert.equal(sink.length, 2, 'every step but the last eases back as the next slides over it');
-  assert.ok(sink.every(t => t.vars.scrollTrigger.scrub === true && !t.vars.scrollTrigger.pin));
-  const opens = log.tweens.filter(t => t.vars.scaleX === 1 && t.vars.borderTopLeftRadius === 0);
-  const folds = log.tweens.filter(t => t.vars.scaleX < 1 && t.vars.borderBottomLeftRadius > 0);
+  const opens = log.tweens.filter(t => t.vars.clipPath === 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)' && t.vars.y === 0);
+  const folds = log.tweens.filter(t => /round 0px 0px 28px 28px\)$/.test(t.vars.clipPath || ''));
   assert.equal(opens.length, 2); assert.equal(folds.length, 2);
+  assert.ok([...opens, ...folds].every(t => t.vars.scrollTrigger.scrub && !t.vars.scrollTrigger.pin));
   assert.ok(sections.every(s => s.classes.has('has-backdrop')));
+  assert.equal(log.tweens.some(t => t.vars.scrollTrigger?.pin), false);
+  assert.ok(find('.h-close').classes.has('has-wash'), 'the closing block warms with a colour wash');
   log.cleanup();
-  assert.ok(!find('.h-steps').classes.has('is-stacked') && sections.every(s => !s.classes.has('has-backdrop')));
+  assert.ok(sections.every(s => !s.classes.has('has-backdrop')) && !find('.h-close').classes.has('has-wash'));
 });
 
 test('home motion never touches the header, the contact bar, dialogs or anything on /price/', () => {

@@ -11,7 +11,8 @@
   // Blocks that simply rise. Everything with its own entrance below is listed in ENTRANCES instead.
   const RISE = '.h-more, .h-end p, .h-eg, .h-cost .small, .h-body ol li, .h-body .who, .h-first, .h-plain li, .client-notes figure, .h-states p, .h-else, .faq details';
   const HEADS = '.h-why h2, .h-cred h2, .h-open h2, .h-how h2, .h-cost h2, .h-ways h2, .h-letter h2, .h-expect h2, .h-ask h2, .h-close h2, .h-states h2, .h-next h2';
-  const ENTRANCES = '.h-why-list li, .h-down, .h-cred li, .h-path, .h-steps li, .h-end .go, .h-eg strong, .h-cost .go, .h-cost-table, .h-ways .pair tr, .h-sheet, .h-sheet figure, .ways a, .h-expect li, .h-tell, .h-close-list li, .h-close-acts a, .h-ten li, .rows a, .h-next .go';
+  // The steps (.h-steps) are a timeline drawn by motion.js on phones and walked sideways on desktop, so they are not here.
+  const ENTRANCES = '.h-why-list li, .h-down, .h-cred li, .h-path, .h-end .go, .h-eg strong, .h-cost .go, .h-cost-table, .h-ways .pair tr, .h-sheet, .h-sheet figure, .ways a, .h-expect li, .h-tell, .h-close-list li, .h-close-acts a, .h-ten li, .rows a, .h-next .go';
   // Dark chapters open out to the full width as they arrive and fold back into a card as they leave.
   const CURTAINS = '.h-walk, .h-states';
   // Never animated here: the header, the Call/Text/My price bar, dialogs and the menu.
@@ -34,8 +35,8 @@
       const { moves, wide } = ctx.conditions;
       if (!moves) return lite();
       // Keep native scrolling on narrow screens, including the swipeable cards. No Lenis and no pinning there.
-      const undo = wide ? [smooth(), walk()] : [swipe(), stack()];
-      undo.push(curtains(wide), reveal(wide));
+      const undo = wide ? [smooth(), walk()] : [swipe(), windows()];
+      undo.push(curtains(wide), wash(), reveal(wide));
       drift(wide);
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
@@ -123,6 +124,14 @@
     for (const art of all('.a-art', track)) gsap.fromTo(art, { scale: 1.14, xPercent: -6 }, { xPercent: 6, ease: 'none', scrollTrigger: { ...along(art.parentNode, 'left right', 'right left'), scrub: true } });
     for (const words of all('.h-words', track)) gsap.from(words.children, { x: 90, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { ...along(words, 'left 88%'), once: true } });
     const added = lights(all('.h-wall[data-before]', track), wall => ({ ...along(wall, 'left 58%') }));
+    // How it works on the wall: a brass line runs along the rail through the three steps as you walk past them, and each
+    // number pops onto it as the line arrives.
+    const list = $('.h-steps', track), hline = document.createElement('span');
+    hline.className = 'h-hline';
+    hline.setAttribute('aria-hidden', 'true');
+    list.append(hline);
+    gsap.fromTo(hline, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { ...along(list, 'left 72%', 'right 72%'), scrub: true } });
+    for (const node of all('.h-node', list)) gsap.from(node, { scale: .3, opacity: 0, duration: .9, ease: 'back.out(2.2)', clearProps: 'transform,opacity', scrollTrigger: { ...along(node, 'left 74%'), once: true } });
 
     // Tabbing to a link that is off to the side walks the page there.
     const follow = e => {
@@ -139,6 +148,7 @@
     return () => {
       track.removeEventListener('focusin', follow);
       added.forEach(el => el.remove());
+      hline.remove();
       section.classList.remove('is-walking');
     };
   }
@@ -206,27 +216,19 @@
     };
   }
 
-  // Phones: the three steps stack like cards. Each one sticks near the top while the next slides up over it,
-  // and the one underneath eases back and dims. Native scrolling throughout; nothing is pinned or hijacked.
-  function stack() {
-    const list = $('.h-steps'), steps = all('li', list);
-    if (!list || steps.length < 2 || innerHeight < 600) return;
-    list.classList.add('is-stacked');
-    const tweens = steps.slice(0, -1).map((li, i) => gsap.fromTo(li, { scale: 1, opacity: 1 }, {
-      scale: .9, opacity: .4, ease: 'none', immediateRender: false,
-      scrollTrigger: { trigger: steps[i + 1], start: 'top bottom', end: () => 'top ' + (parseFloat(getComputedStyle(steps[i + 1]).top) || 0) + 'px', scrub: true, invalidateOnRefresh: true }
-    }));
-    const added = lights(all('.h-wall[data-before]', list), wall => ({ trigger: wall, start: 'top 45%' }));
-    return () => {
-      tweens.forEach(t => { t.scrollTrigger?.kill(); t.kill(); });
-      gsap.set(steps, { clearProps: 'transform,opacity' });
-      added.forEach(el => el.remove());
-      list.classList.remove('is-stacked');
-    };
+  // Phones: How it works is a timeline that motion.js draws as you scroll (a brass line runs down the rail, each number
+  // lights and each step slides in from alternating sides). Here each step's picture also turns on one more window as
+  // the line reaches it. Native scrolling throughout; nothing is pinned or hijacked.
+  function windows() {
+    const list = $('.h-steps');
+    if (!list) return;
+    const added = lights(all('.h-wall[data-before]', list), wall => ({ trigger: wall, start: 'top 55%' }));
+    return () => added.forEach(el => el.remove());
   }
 
-  // Section transitions: the dark chapters open from an inset, rounded card to the full width as they come up,
-  // then fold back into a card as they leave. Only a solid backdrop layer moves, so the text never jumps.
+  // Section transitions, a stacked curtain: each dark chapter rises over the section before it as a rounded sheet that
+  // widens to the full screen, then folds back into a card as it leaves. Only a solid backdrop layer moves (clip-path and
+  // transform), so the text never jumps and nothing reflows.
   function curtains(wide) {
     const made = [];
     for (const section of all(CURTAINS)) {
@@ -237,11 +239,25 @@
       section.classList.add('has-backdrop');
       made.push([section, back]);
       // On phones the inset stays inside the page margin, so light text never sits on the paper behind.
-      const inset = wide ? .92 : Math.max(.9, 1 - 2 * 14 / innerWidth), r = wide ? 44 : 26;
-      gsap.fromTo(back, { scaleX: inset, borderTopLeftRadius: r, borderTopRightRadius: r }, { scaleX: 1, borderTopLeftRadius: 0, borderTopRightRadius: 0, ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 30%', scrub: .5 } });
-      gsap.fromTo(back, { scaleX: 1, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }, { scaleX: inset, borderBottomLeftRadius: r, borderBottomRightRadius: r, ease: 'none', immediateRender: false, scrollTrigger: { trigger: section, start: 'bottom 70%', end: 'bottom top', scrub: .5 } });
+      const side = wide ? 4 : Math.min(4, 1400 / innerWidth), r = wide ? 44 : 28;
+      gsap.fromTo(back, { y: wide ? 90 : 56, clipPath: `inset(0% ${side}% 0% ${side}% round ${r}px ${r}px 0px 0px)` }, { y: 0, clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)', ease: 'none', scrollTrigger: { trigger: section, start: 'top bottom', end: 'top 25%', scrub: .6 } });
+      gsap.fromTo(back, { clipPath: 'inset(0% 0% 0% 0% round 0px 0px 0px 0px)' }, { clipPath: `inset(0% ${side}% 0% ${side}% round 0px 0px ${r}px ${r}px)`, ease: 'none', immediateRender: false, scrollTrigger: { trigger: section, start: 'bottom 70%', end: 'bottom top', scrub: .6 } });
     }
     return () => made.forEach(([section, back]) => { back.remove(); section.classList.remove('has-backdrop'); });
+  }
+
+  // Background colour morph: as the closing price block comes up, a warm champagne wash fades in behind it, so the
+  // page itself warms toward the last call to action. Opacity only, on a layer behind the words.
+  function wash() {
+    const section = $('.h-close');
+    if (!section) return;
+    const layer = document.createElement('div');
+    layer.className = 'h-wash';
+    layer.setAttribute('aria-hidden', 'true');
+    section.prepend(layer);
+    section.classList.add('has-wash');
+    gsap.fromTo(layer, { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: section, start: 'top 85%', end: 'top 30%', scrub: .6 } });
+    return () => { layer.remove(); section.classList.remove('has-wash'); };
   }
 
   // Anything still below the screen, and not inside the desktop walk, may start hidden.
@@ -253,9 +269,13 @@
   // own entrance: rows slide in from alternating sides, cards float up and settle, pictures wipe open, buttons pop.
   function reveal(wide) {
     const mended = [], shown = [];
+    // A clip only glides between two shapes of the same kind, never to "none", so anything that opens from a clip is
+    // first given an explicit full inset to land on. clearProps removes it again once the entrance is over.
+    const landing = (els, from) => { if (from.clipPath) gsap.set(els, { clipPath: /^circle/.test(from.clipPath) ? 'circle(75% at 50% 45%)' : 'inset(0% 0% 0% 0%)' }); };
     // clearProps leaves alone anything a scrubbed layer in drift() also moves, so it never jumps when an entrance ends.
     const once = (el, from, extra = {}) => {
       if (!el || !below(el, wide)) return;
+      landing(el, from);
       shown.push([el, gsap.from(el, { duration: 1.1, ease: 'expo.out', ...from, clearProps: 'transform,opacity,clipPath', scrollTrigger: { trigger: el, start: 'top 88%', once: true }, ...extra })]);
     };
 
@@ -273,34 +293,48 @@
 
     // Persuasive lists arrive one point at a time, and the last point hands the eye to the next step: the problem leads
     // into "See what it costs", and the closing reasons lead into the price button. Each plays once.
+    // Persuasive lists: each point rises out of its own rule, one after another, like lines being set in a ledger.
     const sequence = (list, points, next) => {
       if (!list || !points.length || !below(list, wide)) return;
+      landing(points, { clipPath: 'inset' });
       const tl = gsap.timeline({ scrollTrigger: { trigger: list, start: 'top 80%', once: true } })
-        .from(points, { x: -36, opacity: 0, duration: .95, stagger: .24, ease: 'expo.out', clearProps: 'transform,opacity' });
-      if (next.length) tl.from(next, { y: 22, opacity: 0, duration: .85, stagger: .1, ease: 'power3.out', clearProps: 'transform,opacity' }, '-=.4');
+        .from(points, { yPercent: 45, opacity: 0, clipPath: 'inset(0% 0% 100% 0%)', duration: 1.1, stagger: .22, ease: 'expo.out', clearProps: 'transform,opacity,clipPath' });
+      if (next.length) tl.from(next, { y: 22, opacity: 0, duration: .85, stagger: .1, ease: 'power3.out', clearProps: 'transform,opacity' }, '-=.45');
       for (const el of [...points, ...next]) shown.push([el, tl]);
     };
     sequence($('.h-why-list'), all('.h-why-list li'), all('.h-down'));
     sequence($('.h-close-list'), all('.h-close-list li'), all('.h-close-acts a'));
-    // Credentials: ledger rows wipe in from alternating sides.
-    all('.h-cred li').forEach((li, i) => once(li, { x: (i % 2 ? 1 : -1) * Math.min(120, innerWidth * .28), opacity: 0, clipPath: i % 2 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', duration: 1.2, delay: (i % 2) * .08 }));
-    // Steps: each picture opens from the bottom like a blind and its words follow.
-    if (!wide) for (const li of all('.h-steps li')) {
-      const wall = $('.h-wall', li);
-      if (!below(li, wide)) continue;
-      shown.push([li, gsap.timeline({ scrollTrigger: { trigger: li, start: 'top 86%', once: true } })
-        .from(wall, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', clearProps: 'clipPath' })
-        .from(all('b, p', li), { y: 40, opacity: 0, duration: .9, stagger: .1, ease: 'power3.out', clearProps: 'transform,opacity' }, .45)]);
-    }
+    // Credentials: the ledger is inked in from left to right, one row after the next.
+    all('.h-cred li').forEach((li, i) => once(li, { x: -18, opacity: 0, clipPath: 'inset(0% 100% 0% 0%)', duration: 1.3, ease: 'power4.inOut', delay: i * .07 }));
     once($('.h-end .go'), { scale: .7, opacity: 0, duration: 1.1, ease: 'back.out(1.7)' });
-    // Prices: the big number wipes on from the left, the table rises from a mask, the button pops.
-    once($('.h-eg strong'), { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.4, ease: 'expo.inOut' }, { clearProps: 'clipPath' });
+    // Prices: the big number wipes on from the left while its figures roll up from zero to the real range, the table
+    // opens from the top and its rows cascade in, and the button pops.
+    const big = $('.h-eg strong'), figures = big?.firstChild;
+    if (big && below(big, wide)) {
+      landing(big, { clipPath: 'inset' });
+      const words = figures?.nodeType === 3 ? figures.nodeValue : null, count = { p: 0 };
+      const tl = gsap.timeline({ scrollTrigger: { trigger: big, start: 'top 88%', once: true } })
+        .from(big, { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.4, ease: 'expo.inOut', clearProps: 'clipPath' });
+      if (words) tl.to(count, { p: 1, duration: 1.5, ease: 'power3.out', onUpdate: () => { figures.nodeValue = words.replace(/\d+/g, n => Math.round(n * count.p)); }, onComplete: () => { figures.nodeValue = words; } }, 0);
+      shown.push([big, tl]);
+    }
     once($('.h-cost .go'), { scale: .75, opacity: 0, ease: 'back.out(1.6)' });
-    once($('.h-cost-table'), { clipPath: 'inset(0% 0% 100% 0%)', y: 60, duration: 1.4, ease: 'expo.inOut' });
-    all('.h-ways .pair tr').forEach((tr, i) => once(tr, { x: (i % 2 ? 1 : -1) * Math.min(90, innerWidth * .22), opacity: 0, delay: .04 * (i % 3) }));
-    // The letter floats up on a slight angle and settles; Matt's photo drops onto it like a print.
+    const table = $('.h-cost-table');
+    if (table && below(table, wide)) {
+      landing(table, { clipPath: 'inset' });
+      shown.push([table, gsap.timeline({ scrollTrigger: { trigger: table, start: 'top 85%', once: true } })
+        .from(table, { clipPath: 'inset(0% 0% 100% 0%)', y: 50, duration: 1.3, ease: 'expo.inOut', clearProps: 'transform,clipPath' })
+        .from(all('tbody tr', table), { y: 26, opacity: 0, duration: .8, stagger: .07, ease: 'power3.out', clearProps: 'transform,opacity' }, .45)]);
+    }
+    // Two ways to cover a mortgage: each row flips down into place like the page of a ledger.
+    all('.h-ways .pair tr').forEach((tr, i) => once(tr, { rotationX: -75, transformOrigin: '50% 0%', transformPerspective: 700, opacity: 0, duration: 1.2, delay: .06 * (i % 4) }));
+    // The letter floats up on a slight angle and settles; Matt's photo opens on it like a lens, person first.
     once($('.h-sheet'), { y: 140, rotation: 3.5, scale: .93, opacity: 0, duration: 1.6 });
-    once($('.h-sheet figure'), { rotation: -14, scale: 1.25, opacity: 0, duration: 1.3, delay: .25, ease: 'back.out(1.4)' }, { clearProps: 'opacity', scrollTrigger: { trigger: '.h-sheet', start: 'top 80%', once: true } });
+    const photo = $('.h-sheet figure');
+    if (photo && below(photo, wide)) {
+      landing(photo, { clipPath: 'circle' });
+      shown.push([photo, gsap.from(photo, { clipPath: 'circle(0% at 50% 45%)', duration: 1.5, delay: .35, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: '.h-sheet', start: 'top 80%', once: true } })]);
+    }
     all('.ways a').forEach((a, i) => once(a, { y: 30, scale: .9, opacity: 0, duration: .9, delay: i * .09, ease: 'back.out(1.5)' }));
     // What to expect: lines slide in from alternating sides; the feedback note slides in from the right.
     all('.h-expect li').forEach((li, i) => once(li, { x: (i % 2 ? 1 : -1) * Math.min(110, innerWidth * .26), opacity: 0, clipPath: i % 2 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)', duration: 1.2 }));
@@ -332,11 +366,9 @@
     bar.setAttribute('aria-hidden', 'true');
     if (!$('.reading-progress')) document.body.append(bar);
     gsap.fromTo('.reading-progress', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: .3 } });
-    // The hero slideshow sinks a little slower than the page; on phones the headline lifts away a little faster.
-    if ($('.f-hero')) {
-      gsap.fromTo('.f-stills', { yPercent: 0 }, { yPercent: wide ? 8 : 6, ease: 'none', scrollTrigger: { trigger: '.f-hero', start: 'top top', end: 'bottom top', scrub: true } });
-      if (!wide) gsap.to('.f-hero-content', { y: -46, opacity: .35, ease: 'none', scrollTrigger: { trigger: '.f-hero-content', start: 'top 12%', end: 'bottom top', scrub: true } });
-    }
+    // The hero photograph sinks slower than the page while the headline stays where it is, like a film still behind a
+    // title card (the slow zoom on arrival is CSS, in brand.css).
+    if ($('.f-hero')) gsap.fromTo('.f-stills', { yPercent: 0 }, { yPercent: wide ? 8 : 10, ease: 'none', scrollTrigger: { trigger: '.f-hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.fromTo('.h-sheet figure', { y: wide ? 46 : 30 }, { y: wide ? -26 : -30, ease: 'none', scrollTrigger: { trigger: '.h-sheet', start: 'top bottom', end: 'bottom top', scrub: true } });
     // Step pictures drift inside their frames on phones.
     if (!wide) for (const img of all('.h-wall img')) gsap.fromTo(img, { yPercent: -6 }, { yPercent: 6, scale: 1.14, ease: 'none', scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -348,7 +380,7 @@
 
   // Reduced motion: no movement and no smooth scrolling, but sections below the screen still fade in gently.
   function lite() {
-    const fades = outer().filter(el => below(el, false));
+    const fades = outer().concat(all('.h-steps')).filter(el => below(el, false));
     gsap.set(fades, { opacity: 0 });
     const showBatch = batch => gsap.to(batch, { opacity: 1, duration: .6, stagger: .05, ease: 'power1.out', overwrite: true, clearProps: 'opacity' });
     ScrollTrigger.batch(fades, { start: 'top 92%', once: true, interval: .1, onEnter: showBatch, onEnterBack: showBatch });
