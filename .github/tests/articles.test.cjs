@@ -101,7 +101,7 @@ test('every internal link on the hub and articles opens a real file', () => {
 test('home keeps its four coverage paths, three steps, contact options and price comparisons', () => {
   const { part, words, links } = require('./home-guard.cjs');
   const walk = part(/<section class="h-walk"[^]*?<\/section>/g), text = words(walk);
-  assert.deepEqual(links(walk), ['mortgage-protection.html', 'final-expense.html', 'family-life-insurance.html', 'policy-review.html', 'price/']);
+  assert.deepEqual(links(walk), ['mortgage-protection/', 'final-expenses/', 'income-protection/', 'policy-review/', 'price/']);
   for (const line of ['Mortgage protection gives your family money for the payments, or enough to pay off the loan.',
     '$10,000 runs about $32–$54 a month at 60, in good health with no tobacco.', '$250,000 for 20 years runs about $45–$70 a month at 35, in good health with no tobacco.',
     'for free, even if you bought it somewhere else.', 'Nobody calls you, because we never ask for your number.', "It's free, and you don't have to buy anything."]) assert.ok(text.includes(line), line);

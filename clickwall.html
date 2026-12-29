@@ -3,90 +3,34 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Quick Check-In → Overview</title>
-  <meta name="description" content="Enter your details to access the Unitrust recorded overview.">
+  <title>Unitrust overview</title>
+  <meta name="description" content="Watch the Unitrust recorded overview.">
   <style>
-    :root { --cta:#319b41; }
+    :root { --cta:#103d35; }
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#f7f7f8; margin:0; }
     .wrap { max-width: 520px; margin: 6vh auto; background:#fff; border-radius:16px; padding:24px; box-shadow: 0 10px 25px rgba(0,0,0,.06); }
     h1 { font-size: 22px; margin: 0 0 8px; }
     p { color:#555; margin: 0 0 16px; }
-    label { display:block; font-size:14px; margin:12px 0 6px; }
-    input { width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:16px; }
-    button { margin-top:16px; width:100%; padding:14px; font-size:16px; font-weight:600; border:0; border-radius:12px; cursor:pointer; background:var(--cta); color:#fff; }
-    .tiny { font-size:12px; color:#777; margin-top:10px; }
+    .wrap a { display:block; padding:14px; text-align:center; font-weight:600; border-radius:12px; background:var(--cta); color:#fff; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>Quick check-in, then you’re in</h1>
-    <p>Give your details so we can track your spot. You’ll go straight to the recorded overview.</p>
-
-    <form id="gate">
-      <label>Full name *</label>
-      <input id="name" required placeholder="Jane Doe" />
-
-      <!-- We only require the visitor's name on this gate.  The email, phone, and state fields
-           have been removed to reduce friction.  Those values will be collected on the Demio page. -->
-
-      <input type="hidden" id="source" value="Clickwall" />
-      <input type="hidden" id="utm" />
-
-      <button id="go" type="submit">Go to Overview</button>
-      <div class="tiny">By continuing you agree to be contacted about this opportunity.</div>
-    </form>
-  </div>
-
+  <main class="wrap">
+    <h1>Unitrust recorded overview</h1>
+    <p>Continue to Demio to watch the overview.</p>
+    <a id="go" href="https://my.demio.com/ref/yMiaFmyZt7hmyG9j">Go to overview</a>
+  </main>
   <script>
-    // ===== CONFIG =====
-    // Replace APPS_SCRIPT_URL below with your deployed Google Apps Script web app URL.
-    // Use your deployed Apps Script web app endpoint for logging submissions
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxbVpPeSlEGGinXV1Mm6Kgo11s-iPkvdIsctwtvIV2hlKeslX0Y0kujy9k1weDyoUu/exec';
-    // The Demio overview link to redirect users after successful submission.
-    const DEMIO_URL = 'https://my.demio.com/ref/yMiaFmyZt7hmyG9j';
-    // ==================
-
-    // Collect UTM params if present
+    const go = document.getElementById('go');
+    const target = new URL(go.href);
     const params = new URLSearchParams(location.search);
-    const utm = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content']
-      .map(k => params.get(k) ? `${k}=${params.get(k)}` : null)
-      .filter(Boolean).join('&');
-    document.getElementById('utm').value = utm;
-
-    document.getElementById('gate').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('go');
-      btn.disabled = true; btn.textContent = 'Sending…';
-
-      // Build the payload.  Only the name is collected on this page.  If the optional
-      // fields (email, phone, state) are present in the DOM, capture them; otherwise
-      // default to an empty string.  This keeps the Apps Script logging compatible.
-      const payload = {
-        name:  document.getElementById('name').value.trim(),
-        email: document.getElementById('email') ? document.getElementById('email').value.trim() : '',
-        phone: document.getElementById('phone') ? document.getElementById('phone').value.trim() : '',
-        state: document.getElementById('state') ? document.getElementById('state').value.trim() : '',
-        source: document.getElementById('source').value,
-        utm: document.getElementById('utm').value
-      };
-
-      try {
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-      } catch (err) {
-        console.warn('Log error (non-blocking):', err);
-      }
-
-      // Redirect the visitor to the Demio overview.  Since we're no longer collecting
-      // the email address here, we skip the 1-Click registration format and simply
-      // append any UTM parameters to the Demio URL.
-      const jump = utm ? `${DEMIO_URL}?${utm}` : DEMIO_URL;
-      window.location.href = jump;
-    });
+    for (const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content']) {
+      if (params.get(key)) target.searchParams.set(key, params.get(key));
+    }
+    go.href = target.href;
   </script>
+<footer style="padding:24px;background:#102f2a;color:white;font:15px/1.6 system-ui"><a style="color:inherit" href="tel:+14704703871">(470) 470-3871</a> · <a style="color:inherit" href="mailto:matt@beilingagency.com">matt@beilingagency.com</a>
+<p style="color:inherit">Beiling Agency. Matthew Beiling, licensed insurance agent, national producer number 20440165. General information, not legal, tax or medical advice, and not an offer of insurance. Beiling Agency isn’t connected to your mortgage lender or any government agency. Prices are estimates, not quotes. Coverage, prices and eligibility depend on the insurer, product, state, age and health, and require approval. Policies have exclusions and limits, and some pay less in the first two years. If this site and your policy disagree, the policy controls. If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.</p>
+</footer>
 </body>
 </html>

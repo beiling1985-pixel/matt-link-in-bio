@@ -748,3 +748,15 @@ main:has(>.a-home,>.a-mp,>.a-fe) .costs td{font-variant-numeric:normal}
 .quote-options a:hover,.quote-options a:focus-visible,.intro .estimate-link{text-decoration:underline;text-underline-offset:3px}
 .intro .estimate-link{padding-inline:0}
 @media(max-width:540px){.quote-options a{flex:1 1 9rem}}
+
+/* Family brand shell (December 2026): Pine, Ink, Ivory and Champagne with Fraunces headlines and DM Sans text, both
+   self-hosted. The /price/ estimator keeps its own type and lamp colour so the tool looks and works exactly as before. */
+@font-face{font-family:Body;font-display:swap;font-weight:400;src:url('assets/DMSans_400Regular.woff') format('woff')}
+@font-face{font-family:Body;font-display:swap;font-weight:700;src:url('assets/DMSans_700Bold.woff') format('woff')}
+@font-face{font-family:Display;font-display:swap;font-weight:400;src:url('assets/Fraunces_400Regular.woff') format('woff')}
+@font-face{font-family:Display;font-display:swap;font-weight:400;font-style:italic;src:url('assets/Fraunces_400Regular_Italic.woff') format('woff')}
+:root{--wall:#103d35;--deep:#102f2a;--lamp:#efd5ad;--ink:#102f2a;--green:#103d35}
+html:has(#tool){--lamp:#ffc873}
+html:not(:has(#tool)) body,html:not(:has(#tool)) dialog.ba-contact{font-family:Body,"Helvetica Neue",Arial,sans-serif}
+html:not(:has(#tool)) :is(h1,h2),html:not(:has(#tool)) .ba-contact h2{font-family:Display,Georgia,serif;font-weight:400;font-stretch:normal;letter-spacing:-.02em}
+.brand img{flex:none;width:26px;height:30px}

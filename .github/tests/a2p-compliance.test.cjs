@@ -70,6 +70,6 @@ test('home keeps its sticky price bar, required disclosures and policy links', (
     'Policies have exclusions and limits, and some pay less in the first two years. If this site and your policy disagree, the policy controls.',
     'If you text, Matt or an assistant, including an AI assistant, may respond. Message and data rates may apply. Reply STOP to opt out.'
   ]);
-  for (const href of ['privacy/', 'sms-terms/', 'text-us/', 'privacy.html', 'terms.html', 'license.html', 'free-resources.html', 'matt-beiling.html', 'mailto:matt@beilingagency.com'])
+  for (const href of ['privacy/', 'sms-terms/', 'text-us/', 'privacy.html', 'terms.html', 'license.html', 'free-resources.html', 'meet-matt/', 'mailto:matt@beilingagency.com'])
     assert.ok(footer.includes(`href="${href}"`), href);
 });

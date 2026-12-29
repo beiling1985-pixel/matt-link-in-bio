@@ -6,8 +6,10 @@ const { runInNewContext, createContext, runInContext } = require('node:vm');
 const root = join(__dirname, '../..'), path = f => join(root, f), read = f => readFileSync(path(f), 'utf8');
 const HOST = 'https://beilingagency.com/', PHONE = '+14704703871';
 const HOME_LIBRARIES = ['gsap@3.12.7/dist/gsap', 'gsap@3.12.7/dist/ScrollTrigger', 'lenis@1.1.20/dist/lenis'].map(p => `https://cdn.jsdelivr.net/npm/${p}.min.js`);
+// The family-brand pages each live in their own folder.
+const FAMILY = ['mortgage-protection', 'income-protection', 'final-expenses', 'policy-review', 'how-it-works', 'tools', 'meet-matt', 'faqs'];
 const files = [...readdirSync(root), ...readdirSync(path('learn')).map(f => 'learn/' + f), 'price/index.html',
-  ...['states', 'local', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us', 'mortgage-quote', 'final-expense-quote'].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
+  ...['states', 'local', 'estimator', 'articles', 'privacy', 'sms-terms', 'text-us', 'mortgage-quote', 'final-expense-quote', ...FAMILY].flatMap(d => readdirSync(path(d), { recursive: true }).map(f => posix.join(d, f.replaceAll('\\', '/'))))].filter(f => f.endsWith('.html'));
 const isPublic = f => read(f).includes('class="fx"');                       // the shared design
 const pages = files.filter(isPublic), indexed = pages.filter(f => !/name="robots" content="noindex/.test(read(f)));
 const urlOf = f => HOST + f.replace(/(^|\/)index\.html$/, '$1');

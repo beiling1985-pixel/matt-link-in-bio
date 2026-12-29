@@ -10,12 +10,12 @@ const main = part(/<main id="main">[^]*<\/main>/g);
 const PRICE = 'Get my price in 30 seconds';
 
 test('the hero leads with one dominant price button, before any other action', () => {
-  const hero = part(/<div class="hero h-hero">[^]*?(?=<section)/g);
+  const hero = part(/<section class="f-hero"[^]*?<\/section>/g);
   const first = hero.match(/<a\b[^>]*>[^<]*<\/a>/)[0];
-  assert.match(first, /^<a class="go press h-cta" data-cta="hero-price" href="price\/">Get my price in 30 seconds<\/a>$/);
-  assert.equal((hero.match(/class="go\b/g) || []).length, 1, 'only one solid button in the hero');
+  assert.match(first, /^<a class="f-btn f-light" data-cta="hero-price" href="price\/">Get my price in 30 seconds<\/a>$/);
+  assert.equal((hero.match(/class="f-btn f-light\b/g) || []).length, 1, 'only one solid button in the hero');
   // The value proposition sits above the button, so both fit on the first phone screen.
-  assert.ok(hero.indexOf('<h1>') < hero.indexOf('class="lead"') && hero.indexOf('class="lead"') < hero.indexOf('h-cta'));
+  assert.ok(hero.indexOf('<h1') < hero.indexOf('<p data-mo') && hero.indexOf('<p data-mo') < hero.indexOf('hero-price'));
   assert.match(words(hero), /From Matt Beiling, a licensed agent in Medina, Ohio/);
 });
 
@@ -32,7 +32,7 @@ test('sections follow the persuasive order and end with a price button after the
 });
 
 test('each persuasive block hands off to the price check, and every new button is tagged for analytics', () => {
-  const tags = { 'hero-price': /h-hero/, 'cost-price': /h-cost/, 'steps-price': /h-walk/, 'matt-price': /h-letter/, 'final-price': /h-close/ };
+  const tags = { 'hero-price': /f-hero/, 'cost-price': /h-cost/, 'steps-price': /h-walk/, 'matt-price': /h-letter/, 'final-price': /h-close/ };
   for (const [tag, where] of Object.entries(tags)) {
     const link = main.match(new RegExp(`<a [^>]*data-cta="${tag}"[^>]*>([^<]*)</a>`));
     assert.ok(link, tag);
@@ -40,8 +40,8 @@ test('each persuasive block hands off to the price check, and every new button i
     assert.equal(link[1], PRICE, tag);
     // agency-privacy.js only forwards tags of this shape.
     assert.match(tag, /^[a-z][-a-z0-9]{0,48}$/);
-    const opens = [...main.slice(0, main.indexOf(link[0])).matchAll(/<(?:section|div) class="((?:hero )?h-[\w-]+)/g)].map(m => m[1]);
-    const block = opens.filter(c => /^(?:hero h-hero|h-why|h-cost|h-ways|h-walk|h-cred|h-letter|h-expect|h-ask|h-close|h-states|h-next)$/.test(c)).at(-1);
+    const opens = [...main.slice(0, main.indexOf(link[0])).matchAll(/<(?:section|div) class="((?:hero )?[hf]-[\w-]+)/g)].map(m => m[1]);
+    const block = opens.filter(c => /^(?:f-hero|h-why|h-cost|h-ways|h-walk|h-cred|h-letter|h-expect|h-ask|h-close|h-states|h-next)$/.test(c)).at(-1);
     assert.match(block, where, tag + ' sits in its block');
   }
   const dataCta = [...html.matchAll(/data-cta="([^"]+)"/g)].map(m => m[1]);

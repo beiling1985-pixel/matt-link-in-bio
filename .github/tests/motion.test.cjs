@@ -8,7 +8,8 @@ const ROOT = path.join(__dirname, '../..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const css = read('motion.css'), js = read('motion.js');
 
-const pages = ['index.html', 'price/index.html',
+const FAMILY = ['mortgage-protection', 'income-protection', 'final-expenses', 'policy-review', 'how-it-works', 'tools', 'meet-matt', 'faqs'];
+const pages = ['index.html', 'price/index.html', ...FAMILY.map(d => d + '/index.html'),
   ...fs.readdirSync(path.join(ROOT, 'learn')).filter(f => f.endsWith('.html')).map(f => 'learn/' + f).filter(f => read(f).includes('stylesheet')),
   ...fs.readdirSync(path.join(ROOT, 'local')).filter(d => fs.existsSync(path.join(ROOT, 'local', d, 'index.html'))).map(d => `local/${d}/index.html`)];
 
@@ -16,13 +17,13 @@ test('every main page loads the shared motion files from the right place, deferr
   assert.ok(pages.length > 40);
   for (const page of pages) {
     const html = read(page), pre = html.match(/href="((?:\.\.\/)*)contact\.css"/)[1];
-    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=3">`).length, 2, page);
-    assert.equal(html.split(`<script defer src="${pre}motion.js?v=3"></script>`).length, 2, page);
+    assert.equal(html.split(`<link rel="stylesheet" href="${pre}motion.css?v=4">`).length, 2, page);
+    assert.equal(html.split(`<script defer src="${pre}motion.js?v=4"></script>`).length, 2, page);
     const scripts = [...html.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]), local = scripts.filter(s => !/^https:/.test(s));
-    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=3', 'home-motion.js stays last');
-    else assert.equal(local.at(-1), pre + 'motion.js?v=3', page);
+    if (page === 'index.html') assert.equal(local.at(-2), 'motion.js?v=4', 'home-motion.js stays last');
+    else assert.equal(local.at(-1), pre + 'motion.js?v=4', page);
     const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]);
-    assert.equal(sheets.at(-1), pre + 'motion.css?v=3', page + ' loads motion.css after its own styles');
+    assert.equal(sheets.at(-1), pre + 'motion.css?v=4', page + ' loads motion.css after its own styles');
   }
   for (const f of ['motion.css', 'motion.js']) assert.ok(fs.existsSync(path.join(ROOT, f)));
 });
@@ -252,6 +253,29 @@ test('the cursor spotlight follows a mouse on buttons, leans primary buttons, an
   assert.equal(button.props['--mo-tx'], '0px');
   assert.equal(run({ fine: false }).log.listeners['doc:pointermove'], undefined, 'touch screens get no cursor layer');
   assert.equal(run({ reduce: true }).log.listeners['doc:pointermove'], undefined);
+});
+
+test('family pages vary their entrances, and only blocks below the screen wait for them', () => {
+  const kinds = new Set();
+  for (const d of FAMILY.concat('')) for (const [, k] of read((d ? d + '/' : '') + 'index.html').matchAll(/data-mo="([a-z]+)"/g)) kinds.add(k);
+  for (const k of ['draw', 'lines', 'up', 'float', 'wipe', 'open', 'stagger', 'blind']) assert.ok(kinds.has(k), k);
+  for (const k of kinds) assert.match(css, new RegExp(`\\.mo-${k}[.:\\s{]`), 'motion.css styles data-mo="' + k + '"');
+  const near = element('near', 200), far = element('far', 1600), list = element('list', 1700);
+  near.dataset.mo = 'up'; far.dataset.mo = 'float'; list.dataset.mo = 'stagger'; list.children = [element('a', 1700), element('b', 1710)];
+  const { log } = run({ found: { '[data-mo]': [near, far, list] } });
+  assert.ok(!near.classes.has('mo-wait'), 'already on screen: left exactly as it is');
+  assert.ok(far.classes.has('mo-wait') && far.classes.has('mo-float') && list.classes.has('mo-stagger'));
+  assert.deepEqual(list.children.map(c => c.props['--i']), [0, 1]);
+  const seen = log.observers.at(-1);
+  seen.cb([{ target: far, isIntersecting: true }]); log.frames.shift()();
+  assert.ok(far.classes.has('mo-in'));
+  log.timers.forEach(([f]) => f());
+  assert.ok(!far.classes.has('mo-wait') && !far.classes.has('mo-float'), 'cleaned up after the entrance');
+  log.listeners.beforeprint();
+  assert.ok(!list.classes.has('mo-wait'), 'printing shows everything');
+  // Reduced motion: the moving kinds only fade.
+  const lite = css.split('@media screen and (prefers-reduced-motion:reduce){')[1].split('\n}')[0];
+  assert.match(lite, /\.mo-li,\.mo-stagger>\*,\.mo-blind img\{translate:none!important;rotate:none!important;scale:none!important\}/);
 });
 
 test('the motion layer leaves pricing, intake and safety flags alone', () => {

@@ -6,15 +6,19 @@
   // Phones keep the next step in reach once the first button scrolls away, and it steps aside at Matt's section and while someone types.
   // The home page keeps its own bar. Other pages get Call, Text and My price, except the consent and legal pages, which have none.
   const home = /^\/(?:index\.html)?$/.test(location.pathname), legal = /^\/(?:text-us|privacy|sms-terms|terms|404)(?:\/|\.html|$)/.test(location.pathname);
-  let bar = $('.bar'), first = $('.hero .go, .hero .card, .tool');
+  let bar = $('.bar'), first = $('.hero .go, .hero .card, .tool, .f-hero .f-btn');
   const matt = $('#exact');
   if (!home && !legal) {
     if (!bar) { bar = document.createElement('div'); bar.inert = true; $('footer')?.before(bar); }
     const link = (kind, href, words) => { const a = document.createElement('a'); a.className = 'press'; a.dataset.ba = kind; a.dataset.cta = 'bar-' + kind; a.href = href; a.textContent = words; return a; };
+    // A family page can name its own third button: a price path (data-bar-price="price/#final") or a booked review ("book").
+    const own = document.body.dataset, booking = $('a[href^="https://calendar.google.com/calendar/appointments/"]');
+    const third = own.barPrice === 'book' && booking ? link('book', booking.href, own.barLabel || 'Book a call')
+      : link('price', new URL(/^price\/[\w#-]*$/.test(own.barPrice || '') ? own.barPrice : 'price/', document.currentScript.src).href, own.barLabel || 'My price');
     bar.className = 'bar bar3'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Reach our team');
     bar.replaceChildren(link('call', 'tel:+14704703871', 'Call'),
       link('text', $('a[href^="sms:"]')?.getAttribute('href') || 'sms:+14704703871?body=' + encodeURIComponent('Hi Beiling Agency, I have a question about life insurance.'), 'Text'),
-      link('price', new URL('price/', document.currentScript.src).href, 'My price'));
+      third);
     first = document.createElement('div'); first.className = 'screen1'; document.body.append(first);   // as tall as the first screen, and invisible
   }
   if (bar && first && 'IntersectionObserver' in window) {
@@ -92,7 +96,7 @@ addEventListener('DOMContentLoaded', () => {
     const ASK = { worry: 'What worries you most?', long: 'How long do you need it?', health: 'Any health problems?' }, STEPS = Object.keys(ASK), me = {};
     const head = $('.a-q', quiz), answer = $('.a-answer', quiz), back = $('.a-back', quiz), worries = all('.a-worry', quiz), lead = $('.a-li .lead');
     const calm = matchMedia('(prefers-reduced-motion:reduce)');
-    const PAGE = { house: ['mortgage-protection.html', 'How mortgage protection works'], final: ['final-expense.html', 'How final expense works'], income: ['family-life-insurance.html', 'How family income coverage works'], sick: ['ohio.html', 'How living benefits work'] };
+    const PAGE = { house: ['mortgage-protection/', 'How mortgage protection works'], final: ['final-expenses/', 'How final expense works'], income: ['income-protection/', 'How family income coverage works'], sick: ['ohio.html', 'How living benefits work'] };
     // [what to look at first, why, which price]
     const kind = ({ worry, long, health }) => {
       const major = health === 'major', life = long === 'life';

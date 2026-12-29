@@ -11,9 +11,9 @@ const PARTNER_REF = (() => {
   const add = (href, base, ref) => { const u = new URL(href, base); u.searchParams.set('ref', ref); return u.href; };
   return { clean, read, add };
 })();
-// Carry only the cleaned partner tag through guides and local pages to the price tool.
+// Carry only the cleaned partner tag through coverage pages, guides and local pages to the price tool.
 (() => {
   const ref = PARTNER_REF.read(location.search); if (!ref) return;
   for (const a of document.querySelectorAll('a[href]'))
-    if (a.origin === location.origin && /^\/(?:price|learn|local)(?:\/|$)/.test(a.pathname)) a.href = PARTNER_REF.add(a.href, location.href, ref);
+    if (a.origin === location.origin && /^\/(?:price|learn|local|mortgage-protection|income-protection|final-expenses|policy-review|how-it-works|tools|meet-matt|faqs)(?:\/|$)/.test(a.pathname)) a.href = PARTNER_REF.add(a.href, location.href, ref);
 })();
