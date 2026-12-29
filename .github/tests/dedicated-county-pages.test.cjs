@@ -120,7 +120,7 @@ for (const c of counties) {
   test(c.slug + ': quote links, footer disclosures and cross-links', () => {
     for (const to of ['price/', 'mortgage-quote/', state, `local/${c.city}/`]) assert.ok(main.includes(`href="../../${to}"`), to);
     const small = words(footer);
-    for (const line of ['Matthew Beiling, licensed insurance agent, national producer number 20440165', '(470) 470-3871', 'beiling1985@gmail.com',
+    for (const line of ['Matthew Beiling, licensed insurance agent, national producer number 20440165', '(470) 470-3871', 'matt@beilingagency.com',
       'Licensed in OH, GA, NC, SC, TN, KY, IN, MI, WI and TX.', 'not an offer of insurance', "isn't connected to your mortgage lender or any government agency"]) assert.ok(small.includes(line), line);
     assert.equal(read('sitemap.xml').split(`<loc>${url}</loc>`).length, 2);
     assert.equal(read('sitemap.txt').split('\n').filter(l => l === url).length, 1);
