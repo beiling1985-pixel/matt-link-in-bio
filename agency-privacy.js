@@ -87,7 +87,9 @@
       if (link.protocol === 'tel:') return count('call');
       if (link.protocol === 'sms:' || link.protocol === 'mailto:') {
         // The first tap can open our contact chooser. Count an app link only when selected.
-        if (!link.closest('.ba-contact') && document.querySelector('.ba-contact') &&
+        // Editable drafts bypass the chooser. These are app-link taps, not delivery receipts.
+        const direct = ['smsSend','sendText','sendEmail'].includes(link.id);
+        if (!direct && !link.closest('.ba-contact') && document.querySelector('.ba-contact') &&
             !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) return count('contact');
         return count(link.protocol === 'sms:' ? 'text' : 'email');
       }

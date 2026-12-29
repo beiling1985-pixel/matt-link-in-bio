@@ -32,7 +32,7 @@ const HANDOFF = (() => {
   // The choices ride after the #, which browsers never send to a server.
   function link(base, v, { state = '', ref = '' } = {}) {
     const p = new URLSearchParams({ cover: COVERS[v.mode][v.pick] });
-    if (v.mode === 'pay' && v.months % 12) p.set('months', v.months);
+    if (v.mode === 'pay' && v.months && v.months !== (v.pick + 1) * 12) p.set('months', v.months);
     p.set('range', v.range.join('-'));
     if (STATES.includes(state)) p.set('state', state);
     return base + (ref ? '?ref=' + encodeURIComponent(ref) : '') + '#' + v.mode + '&' + p;

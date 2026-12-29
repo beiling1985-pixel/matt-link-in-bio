@@ -39,9 +39,9 @@ function visit({pathname='/', choice=null, navigator={}, disabled=false, visible
   return {sent,scripts,writes,nodes,emit,doc,labels:()=>sent.map(s=>s.body.replace(/:direct$/,'')),
     change(pref){nodes[0].click({target:{closest:()=>({dataset:{pref}})}});},
     otherTab(value){choice=value;windowEvents.storage({key:'beiling:site-analytics:v1'});},
-    click(href,panel=false,isTrusted=true){
+    click(href,panel=false,isTrusted=true,id=''){
       const url=new URL(href,'https://'+host+'/');
-      const link={protocol:url.protocol,hostname:url.hostname,pathname:url.pathname,
+      const link={id,protocol:url.protocol,hostname:url.hostname,pathname:url.pathname,
         dataset:{},hasAttribute(){return false;},closest:s=>s==='.ba-contact'&&panel};
       emit('click',{isTrusted,target:{closest:()=>link}});
     }};
@@ -56,7 +56,8 @@ test('every insurance page permits only the specific counter and loads its curre
     if(!html.includes('class="fx"')){assert.ok(!html.includes('agency-privacy.js'),file);continue;}
     pages++;
     assert.match(html,/connect-src [^;]+https:\/\/icl-agent-api\.onrender\.com\/v1\/public\/site-count;/,file);
-    assert.equal(html.split('agency-privacy.js?v=4').length,2,file);
+    const draftPage = ['price','text-us','mortgage-quote','final-expense-quote'].includes(path.dirname(file));
+    assert.equal(html.split('agency-privacy.js?v=' + (draftPage ? 5 : 4)).length,2,file);
     assert.ok(html.includes('rel="canonical"'),file);
   }
   assert.ok(pages>=50);
@@ -101,6 +102,23 @@ test('visitor takes no consent action, counters send only fixed labels, never in
   assert.deepEqual(p.labels(),['price:view','price:estimate']);
   assert.equal(p.scripts.length,0);
   assert.deepEqual(visit({pathname:'/learn/life-insurance-high-blood-pressure-diabetes.html'}).labels(),['guides:view']);
+});
+
+test('direct draft taps count text or email only, never a chooser opening, destination or message',()=>{
+  for (const route of ['price','mortgage-quote','final-expense-quote','text-us']) {
+    const pathname='/'+route+'/', page=route==='price'?'price':'insurance';
+    const html=read(route+'/index.html'), s=visit({pathname}), declined=visit({pathname,choice:'deny'});
+    const ids=route==='price'?['smsSend','sendText','sendEmail']:['sendText','sendEmail'];
+    for (const id of ids) {
+      const link=html.match(new RegExp('<a [^>]*id="'+id+'"[^>]*href="([^"]+)"'))[1];
+      const href=link.split('?')[0]+'?body=private';
+      s.click(href,false,true,id);
+      s.click(href,false,false,id);
+      declined.click(href,false,true,id);
+    }
+    assert.deepEqual(s.labels(),[page+':view', ...ids.map(id=>page+(id==='sendEmail'?':email':':text'))]);
+    assert.equal(declined.sent.length,0);
+  }
 });
 
 test('declines, privacy signals, private storage, automated tests and error pages stay out',()=>{
@@ -167,4 +185,27 @@ test('the call, text and price bar never draws on the home page or the consent p
   for(const p of ['/','/index.html'])assert.match(p,home);
   for(const p of ['/text-us/','/privacy/','/privacy.html','/sms-terms/','/terms.html'])assert.match(p,legal);
   for(const p of ['/estimator/','/mortgage-quote/','/final-expense-quote/','/states/ohio/','/learn/term-life-vs-mortgage-protection.html'])assert.ok(!home.test(p)&&!legal.test(p),p);
+});
+
+test('sticky Text on quote pages starts a question, never a false receipt or a private draft',()=>{
+  const js=read('site.js').split('// Pictures that answer a tap.')[0];
+  for (const [route,topic] of [['mortgage-quote','mortgage protection'],['final-expense-quote','final expense insurance']]) {
+    const html=read(route+'/index.html');
+    const sms=[...html.matchAll(/<a [^>]*href="(sms:[^"]+)"[^>]*>/g)];
+    let actions;
+    const document={
+      body:{dataset:{},append(){}}, currentScript:{src:'https://'+host+'/site.js'},
+      createElement(){return {dataset:{},setAttribute(){},replaceChildren(...links){actions=links;}};},
+      querySelectorAll(){return [];},
+      querySelector(selector){
+        if (selector==='#quoteForm') return html.includes('id="quoteForm"')?{}:null;
+        if (selector!=='a[href^="sms:"]' && selector!=='a[data-cta="text"][href^="sms:"]') return null;
+        const match=sms.find(([tag])=>!selector.includes('data-cta') || tag.includes('data-cta="text"'));
+        return match && {getAttribute:()=>match[1]};
+      }
+    };
+    vm.runInNewContext(js,{document,window:{},location:{pathname:'/'+route+'/'}, URL});
+    const text=actions.find(a=>a.dataset.ba==='text');
+    assert.equal(decodeURIComponent(text.href),'sms:+14704703871?body=Hi Beiling Agency, I have a question about '+topic+'.');
+  }
 });

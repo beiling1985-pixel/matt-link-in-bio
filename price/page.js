@@ -81,19 +81,33 @@
   const begin = v => { path = PATH[v] || PATH.final; if (PATH[v]) mode = v; };
   function answer(id, v) {
     if (v === 'review') return location.assign('policy-review.html');
+    const before = me[id];
     me[id] = v; done.add(id); if (id === 'goal' || id === 'other') begin(v);
-    if (edit) { edit = ''; return show(); }
+    if (edit) {
+      edit = '';
+      // A changed answer can require a different product and an extra question.
+      if (barred(mode)) return switchTo(mode, { id, before });
+      return show();
+    }
     push(); at++;
     if (at < path.length) return question(1);
+    const moved = refused && (!!extra || path !== PATH[mode]);
     if (extra) { mode = extra.mode; path = PATH[mode]; at = path.length; extra = null; }
-    const moved = refused && path !== PATH[mode], bar = barred(mode);   // moved: they just answered the extra question, so the price can still say why
+    const bar = barred(mode);   // moved: they just answered the extra question, so the price can still say why
     refused = bar || moved;
     if (bar) { mode = OTHERWISE[mode]; const need = NEEDS[mode].filter(q => !done.has(q)); if (need.length) { path = [...path, ...need]; return question(1); } }
     show(true);
   }
+  let pendingChoice;
   function back() {
+    clearTimeout(pendingChoice);
     if (edit) { edit = ''; return show(); }
-    if (extra && !at) { path = extra.path; at = path.length; extra = null; return show(); }
+    if (extra && !at) {
+      // Never mind cancels the edit as well as the follow-up question.
+      if (extra.undo) me[extra.undo.id] = extra.undo.before;
+      refused = extra.wasRefused;
+      path = extra.path; at = path.length; extra = null; return show();
+    }
     if (tool.dataset.view === 'show') at = path.length;
     if (at > 0) { at--; question(-1); }
   }
@@ -108,7 +122,7 @@
       $('num').value = money(v); $('slide').value = v; $('next').disabled = false; $('far').textContent = ''; track();
     } else if (c && !c.parentElement.dataset.done) {
       c.parentElement.dataset.done = 1; all('.choice').forEach(x => x.setAttribute('aria-pressed', x === c));
-      setTimeout(() => answer(id, c.dataset.v), calm.matches ? 0 : 170);   // long enough to see which one you tapped
+      pendingChoice = setTimeout(() => answer(id, c.dataset.v), calm.matches ? 0 : 170);   // long enough to see which one you tapped
     }
   });
   $('field').addEventListener('input', e => {
@@ -119,7 +133,7 @@
     $('next').disabled = amount ? !digits(box.value) : box.value.length < 2;
   });
   $('field').addEventListener('focusin', e => { if (e.target.id === 'num') e.target.select(); });
-  $('field').addEventListener('focusout', e => { if (e.target.id === 'num' && ASK[now()].amount && digits(e.target.value)) { e.target.value = money(digits(e.target.value)); track(); } });
+  $('field').addEventListener('focusout', e => { if (e.target.id === 'num' && e.target === $('num') && $('slide') && ASK[now()]?.amount && digits(e.target.value)) { e.target.value = money(digits(e.target.value)); track(); } });
   $('ask').addEventListener('submit', e => {
     e.preventDefault(); const id = now(), a = ASK[id], limit = a.amount || a.number; if (!limit) return;
     const n = digits($('num').value); if (!n) return;
@@ -184,10 +198,21 @@
     const want = WANT[x.id] || WANT[mode], typed = mode === 'family' ? want : HANDOFF.KIND[mode] + ' ' + want;
     handoff({ mode, pick: i, months: x.months, range: x.range });
     // Only the displayed selection and age may accompany a request.
-    $('quoteForm').priceSelection = {
+    const selection = {
       amount: x.name, age: p.age,
       price_context: { goal: want, range: span(x.range), ...(years ? { years } : {}) }
     };
+    const form = $('quoteForm');
+    if (!$('quoteDone').hidden && JSON.stringify(form.priceSelection) !== JSON.stringify(selection)) {
+      // A prepared request belongs to the previous choice. Keep contact fields
+      // and consent choices intact, but require a fresh request before showing a new message.
+      $('quoteDone').hidden = true;
+      $('quoteMessage').textContent = $('copyStatus').textContent = '';
+      $('sendText').removeAttribute('href');
+      $('sendEmail').removeAttribute('href');
+      form.hidden = false;
+    }
+    form.priceSelection = selection;
     $('priceRequest').hidden = typeof QUOTE_REQUEST === 'undefined' || typeof TEXT_OPT_IN === 'undefined';
     $('else').innerHTML = (home ? [['final', 'Funeral and final bills'], ['family', 'Money for my family']] : [['pay', 'House payments'], ['loan', 'The mortgage']]).map(([m, name]) => '<button type="button" class="chip press" data-mode="' + m + '">' + name + '</button>').join('');
     for (const [a, line, body] of drafts) a.setAttribute('href', line + '?body=' + encodeURIComponent(body.replace('an exact price?', 'an exact price for ' + typed + '?') + (ref ? ' (Ref: ' + ref + ')' : '')));
@@ -197,11 +222,17 @@
   }
   function choose(n) { if (!columns[n] || columns[n].off || picked[mode] === n) return; picked[mode] = n; price(); }
   $('options').addEventListener('change', e => choose(Number(e.target.value)));
-  function switchTo(m) {
-    if (barred(m)) { refused = true; mode = OTHERWISE[m]; if (NEEDS[mode].every(q => done.has(q))) return price(); m = mode; }
+  function switchTo(m, undo) {
+    const wasRefused = refused;
+    refused = barred(m);
+    if (refused) m = OTHERWISE[m];
     const need = NEEDS[m].filter(id => !done.has(id));
-    if (need.length) { extra = { mode: m, path }; path = need; at = 0; push(); return question(1); }
-    mode = m; price();
+    if (need.length) {
+      extra = { mode: m, path, undo, wasRefused };
+      path = need; at = 0; push(); return question(1);
+    }
+    mode = m;
+    if (undo) show(); else price();
   }
   all('[name=mode]').forEach(r => r.addEventListener('change', () => switchTo(r.value)));
   $('else').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) { switchTo(c.dataset.mode); toTop(); } });
