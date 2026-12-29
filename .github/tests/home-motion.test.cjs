@@ -47,7 +47,7 @@ function visit({ reduce = false, data, observe = true } = {}) {
 }
 
 test('credentials and feedback stay available without scripts or published reviews', () => {
-  for (const detail of ['NPN 20440165', 'OH, GA, NC, SC, TN, KY, IN, MI, WI, TX', 'Multiple top-rated carriers',
+  for (const detail of ['NPN 20440165', 'OH, GA, NC, SC, TN, KY, IN, MI, WI, TX', 'Multiple insurers',
     'No-pressure quotes', 'Medina, Ohio', 'Term life and policy reviews', 'Annual policy reviews', 'file a claim']) assert.ok(html.includes(detail));
   assert.match(html, /class="press feedback-link" href="sms:\+14704703871/);
   assert.doesNotMatch(html, /★|☆|aggregateRating|ratingValue|reviewCount|<blockquote/i);

@@ -132,3 +132,21 @@ test('family links retain only a valid partner tag and preserve destination opti
   runInContext(read('price/ref.js'), createContext({ URL, URLSearchParams, location, document: { querySelectorAll: () => links } }));
   links.forEach((a, i) => assert.equal(a.href, HOST + FAMILY[i] + '/?view=short&ref=canton-ask#compare'));
 });
+
+test('family footers disclose the license, limits, text handling and contact details', () => {
+  for (const f of [...PAGES, 'clickwall.html', 'client-care-preview.html']) {
+    const footer = read(f).match(/<footer\b[^]*?<\/footer>/)?.[0] || '';
+    for (const text of ['20440165', 'Prices are estimates, not quotes', 'Reply STOP', 'tel:+14704703871', 'mailto:matt@beilingagency.com']) assert.ok(footer.includes(text), f + ' ' + text);
+  }
+  assert.doesNotMatch(read('clickwall.html'), /<form|fetch\(|script\.google\.com/);
+});
+
+test('each visible booking or Talk to Matt action uses the approved contact destination', () => {
+  for (const f of PAGES) {
+    for (const [, attrs, content] of read(f).matchAll(/<a\b([^>]*)>([^]*?)<\/a>/g)) {
+      if (!/^(?:book\b|talk to matt)/i.test(words(content).trim())) continue;
+      const href = attrs.match(/href="([^"]+)"/)?.[1];
+      assert.ok(href === CAL || /^(?:tel|sms):\+14704703871(?:\?|$)/.test(href), f);
+    }
+  }
+});
