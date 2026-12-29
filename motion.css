@@ -1,0 +1,66 @@
+/* Shared motion layer for the home page, /price/, guides and local pages. Loads after each page's own CSS.
+   Nothing here hides content by itself: motion.js adds .mo-wait only to things still below the screen, and only when
+   motion is welcome, so a blocked script, reduced motion or printing always leaves the full, readable page.
+   Everything is opacity, translate, scale or clip-path, so no layout ever moves (zero CLS). */
+:root{--mo-ease:cubic-bezier(.22,1,.36,1);--mo-snap:cubic-bezier(.34,1.3,.64,1);--mo-press:cubic-bezier(.4,0,.2,1);--mo-glow-rgb:227 189 120}
+@property --mo-a{syntax:"<number>";inherits:false;initial-value:0}
+
+/* (2) Page transitions: same-origin navigations cross-fade natively where the View Transitions API exists. */
+@view-transition{navigation:auto;types:ba-page}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@keyframes mo-page-out{to{opacity:0;transform:translate3d(0,-6px,0)}}
+@keyframes mo-page-in{from{opacity:0;transform:translate3d(0,10px,0)}}
+html:active-view-transition-type(ba-page)::view-transition-old(root){animation:mo-page-out .2s var(--mo-press) both}
+html:active-view-transition-type(ba-page)::view-transition-new(root){animation:mo-page-in .38s var(--mo-ease) .04s both}
+
+/* (7) Micro-interactions. :where() keeps these underneath every page's own rules. */
+:where(a,button,summary,input,select,textarea,label):focus-visible{transition:outline-offset .2s var(--mo-ease)}
+:where(.field input,.field select,.fill input,.pick select,.t-consent input){transition:border-color .2s ease,box-shadow .25s var(--mo-ease)}
+:where(.field input,.field select,.fill input,.pick select):focus-visible{box-shadow:0 0 0 4px rgb(11 107 82 / .18)}
+:where(.tap,.options label,.chips button,.chips a,.quote-options a,.burger,.shut){transition:transform .18s var(--mo-ease),background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .22s var(--mo-ease)}
+:where(.tap,.options label,.chips button,.chips a,.quote-options a,.burger,.shut):active{transform:scale(.97);transition-duration:.08s}
+:where(.go,.press,.choice):active{transition-timing-function:var(--mo-press)}
+:where(.site nav a,.top nav a,.feet a,.crumbs a){text-decoration-thickness:1px;text-underline-offset:.22em;transition:color .2s ease,text-underline-offset .25s var(--mo-ease)}
+@media(hover:hover) and (pointer:fine){
+ :where(.site nav a,.top nav a,.feet a,.crumbs a):hover{text-underline-offset:.32em}
+ :where(.tap,.options label,.quote-options a):hover:not(:active){transform:translateY(-1px)}
+ :where(.rows a):hover{background-color:rgb(11 107 82 / .04)}
+ :where(.kinds .rows a):hover{background-color:rgb(255 255 255 / .04)}
+}
+
+@media screen and (prefers-reduced-motion:no-preference){
+ /* (4) Scroll reveals and (6) media entrances. Pending only while below the screen; fire once. */
+ .mo-wait:not(.mo-in){opacity:0;translate:0 22px}
+ .mo-wait.mo-media:not(.mo-in){translate:none;scale:1.045;clip-path:inset(7% 5% 7% 5%)}
+ .mo-wait.mo-card:not(.mo-in){translate:0 18px;scale:.985}
+ .mo-in{transition:opacity .7s var(--mo-ease),translate .8s var(--mo-ease),scale 1s var(--mo-ease),clip-path 1s var(--mo-ease);transition-delay:var(--mo-d,0ms)}
+ .mo-in:focus-within{transition-delay:0ms}
+
+ /* (1) Section transitions: a fine brass seam opens from the centre as each section arrives. */
+ .mo-seam{background-image:linear-gradient(rgb(var(--mo-glow-rgb) / .7),rgb(var(--mo-glow-rgb) / .7));background-repeat:no-repeat;background-position:50% 0;background-size:0 1px;transition:background-size 1.2s var(--mo-ease) .1s}
+ .mo-seam.mo-open{background-size:min(72%,880px) 1px}
+
+ /* (3) Parallax targets are moved only by transform from motion.js; this keeps them on their own layer while visible. */
+ .mo-px.mo-live{will-change:transform}
+
+ /* (7) A gentle settle on press for buttons that already lift on hover. */
+ :where(.go,.press,.ba-btn){transition-timing-function:var(--mo-ease)}
+}
+
+/* (5) Cursor: a soft spotlight follows the pointer across primary buttons and key cards, and primary buttons lean
+   a few pixels toward it. Desktop pointers only; drawn as a background layer, so it can never cover or block a click. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .mo-glow{background-image:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),rgb(var(--mo-glow-rgb) / calc(var(--mo-a) * .34)),transparent 70%)!important}
+ .mo-hot{--mo-a:1}
+ .mo-pull{translate:var(--mo-tx,0) var(--mo-ty,0)}
+ /* Keeps each button's own hover and press transitions while adding the glow and the lean. */
+ .mo-glow,.mo-pull{transition:transform .25s var(--mo-ease),background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .25s var(--mo-ease),--mo-a .35s var(--mo-ease),translate .45s var(--mo-ease)}
+ .mo-pull.mo-hot{transition:transform .25s var(--mo-ease),background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .25s var(--mo-ease),--mo-a .35s var(--mo-ease),translate .14s linear}
+}
+
+@media print,(prefers-reduced-motion:reduce){
+ .mo-wait,.mo-in{opacity:1!important;translate:none!important;scale:none!important;clip-path:none!important}
+ .mo-px{transform:none!important}
+ .mo-pull{translate:none!important}
+ .mo-seam{background-image:none!important}
+}
