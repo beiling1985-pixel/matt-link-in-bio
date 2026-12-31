@@ -65,6 +65,8 @@ States, from Matt on 2026-12-22: he works in several states and doesn't want the
 - [ ] Can my ex get my life insurance after a divorce?
 - [ ] What happens to a reverse mortgage when the owner dies?
 
+For a new local page, choose the place and topic by evidence: people search for it, and few pages answer it well. Look at the live results and Search Console first, note what you found in the log, and stay inside the ten licensed states. The no-doorway-pages rule still applies.
+
 When fewer than 4 topics remain, add new ones based on the questions homeowners ask most, and note them in the log.
 
 ## Log
