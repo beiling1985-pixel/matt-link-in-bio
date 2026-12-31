@@ -83,7 +83,7 @@ test('call, text and book sit right under the price, with what happens next belo
 test('the question count starts at the length of the mortgage path', () => {
   const paths = vm.runInNewContext('(' + ui.match(/const PATH = (\{[\s\S]*?\n  \});/)[1] + ')');
   assert.equal(paths.loan.length, 7); assert.match(ui, /let path = PATH\.loan, at = 0/);
-  assert.ok(page.includes('Question 1 of 7') && page.includes('7 quick taps')); assert.equal(page.match(/id="steps"[^>]*>(.*?)<\/div>/)[1].match(/<i/g).length, 7);
+  assert.ok(page.includes('Question 1 of 7') && page.includes('A few quick taps')); assert.equal(page.match(/id="steps"[^>]*>(.*?)<\/div>/)[1].match(/<i/g).length, 7);
 });
 
 test('the same two names are used from the first question to the table', () => {
