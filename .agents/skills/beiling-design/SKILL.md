@@ -10,7 +10,7 @@ The site should read as a real local agency with taste, never as a template. `AG
 ## Steps
 
 1. **State the bar.** Write two or three lines: who the page is for, the one action it should earn, and what "done" looks like on a phone. Done when a reviewer could mark the work pass or fail from those lines.
-2. **Read the source skill for the job** from the table below. Done when you have read each matching row.
+2. **Read the source skill for the job** from the table below. Done when you have read each matching row. For a new page, a restyle or the path from price to booking, also open the one or two matching sites in [references.md](references.md).
 3. **Build** to the rules below, reusing the existing tokens and classes in `brand.css`, `site.css` and `motion.css`.
 4. **Look at it.** Screenshot 390x844, 430x932 and a desktop width in a real browser (Playwright or a browser tool), then again with reduced motion. Tap the main action. Fix the weakest view first. If no browser is available, write "not visually checked" in the PR and name who should look.
 5. **Review the diff** against step 1 and the `AGENTS.md` checklist. Speed never lowers the bar: whoever opens the PR answers for every line in it.
