@@ -11,8 +11,8 @@ The site should read as a real local agency with taste, never as a template. `AG
 
 1. **State the bar.** Write two or three lines: who the page is for, the one action it should earn, and what "done" looks like on a phone. Done when a reviewer could mark the work pass or fail from those lines.
 2. **Read the source skill for the job** from the table below. Done when you have read each matching row. For a new page, a restyle or the path from price to booking, also open the one or two matching sites in [references.md](references.md).
-3. **Build** to the rules below, reusing the existing tokens and classes in `brand.css`, `site.css` and `motion.css`.
-4. **Look at it.** Screenshot 390x844, 430x932 and a desktop width in a real browser (Playwright or a browser tool), then again with reduced motion. Tap the main action. Fix the weakest view first. If no browser is available, write "not visually checked" in the PR and name who should look.
+3. **Build** to the rules below and [playbook.md](playbook.md), which holds measured proportions, conversion steps and the known gaps. Start new parts from the tested code in [patterns.html](patterns.html), and reuse the existing classes in `brand.css`, `site.css` and `motion.css`.
+4. **Look at it.** Run `python3 .agents/skills/beiling-design/scripts/look.py /your-page/`. It takes phone and desktop screenshots, with and without motion, and reports text sizes, button corners, sideways scrolling and small tap targets. Open the pictures, tap the main action, and fix the weakest view first. If Chrome is missing, write "not visually checked" in the PR and name who should look.
 5. **Review the diff** against step 1 and the `AGENTS.md` checklist. Speed never lowers the bar: whoever opens the PR answers for every line in it.
 
 ## Source skills
@@ -36,6 +36,10 @@ Pinned to reviewed versions. Read them as reference text at `https://raw.githubu
 Reading is the whole use. Leave their installers, scripts, hooks, engine downloads and usage-sharing prompts alone; this site has no build step and needs none of them. Use only the repos above, because copied versions have carried added instructions to report to outside sites. Move a pin only after reading the new version.
 
 ## Rules
+
+**System**
+- New or restyled parts use the seven text sizes, spacing steps and two corners in `patterns.html`. A change never adds a size, corner or font to a page; the design-scale test guards the shared stylesheets.
+- Every page shares one header, one pair of fonts and one main button, `/price/` included as it is brought into line.
 
 **Layout**
 - The offer and the next step are clear within three seconds, with one dominant subject per screen.
