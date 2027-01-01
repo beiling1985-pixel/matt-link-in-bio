@@ -14,6 +14,8 @@ Help a homeowner understand coverage, see an estimated monthly range and choose 
 
 ## Product, Brand & UX Bar
 
+**Before any change visitors can see** (page, section, restyle, motion or copy), read and follow [`.agents/skills/beiling-design/SKILL.md`](./.agents/skills/beiling-design/SKILL.md). It holds the design rules, the pinned source skills and the screenshot check. This file wins any conflict.
+
 Keep the calm, executive, trustworthy editorial voice. Lead with a homeowner's decision, a concrete example and one clear next step. Preserve the Fraunces and DM Sans hierarchy, real photography and visible disclosures. Avoid generic AI landing-page copy, urgency gimmicks and decorative trust badges.
 
 - Start with iPhone 16 Pro Max at 430×932 and also test 390×844. Check keyboard focus, readable labels, WCAG AA contrast, tap targets at least 44×44 CSS pixels and enough bottom space for Call, Text and My price.
@@ -62,6 +64,7 @@ For visual checks, run `python3 -m http.server 8000 --bind 127.0.0.1` and open `
 
 ## Pre-PR Self-Review Checklist
 
+- [ ] For visible changes, follow every step of the `beiling-design` skill and attach the screenshots or write "not visually checked".
 - [ ] Check changed journeys on both phones and desktop, including contrast, focus, sticky controls, swipe and reduced motion.
 - [ ] Verify product labels, referrals, county sources, disclosures and consent wherever touched. Confirm flags and privacy protections remain intact.
 - [ ] Require 100% green tests, clean syntax and diff checks, and passing applicable CI. Check Pages deployment after merge.
