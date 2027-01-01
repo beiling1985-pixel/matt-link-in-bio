@@ -79,9 +79,9 @@ const QUOTE_SUBMIT = (() => {
       $('sentInfo').textContent = "He'll call you " + call + '. Your reference is ' + sent.ref + '.';
       const sms = $('sentText');
       $('sentCall').textContent = 'Call Matt now';
-      sms.textContent = 'Text Matt';
+      sms.textContent = 'Text our team';
       sms.href = 'sms:+14704703871' + (apple ? '&' : '?') + 'body=' +
-        encodeURIComponent('Hi Matt, I just sent the quote form. Ref ' + sent.ref + '.');
+        encodeURIComponent('Hi Beiling Agency, I just sent the quote form. Ref ' + sent.ref + '.');
       sms.addEventListener('click', event => event.stopPropagation());
       $('quoteSent').hidden = false;
       form.hidden = true;

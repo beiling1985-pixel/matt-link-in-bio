@@ -103,7 +103,7 @@ test('the message stays the homeowner’s: edits survive a new price until they 
 test('the send link follows the site’s SMS format and opens the message as written', () => {
   let v = visit(); v.update(PAY2); assert.ok(v.nodes.smsSend.attrs.href.startsWith('sms:+14704703871?body=')); assert.ok(v.nodes.smsSend.fire('click').e.stopped);
   v = visit({ userAgent: 'iPhone' }); v.update(PAY2); assert.ok(v.nodes.smsSend.attrs.href.startsWith('sms:+14704703871&body='));
-  assert.match(panel, /id="smsSend"[^>]*href="sms:\+14704703871\?body=[^"]+">Text Matt this summary<\/a>/); assert.match(panel, /<label[^>]*for="smsDraft">/);
+  assert.match(panel, /id="smsSend"[^>]*href="sms:\+14704703871\?body=[^"]+">Text us my numbers<\/a>/); assert.match(panel, /<label[^>]*for="smsDraft">/);
   for (const line of ['nothing goes out until you press send', 'including an AI assistant', 'Message and data rates may apply', 'Reply STOP to opt out']) assert.ok(words(panel).includes(line), line);
 });
 

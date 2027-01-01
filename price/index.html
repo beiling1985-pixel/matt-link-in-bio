@@ -24,7 +24,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#13241f">
 <link rel="icon" href="agency.svg">
-<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/Fraunces_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" as="image" href="price/wall-phone.webp" media="(max-width:679px)">
 <link rel="stylesheet" href="contact.css">
 <link rel="stylesheet" href="agency-privacy.css">
@@ -90,7 +92,7 @@
 .tap{flex:1 1 auto;min-height:48px;padding:8px 13px;border:2px solid #758b83;border-radius:4px;background:#fff;font-size:16px;font-weight:620;line-height:1.2;touch-action:manipulation;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
 .tap[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 .hand-hint{margin-top:16px;padding:11px 14px;border-radius:4px;background:#e6f0ec;font-size:16px;line-height:1.42}
-.hand-label{display:block;margin-top:20px}.hand textarea{display:block;width:100%;min-height:150px;margin-top:7px;padding:11px 13px;border:2px solid #758b83;border-radius:4px;background:#fff;color:var(--ink);font:500 16.5px/1.45 Mona,sans-serif;resize:vertical;field-sizing:content}
+.hand-label{display:block;margin-top:20px}.hand textarea{display:block;width:100%;min-height:150px;margin-top:7px;padding:11px 13px;border:2px solid #758b83;border-radius:4px;background:#fff;color:var(--ink);font:500 16.5px/1.45 Body,"Helvetica Neue",Arial,sans-serif;resize:vertical;field-sizing:content}
 .hand-stale{margin-top:8px;font-size:15.5px;font-weight:620;line-height:1.4;color:#a32912}.hand .go{margin-top:12px}
 .hand-tools{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:4px;font-size:16px}.hand-tools button{min-height:44px;padding:0;border:0;background:none;font-weight:640;text-align:left;text-decoration:underline;text-underline-offset:.2em}
 .hand-note{margin-top:6px;font-size:15px;line-height:1.45;color:var(--quiet)}
@@ -122,7 +124,7 @@
 <h1>What it costs to keep your family in the house</h1>
 <p class="ba-trust">Licensed in 10 states · NPN 20440165 · Plans with no medical exam · Several insurers compared</p>
 <p class="ba-reviews" hidden></p>
-<p>7 quick taps, then your monthly price. <span class="nb">No phone number or email needed.</span></p>
+<p>A few quick taps, then your monthly price. <span class="nb">No phone number or email needed.</span></p>
 </div>
 
 <div class="switch" data-in="show">
@@ -175,7 +177,7 @@
 <label class="hand-label" for="smsDraft">Your message. Edit anything you like.</label>
 <textarea id="smsDraft" rows="6" maxlength="1000" autocomplete="off" aria-describedby="smsNote"></textarea>
 <p class="hand-stale" id="smsStale" role="status" hidden>Your price or answers changed after you edited this.</p>
-<a class="go press" id="smsSend" data-cta="price-summary" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text Matt this summary</a>
+<a class="go press" id="smsSend" data-cta="price-summary" href="sms:+14704703871?body=Hi%20Beiling%20Agency%2C%20I%20used%20your%20price%20tool.%20Can%20you%20get%20me%20an%20exact%20price%3F">Text us my numbers</a>
 <div class="hand-tools"><button type="button" id="smsCopy">Copy message</button><button type="button" id="smsReset" hidden>Use my latest price and answers</button><span id="smsStatus" role="status"></span></div>
 <p class="hand-note" id="smsNote">This opens your texting app, and nothing goes out until you press send. On a computer, copy it and text it to 470-470-3871. Matt or an assistant, including an AI assistant, may reply. Message and data rates may apply. Reply STOP to opt out.</p>
 <div class="hand-share"><button type="button" class="line press" id="spouse">Share with my spouse</button><p id="shareStatus" role="status"></p>
